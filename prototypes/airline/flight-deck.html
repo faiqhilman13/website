@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Flight Deck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Faiq Hilman, Senior AI Engineer at AirAsia: autopilot for airline revenue, with a human in command.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=B612+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: a night flight fixed behind the page (airliner, cloud sea, career gates) under a
+   live HUD; section panels rise over it, and the empty passages between them move the camera. */
+:root {
+  color-scheme: dark;
+  --night: #05080d;
+  --night-2: #0a0f17;
+  --panel: rgb(7 11 17 / 0.86);
+  --line: rgb(214 228 255 / 0.12);
+  --line-strong: rgb(214 228 255 / 0.26);
+  --ink: #eef2f7;
+  --ink-soft: #b9c4d1;
+  --ink-faint: #8291a2;
+  --livery: #e3132a;
+  --livery-hi: #ff4d58;
+  --amber: #ffb84d;
+  --hud: rgb(233 241 255 / 0.8);
+  --hud-faint: rgb(233 241 255 / 0.35);
+  --paper: #f2f3f0;
+  --paper-2: #e6e8e4;
+  --paper-ink: #11151b;
+  --paper-faint: #5a6370;
+
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hud: "B612 Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --gutter: clamp(20px, 5vw, 80px);
+  --inset: clamp(8px, 2vw, 32px);
+  --nav-h: 72px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); background: var(--night); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(227 19 42 / 0.45); color: #fff; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--livery-hi); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.wrap { width: 100%; max-width: calc(1240px + 2 * var(--gutter)); margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--font-hud); letter-spacing: 0.04em; }
+.kicker { font-family: var(--font-hud); font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); display: inline-flex; align-items: center; gap: 10px; }
+.kicker::before { content: ""; width: 18px; height: 2px; background: var(--livery); }
+
+/* ---------- Nav ---------- */
+.nav { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(180deg, rgb(5 8 13 / 0.92), rgb(5 8 13 / 0.6)); border-bottom: 1px solid var(--line); backdrop-filter: none; }
+.nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-stretch: 112%; letter-spacing: 0.01em; white-space: nowrap; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.flightno { font-family: var(--font-hud); font-size: 0.8125rem; color: var(--ink-faint); letter-spacing: 0.08em; white-space: nowrap; }
+.flightno b { color: var(--ink); font-weight: 400; }
+.nav-links { display: flex; gap: clamp(12px, 2vw, 30px); margin-left: auto; }
+.nav-links a { text-decoration: none; font-size: 0.9375rem; color: var(--ink-soft); position: relative; padding-block: 6px; }
+.nav-links a:hover, .nav-links a.is-active { color: var(--ink); }
+.nav-links a.is-active::after { content: ""; position: absolute; inset: auto 0 -2px; height: 2px; background: var(--livery); }
+.btn { display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 22px; border-radius: 4px; font-family: var(--font-body); font-size: 1rem; font-weight: 600; font-stretch: 108%; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: background .2s, border-color .2s, color .2s; white-space: nowrap; }
+.btn svg { width: 18px; height: 18px; }
+.btn-red { background: var(--livery); color: #fff; }
+.btn-red:hover { background: var(--livery-hi); }
+.btn-line { border-color: var(--line-strong); color: var(--ink); background: rgb(5 8 13 / 0.4); }
+.btn-line:hover { border-color: var(--ink); }
+.nav .btn { height: 40px; padding: 0 16px; font-size: 0.9375rem; }
+@media (max-width: 1080px) { .flightno { display: none; } }
+@media (max-width: 900px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* ---------- Sky + HUD ---------- */
+.sky { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background: radial-gradient(120% 70% at 50% 100%, #16202e, var(--night) 60%); }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.hud { position: fixed; inset: 0; height: 100lvh; z-index: 1; pointer-events: none; color: var(--hud); font-family: var(--font-hud); transition: opacity .5s; }
+.hud .tape, .hud .fma, .hud .ladder, .hud .gate-labels { transition: opacity .6s; }
+.fma { position: absolute; top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px); left: 50%; translate: -50% 0; display: flex; border: 1px solid var(--hud-faint); background: rgb(5 8 13 / 0.45); }
+.fma span { padding: 5px 14px; font-size: 0.75rem; letter-spacing: 0.1em; border-right: 1px solid var(--hud-faint); white-space: nowrap; }
+.fma span:last-child { border-right: 0; }
+.fma .on { color: #fff; }
+.fma .red { color: var(--livery-hi); }
+.fma .amb { color: var(--amber); }
+.heading { position: absolute; top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 56px); left: 50%; width: min(440px, 70vw); height: 38px; translate: -50% 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.heading-strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; }
+.heading-strip i { position: relative; flex: none; width: 12px; height: 100%; }
+.heading-strip i::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 7px; background: var(--hud); }
+.heading-strip i.l::before { height: 13px; }
+.heading-strip i b { position: absolute; top: 14px; left: 0; translate: -50% 0; font-weight: 400; font-size: 0.75rem; }
+.heading-caret { position: absolute; top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 50px); left: 50%; translate: -50% 0; width: 0; height: 0; border: 6px solid transparent; border-top-color: var(--livery-hi); }
+.tape { position: absolute; top: 50%; translate: 0 -50%; width: 92px; height: min(360px, 44vh); border-block: 1px solid var(--hud-faint); overflow: hidden; -webkit-mask: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent); mask: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent); }
+.tape.spd { left: max(28px, env(safe-area-inset-left, 0px)); text-align: right; }
+.tape.alt { right: max(28px, env(safe-area-inset-right, 0px)); }
+.tape-strip { position: absolute; inset: 0; }
+.tape-strip div { position: absolute; left: 0; right: 0; height: 0; font-size: 0.75rem; color: var(--hud-faint); }
+.tape-strip div::before { content: ""; position: absolute; top: 0; width: 10px; height: 1px; background: var(--hud-faint); }
+.tape.spd .tape-strip div::before { right: 0; } .tape.alt .tape-strip div::before { left: 0; }
+.tape-strip div span { position: absolute; top: -0.7em; }
+.tape.spd .tape-strip div span { right: 16px; } .tape.alt .tape-strip div span { left: 16px; }
+.tape-box { position: absolute; top: 50%; translate: 0 -50%; padding: 4px 10px; background: var(--night); border: 1px solid var(--hud); font-size: 1rem; color: #fff; min-width: 74px; font-variant-numeric: tabular-nums; }
+.tape.spd .tape-box { right: 12px; } .tape.alt .tape-box { left: 12px; }
+.tape-label { position: absolute; top: calc(50% + min(180px, 22vh) + 12px); font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--hud-faint); }
+.tape-label.spd { left: max(28px, env(safe-area-inset-left, 0px)); } .tape-label.alt { right: max(28px, env(safe-area-inset-right, 0px)); }
+.ladder { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.ladder-inner { position: absolute; left: 0; top: 0; }
+.ladder svg { position: absolute; left: -220px; top: -160px; width: 440px; height: 320px; overflow: visible; }
+.gate-labels { position: absolute; inset: 0; }
+.gate-label { position: absolute; left: 0; top: 0; padding: 4px 9px 5px; border-left: 2px solid var(--livery-hi); background: rgb(5 8 13 / 0.55); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--hud); white-space: nowrap; opacity: 0; }
+.gate-label b { color: #fff; font-weight: 400; margin-right: 8px; }
+.gate-label i { display: block; font-style: normal; font-family: var(--font-body); font-size: 0.8125rem; color: var(--ink-soft); letter-spacing: 0; }
+.hud.is-hero .tape, .hud.is-hero .tape-label, .hud.is-hero .ladder, .hud.is-hero .gate-labels { opacity: 0; }
+.hud.is-covered .tape, .hud.is-covered .tape-label, .hud.is-covered .ladder, .hud.is-covered .gate-labels, .hud.is-covered .heading, .hud.is-covered .heading-caret, .hud.is-covered .fma { opacity: 0; }
+@media (max-width: 760px) { .tape, .tape-label, .ladder { display: none; } .fma span:nth-child(n+4) { display: none; } }
+.no-webgl .sky { background: radial-gradient(80% 50% at 70% 40%, #1d2a3d, var(--night)); }
+
+/* ---------- Page stack ---------- */
+main { position: relative; z-index: 2; pointer-events: none; }
+main a, main button, .panel, .hero-copy, .hero-strip { pointer-events: auto; }
+.passage { height: 110svh; }
+@media (max-width: 899px) { .passage { height: 85svh; } }
+
+/* Hero */
+.hero { position: relative; min-height: clamp(680px, 100svh, 1100px); display: grid; align-content: center; padding-block: calc(var(--nav-h) + 90px) 150px; }
+.hero::before { content: ""; position: absolute; inset: 0 45% 0 0; background: radial-gradient(80% 65% at 25% 50%, rgb(5 8 13 / 0.72), transparent 72%); pointer-events: none; }
+.hero-copy { position: relative; display: grid; gap: 24px; max-width: 660px; }
+.hero h1 { font-family: var(--font-display); font-weight: 800; font-stretch: 125%; font-size: clamp(2.4rem, 0.8rem + 4.2vw, 5.1rem); line-height: 0.96; letter-spacing: -0.025em; text-transform: uppercase; }
+.hero h1 span { display: block; }
+.hero h1 .red { color: var(--livery-hi); font-style: italic; font-stretch: 110%; letter-spacing: -0.02em; }
+.who { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-hud); font-size: 0.875rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+.who b { color: var(--ink); font-weight: 400; }
+.lede { font-size: 1.1875rem; color: var(--ink-soft); max-width: 52ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-strip { position: absolute; left: 0; right: 0; bottom: 34px; }
+.hero-strip .wrap { display: flex; flex-wrap: wrap; gap: 14px 44px; align-items: end; }
+.readout { display: grid; gap: 2px; }
+.readout span { font-family: var(--font-hud); font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--ink-faint); text-transform: uppercase; }
+.readout b { font-family: var(--font-hud); font-weight: 400; font-size: 1.35rem; color: #fff; font-variant-numeric: tabular-nums; }
+.readout b em { font-style: normal; color: var(--ink-faint); font-size: 1rem; margin: 0 6px; }
+@media (max-width: 1099px) {
+  .hero { display: block; min-height: 0; padding-block: calc(var(--nav-h) + 54svh) 0; }
+  .hero::before { display: none; }
+  .hero-copy { max-width: none; padding-block: 40px 28px; }
+  .hero .wrap:first-child { background: linear-gradient(180deg, transparent, rgb(5 8 13 / 0.86) 70px, rgb(5 8 13 / 0.94)); }
+  .hero-strip { position: static; background: rgb(5 8 13 / 0.94); padding-bottom: 40px; }
+}
+
+/* Panels */
+.panel {
+  position: relative; isolation: isolate;
+  width: min(1560px, calc(100% - 2 * var(--inset)));
+  margin-inline: auto;
+  padding-block: clamp(72px, 8vw, 128px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 50px 100px -40px #000;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+}
+.panel::before { content: ""; position: absolute; inset: 14px; border-radius: 4px; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(circle at 0 0, var(--line-strong) 0 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--line-strong) 0 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, var(--line-strong) 0 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--line-strong) 0 3px, transparent 3.5px) 0 0 / 100% 100% no-repeat; }
+.panel-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 68px); max-width: 880px; }
+.panel-head h2 { font-family: var(--font-display); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(2rem, 1.1rem + 2.6vw, 3.5rem); line-height: 1; letter-spacing: -0.02em; }
+.panel-head h2 .red { color: var(--livery-hi); }
+.panel-head p:not(.kicker) { color: var(--ink-soft); max-width: 62ch; }
+
+/* Briefing */
+.brief { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
+.prose { display: grid; gap: 1em; color: var(--ink-soft); max-width: 62ch; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.instruments { display: grid; gap: 18px; }
+.dial { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: rgb(0 0 0 / 0.35); }
+.dial svg { width: 100%; height: auto; overflow: visible; }
+.dial .caption { display: grid; gap: 8px; }
+.dial .caption b { font-family: var(--font-display); font-weight: 800; font-stretch: 118%; font-size: 2.4rem; color: #fff; line-height: 1; }
+.dial .caption span { color: var(--ink-soft); font-size: 0.9375rem; }
+.dial .caption small { font-size: 0.8125rem; font-weight: 600; color: var(--amber); letter-spacing: 0.08em; text-transform: uppercase; }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.blocks div { padding: 16px 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.blocks div:nth-child(2n) { border-right: 0; } .blocks div:nth-last-child(-n+2) { border-bottom: 0; }
+.blocks dt { font-family: var(--font-hud); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.blocks dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-stretch: 118%; font-size: 1.75rem; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+.blocks div { min-width: 0; } .blocks dd { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .blocks dd { font-size: 1.3rem; font-stretch: 105%; } }
+@media (max-width: 899px) { .brief { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .dial { grid-template-columns: 1fr; } .dial svg { max-width: 240px; } }
+
+/* Boarding passes */
+.passes { display: grid; gap: clamp(28px, 3.5vw, 44px); perspective: 1400px; }
+.pass {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem;
+  color: var(--paper-ink); border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 30px 60px -28px #000, 0 2px 0 rgb(255 255 255 / 0.6) inset;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .25s ease-out;
+}
+.pass:nth-child(odd) { rotate: -0.35deg; } .pass:nth-child(even) { rotate: 0.35deg; }
+.pass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(40% 60% at var(--mx) var(--my), rgb(255 255 255 / 0.45), transparent 70%); opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light; }
+.pass:hover::after { opacity: 1; }
+.pass-main { padding: 0 0 26px; min-width: 0; display: grid; gap: 16px; align-content: start; }
+.pass-band { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 26px; background: var(--livery); color: #fff; border-radius: 14px 0 0 0; font-family: var(--font-hud); font-size: 0.75rem; letter-spacing: 0.16em; }
+.pass-band .underway { display: inline-flex; align-items: center; gap: 8px; }
+.pass-band .lamp { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: lamp 1.6s ease-in-out infinite; }
+@keyframes lamp { 50% { opacity: 0.3; } }
+.pass-title { padding: 6px 26px 0; display: grid; gap: 4px; }
+.pass-title h3 { font-family: var(--font-display); font-weight: 800; font-stretch: 122%; font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.5rem); line-height: 1.02; letter-spacing: -0.015em; }
+.pass-title p { font-weight: 600; font-size: 1.0625rem; color: var(--livery); }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 26px; border-block: 1px solid rgb(17 21 27 / 0.14); }
+.fields div { padding: 10px 12px 10px 0; display: grid; gap: 2px; }
+.fields dt { font-family: var(--font-hud); font-size: 0.625rem; letter-spacing: 0.16em; color: var(--paper-faint); text-transform: uppercase; }
+.fields dd { margin: 0; font-family: var(--font-hud); font-size: 0.9375rem; font-weight: 700; overflow-wrap: anywhere; }
+.pass-body { padding: 0 26px; display: grid; gap: 12px; color: #2b323c; font-size: 1rem; line-height: 1.55; }
+.pass-body ul { display: grid; gap: 8px; }
+.pass-body li { position: relative; padding-left: 20px; }
+.pass-body li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 9px; height: 2px; background: var(--livery); }
+.stub { position: relative; padding: 22px 22px 22px 26px; display: grid; align-content: space-between; gap: 18px; background: var(--paper-2); border-radius: 0 14px 14px 0; border-left: 2px dashed rgb(17 21 27 / 0.25); }
+.stub::before, .stub::after { content: ""; position: absolute; left: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--night); }
+.stub::before { top: -12px; } .stub::after { bottom: -12px; }
+.stub dt { font-family: var(--font-hud); font-size: 0.625rem; letter-spacing: 0.16em; color: var(--paper-faint); text-transform: uppercase; }
+.stub dd { margin: 2px 0 0; }
+.stub .key { font-family: var(--font-display); font-weight: 800; font-stretch: 118%; font-size: 1.9rem; line-height: 1.02; letter-spacing: -0.01em; }
+.stub .key-note { font-size: 0.875rem; color: var(--paper-faint); }
+.stub .more { display: grid; gap: 10px; }
+.stub .more dd { font-family: var(--font-hud); font-weight: 700; font-size: 1rem; }
+.barcode { height: 44px; width: 100%; display: block; color: var(--paper-ink); }
+@media (max-width: 480px) { .pass-band { letter-spacing: 0.08em; padding-inline: 18px; font-size: 0.6875rem; } .pass-band > span { white-space: nowrap; } .pass-title, .pass-body { padding-inline: 18px; } .fields { margin-inline: 18px; } }
+@media (max-width: 860px) {
+  .pass { grid-template-columns: 1fr; }
+  .stub { border-left: 0; border-top: 2px dashed rgb(17 21 27 / 0.25); border-radius: 0 0 14px 14px; }
+  .stub::before, .stub::after { top: -13px; left: auto; } .stub::before { left: -12px; } .stub::after { right: -12px; bottom: auto; }
+  .pass-band { border-radius: 14px 14px 0 0; }
+  .fields { grid-template-columns: 1fr 1fr; }
+}
+
+/* Charters */
+.charters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); }
+.charter { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line-strong); border-radius: 8px; background: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%); }
+.charter .reg { font-family: var(--font-hud); font-size: 0.75rem; letter-spacing: 0.14em; color: var(--ink-faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.charter .reg b { color: var(--livery-hi); font-weight: 400; }
+.charter h3 { font-family: var(--font-display); font-weight: 800; font-stretch: 120%; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.2rem); line-height: 1.05; }
+.charter .sub { font-weight: 600; color: var(--ink); }
+.charter p { color: var(--ink-soft); }
+.charter .blocks { margin-top: 8px; }
+.charter a { overflow-wrap: anywhere; color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--livery); font-family: var(--font-hud); font-size: 0.875rem; }
+@media (max-width: 899px) { .charters { grid-template-columns: minmax(0, 1fr); } }
+
+/* Departures board */
+.board { border-radius: 10px; background: #020305; border: 1px solid var(--line-strong); padding: clamp(14px, 2vw, 24px); box-shadow: inset 0 0 0 6px #07090d; overflow-x: auto; }
+.board-head, .board-row { display: grid; grid-template-columns: 5.2rem minmax(16rem, 1fr) minmax(0, 1.5fr) 7.5rem; gap: 18px; align-items: start; min-width: 760px; }
+.board-head { padding: 0 6px 10px; font-family: var(--font-hud); font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--amber); border-bottom: 1px solid var(--line); }
+.board-row { padding: 14px 6px; border-bottom: 1px solid var(--line); }
+.board-row:last-child { border-bottom: 0; }
+.flaps { display: flex; flex-wrap: wrap; gap: 3px; }
+.flaps span { position: relative; display: inline-grid; place-items: center; width: 1.18em; height: 1.55em; font-family: var(--font-hud); font-weight: 700; font-size: 1.125rem; color: #f4f1e8; background: linear-gradient(180deg, #1c2027 0 49%, #0d0f13 51% 100%); border-radius: 2px; box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04); text-transform: uppercase; }
+.flaps span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #000; }
+.flaps span.gap { background: transparent; box-shadow: none; width: 0.55em; }
+.flaps span.gap::after { display: none; }
+.code .flaps span { color: var(--amber); }
+.via { color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.5; padding-top: 4px; }
+.status { font-family: var(--font-hud); font-size: 0.8125rem; letter-spacing: 0.1em; color: var(--amber); padding-top: 6px; }
+@media (max-width: 760px) {
+  .board { overflow: visible; }
+  .board-head { display: none; }
+  .board-head, .board-row { min-width: 0; grid-template-columns: 1fr; gap: 8px; }
+  .board-row { padding: 16px 2px; }
+  .flaps span { font-size: 0.95rem; }
+  .status { padding-top: 0; }
+}
+
+/* Licences */
+.licences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); }
+.licence { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 26px; border-radius: 14px; background: linear-gradient(135deg, #121925, #0b1018 60%); border: 1px solid var(--line-strong); overflow: hidden; }
+.licence::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--livery); }
+.licence .emblem { width: 64px; height: 64px; color: var(--ink-soft); }
+.licence dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 14px 0 0; }
+.licence dt { font-family: var(--font-hud); font-size: 0.625rem; letter-spacing: 0.16em; color: var(--ink-faint); text-transform: uppercase; }
+.licence dd { margin: 0; font-family: var(--font-hud); font-size: 0.9375rem; color: #fff; }
+.licence h3 { font-family: var(--font-display); font-weight: 800; font-stretch: 118%; font-size: 1.5rem; line-height: 1.1; }
+.licence .sub { color: var(--ink-soft); margin-top: 4px; }
+@media (max-width: 899px) { .licences { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .licence { grid-template-columns: 1fr; } }
+
+/* Clearance */
+.clearance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.readback { font-family: var(--font-hud); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem); line-height: 1.7; color: var(--ink-soft); padding: 22px 24px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgb(0 0 0 / 0.35); }
+.readback b { color: #fff; font-weight: 400; }
+.readback .red { color: var(--livery-hi); }
+.channels { display: grid; border-top: 1px solid var(--line); }
+.channels div { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.channels dt { font-family: var(--font-hud); font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--ink-faint); text-transform: uppercase; }
+.channels dd { margin: 0; overflow-wrap: anywhere; color: #fff; }
+.channels a { text-underline-offset: 4px; text-decoration-color: var(--livery); }
+.copy { font-family: var(--font-hud); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--ink); background: none; border: 1px solid var(--line-strong); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+.clearance .cta-row { margin-top: 24px; }
+@media (max-width: 899px) { .clearance { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .channels div { grid-template-columns: minmax(0, 1fr) auto; } .channels dt { grid-column: 1 / -1; } }
+
+footer { position: relative; z-index: 2; padding-block: 36px 48px; font-family: var(--font-hud); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--ink-faint); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { transform: none !important; opacity: 1 !important; }
+  .pass { transition: none; }
+  .pass-band .lamp { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Faiq Hilman, back to top">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="5" fill="#e3132a"/><path d="M7 25 14 5h6l-4 9h6l-9 11h-2l2.6-7H8.4z" fill="#fff"/></svg>
+      Faiq Hilman
+    </a>
+    <span class="flightno">FLT <b>FH2611</b> · KUL → <b>NEXT</b> · <span id="nav-fl">FL370</span></span>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">Briefing</a>
+      <a href="#experience">Boarding passes</a>
+      <a href="#projects">Charters</a>
+      <a href="#skills">Departures</a>
+      <a href="#education">Licences</a>
+    </nav>
+    <a class="btn btn-red" href="#contact">Request clearance</a>
+  </div>
+</header>
+
+<div class="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
+
+<div class="hud is-hero" id="hud" aria-hidden="true">
+  <div class="fma" id="fma"><span class="on" data-k="thr">FORECAST</span><span class="on" data-k="vert">PRICE</span><span class="on" data-k="lat">NAV</span><span class="amb" data-k="appr">APPROVAL REQ</span><span class="red" data-k="ap">AP1 · HUMAN CMD</span></div>
+  <div class="heading"><div class="heading-strip" id="hdg"></div></div>
+  <div class="heading-caret"></div>
+  <div class="tape spd"><div class="tape-strip" id="spd-strip"></div><div class="tape-box" id="spd-box">460</div></div>
+  <div class="tape alt"><div class="tape-strip" id="alt-strip"></div><div class="tape-box" id="alt-box">37000</div></div>
+  <div class="tape-label spd">KT · IAS</div><div class="tape-label alt">FT · ALT</div>
+  <div class="ladder"><div class="ladder-inner" id="ladder"></div></div>
+  <div class="gate-labels" id="gate-labels"></div>
+</div>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="kicker">Now flying · AirAsia Revenue AI</p>
+        <h1 id="hero-title"><span>Autopilot for</span><span>airline revenue.</span><span class="red">Human in command.</span></h1>
+        <p class="who"><b>Faiq Hilman</b><span>Senior AI Engineer</span><span>Kuala Lumpur</span></p>
+        <p class="lede">I build the AI agents that forecast revenue, set fares and manage seat availability across 7 airlines. They draft every change. An analyst approves it in one click.</p>
+        <div class="cta-row">
+          <a class="btn btn-red" href="#experience">See the boarding passes <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+          <a class="btn btn-line" href="#contact">Request clearance</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-strip">
+      <div class="wrap">
+        <div class="readout"><span>Forecast error</span><b>18.5%<em>→</em>9.3%</b></div>
+        <div class="readout"><span>Routes watched</span><b>~3,300</b></div>
+        <div class="readout"><span>Fare checks</span><b>every 30–60 min</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">About</p>
+        <h2 id="about-title">Pre-flight <span class="red">briefing</span></h2>
+      </div>
+      <div class="brief">
+        <div class="prose">
+          <p>I’m the first and only AI engineer in AirAsia’s revenue department. I report to the head of revenue and own every AI project end to end: agents that <strong>forecast revenue, set fares and manage seat availability</strong> across 7 airlines, with a person approving every change.</p>
+          <p>Before AirAsia I delivered production AI and ERP automation in consulting and enterprise roles. At EY I led <strong>3 production AI applications</strong> on a RM10M+ platform serving 30,000+ users and shipped a RM2M+ talent-evaluation system 6 weeks early. At CitaGlobal I built an AI agent that migrated <strong>880 projects into Odoo in 3 days</strong>.</p>
+          <p>I work full-stack in Python, TypeScript, .NET/C# and SQL (BigQuery, PostgreSQL), and specialise in RAG, multi-agent orchestration, forecasting and LLM evaluation. I also train engineers in agentic coding.</p>
+        </div>
+        <div class="instruments">
+          <figure class="dial" style="margin:0">
+            <svg viewBox="0 0 220 170" id="dial" role="img" aria-label="Three-month route revenue forecast error, down from 18.5% to 9.3% on a 0 to 20% scale"></svg>
+            <figcaption class="caption"><span>3-month route revenue forecast error, across the network</span><b>9.3%</b><small>Down from 18.5% · tested on 1,450+ past route-months</small></figcaption>
+          </figure>
+          <dl class="blocks">
+            <div><dt>Airlines</dt><dd>7</dd></div>
+            <div><dt>Direct routes</dt><dd>~300</dd></div>
+            <div><dt>Connecting routes</dt><dd>~3,000</dd></div>
+            <div><dt>Passenger revenue</dt><dd>US$5B+/yr</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="experience" aria-labelledby="exp-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">Experience</p>
+        <h2 id="exp-title">Boarding <span class="red">passes</span></h2>
+        <p>One pass per role, newest first. Each flight number is the month I started: FH2611 is November 2026.</p>
+      </div>
+      <ol class="passes" id="passes"></ol>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="projects" aria-labelledby="proj-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">Projects</p>
+        <h2 id="proj-title">Private <span class="red">charters</span></h2>
+        <p>Systems I build on my own time, end to end.</p>
+      </div>
+      <div class="charters">
+        <article class="charter">
+          <p class="reg"><span>REG <b>9M-ILM</b></span><span>DEC 2025 → IN SERVICE</span></p>
+          <h3>IlmuAI</h3>
+          <p class="sub">Bilingual Islamic knowledge RAG</p>
+          <p>A cited, bilingual RAG system over the Quran, hadith and fiqh. Hybrid retrieval with pgvector and BM25, cross-encoder reranking and LLM-as-judge validation behind a streaming React UI, deployed with Docker and Caddy on Hetzner.</p>
+          <dl class="blocks"><div><dt>Sources</dt><dd>40,000+</dd></div><div><dt>Chunks embedded</dt><dd>250,000+</dd></div></dl>
+        </article>
+        <article class="charter">
+          <p class="reg"><span>REG <b>9M-HCV</b></span><span>AUG 2025 · 48 HRS</span></p>
+          <h3>Health Canvas</h3>
+          <p class="sub">AI clinical canvas, hackathon build</p>
+          <p>Placed Top 5 of 150+ as the only solo developer, at a hackathon backed by Malaysia’s Ministry of Health, the National AI Office and AI Tinkerers KL. React, TypeScript, FastAPI, FAISS and GPT-4 extract 15-page medical histories through RAG.</p>
+          <dl class="blocks"><div><dt>Placing</dt><dd>Top 5/150+</dd></div><div><dt>Extraction accuracy</dt><dd>90%+</dd></div></dl>
+          <a href="https://github.com/faiqhilman13/HospitalCanvas" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13/HospitalCanvas</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">Skills</p>
+        <h2 id="skills-title">Depar<span class="red">tures</span></h2>
+        <p>Seven skill sets, each with the tools it flies through.</p>
+      </div>
+      <div class="board" role="table" aria-label="Skills by category">
+        <div class="board-head" role="row"><span role="columnheader">CODE</span><span role="columnheader">DESTINATION</span><span role="columnheader">VIA</span><span role="columnheader">REMARKS</span></div>
+        <div id="board-rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="education" aria-labelledby="edu-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">Education</p>
+        <h2 id="edu-title">Licences <span class="red">&amp; ratings</span></h2>
+      </div>
+      <div class="licences">
+        <article class="licence">
+          <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-dasharray="2 3"/><path d="M14 36c6-8 12-11 18-11s12 3 18 11M32 14v36" fill="none" stroke="#e3132a" stroke-width="2"/></svg>
+          <div>
+            <h3>MSc Data Science</h3>
+            <p class="sub">City, University of London</p>
+            <dl><div><dt>Issued</dt><dd>Jul 2022 → Jul 2024</dd></div><div><dt>Station</dt><dd>LHR · London</dd></div></dl>
+          </div>
+        </article>
+        <article class="licence">
+          <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-dasharray="2 3"/><path d="M18 42 32 18l14 24zM24 34h16" fill="none" stroke="#e3132a" stroke-width="2"/></svg>
+          <div>
+            <h3>Bachelor of Commerce</h3>
+            <p class="sub">University of Melbourne</p>
+            <dl><div><dt>Issued</dt><dd>Jan 2017 → Dec 2019</dd></div><div><dt>Station</dt><dd>MEL · Melbourne</dd></div></dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="panel" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="panel-head">
+        <p class="kicker">Contact</p>
+        <h2 id="contact-title">Request <span class="red">clearance</span></h2>
+        <p>Building AI for airlines, revenue or operations, or want your team trained in agentic coding? Call in.</p>
+      </div>
+      <div class="clearance">
+        <p class="readback"><b>Your team</b>, contact <b>FH2611</b> on the frequencies listed. Preferred frequency: <span class="red">email</span>. Squawk <b>2611</b>.</p>
+        <div>
+          <dl class="channels">
+            <div><dt>Email</dt><dd id="email">faiqhilman97@gmail.com</dd><button class="copy" type="button" data-copy="faiqhilman97@gmail.com">COPY</button></div>
+            <div><dt>Phone</dt><dd>+60 19-271 3447</dd><button class="copy" type="button" data-copy="+60192713447">COPY</button></div>
+            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer">linkedin.com/in/faiqhilman</a></dd><span></span></div>
+            <div><dt>GitHub</dt><dd><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13</a></dd><span></span></div>
+            <div><dt>Website</dt><dd><a href="https://faiqhilman.my" target="_blank" rel="noopener noreferrer">faiqhilman.my</a></dd><span></span></div>
+          </dl>
+          <div class="cta-row"><button class="btn btn-red" type="button" data-copy="faiqhilman97@gmail.com">Copy email address</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 FAIQ HILMAN · KUALA LUMPUR · N03°08′ E101°41′</div></footer>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- Boarding passes ---------- */
+  const roles = [
+    { flt: 'FH2611', co: 'AirAsia (Capital A)', role: 'Senior AI Engineer, Revenue AI Ops & Enablement', from: 'NOV 2026', to: 'PRESENT', base: 'KUL · RedQ', underway: true,
+      key: '18.5% → 9.3%', keyNote: '3-month route revenue forecast error, halved', more: [['Seat', '1A · first AI hire'], ['Flights guarded', '100k+']],
+      remarks: 'First and only AI engineer in AirAsia’s revenue department (Commercial), reporting to the head of revenue and owning every AI project end to end, across 7 airlines, ~300 direct and ~3,000 connecting routes (US$5B+ a year in passenger revenue), with a person approving every change.',
+      highlights: [
+        'Halved 3-month route revenue forecast error across the network (18.5% → 9.3%) with a machine-learning forecasting system in Python and BigQuery, proven by replaying 1,450+ past route-months using only the data available at the time.',
+        'Made a pricing system with no API usable by AI agents: built browser-automation and MCP tools, data uploads that never overwrite analysts’ manual changes, and a test set drawn from the past decisions of 45+ pricing analysts to grade agents before they go live.',
+        'Cut error in older revenue pipelines by 92% by tracing bugs that mixed up 5 currencies and projected negative fares, then adding automatic checks that now guard 100k+ flights.',
+        'Building agents that check how fast each flight is selling and what competitors charge every 30–60 minutes, then draft fare changes for analysts to approve in one click.'
+      ] },
+    { flt: 'FH2608', co: 'CitaGlobal', role: 'System Architect', from: 'AUG 2026', to: 'OCT 2026', base: 'KUL',
+      key: '880', keyNote: 'telecom projects migrated into Odoo in 3 days', more: [['HR platform', '500+ staff'], ['Group', '20+ subsidiaries']],
+      remarks: 'Drove AI systems architecture and delivery at CitaGlobal Telco, part of a 20+ subsidiary group, working with the CEO, General Manager, Finance, IT, Procurement and HR.',
+      highlights: [
+        'Built a natural-language AI agent for Odoo ERP and used it to migrate an eight-figure portfolio of 880 telecom projects into production in 3 days, in-house instead of through a paid vendor, released in logged stages with rollback.',
+        'Built the foundations of the group-wide HR platform, approved for rollout to 500+ staff, covering leave, claims, appraisals and AI-assisted recruitment that ranks CVs with evidence-linked scoring.',
+        'Authored the group AI policy, covering model access, pricing, SLAs and acceptable use, approved group-wide, and set up the AI use-case register.'
+      ] },
+    { flt: 'FH2603', co: 'NV5', role: 'AI Solutions Engineer', from: 'MAR 2026', to: 'JUN 2026', base: 'KUL · APAC',
+      key: '2 hrs', keyNote: 'to prove a workflow scoped at 8 weeks', more: [['Accuracy', '69.6% → 84.3%'], ['AI champions', '90+ · 8 countries']],
+      highlights: [
+        'Built NV5 APAC’s AI operating model (knowledge base, opportunity framework, backlog and intake), turning business requests and field bottlenecks into scoped automation projects with named owners and ROI logic.',
+        'Proved in 2 hours a Power Automate and Microsoft Graph workflow scoped at 8 weeks, turning live SharePoint comments and photos into editable inspection reports and replacing a 3–4 hour engineer task per inspection.',
+        'Lifted classification accuracy on historical building-management point tags from 69.6% to 84.3% by combining OCR and ML, extracting 1,640 candidate records at 85–94% OCR accuracy under engineer review.',
+        'Designed hands-on AI training, prompt frameworks and communications for 90+ nominated AI champions across 8 APAC countries.'
+      ] },
+    { flt: 'FH2603', co: 'Radio Televisyen Malaysia (RTM)', role: 'Independent AI Consultant, Generative Media Production', from: 'MAR 2026', to: 'PRESENT', base: 'KUL · Angkasapuri', underway: true,
+      key: 'DIA Ep 3', keyNote: 'aired on national television', more: [['Tools', 'Seedance · Kling'], ['Next', 'NeuroIman pilot']],
+      highlights: ['Produced generative AI sequences that aired on RTM’s nationally televised DIA programme (Episode 3), each made in hours with Seedance, Kling and ChatGPT; now storyboarding the NeuroIman pilot.'] },
+    { flt: 'FH2408', co: 'EY', role: 'Technology Consultant, AI Engineering', from: 'AUG 2024', to: 'MAR 2026', base: 'KUL',
+      key: 'RM10M+', keyNote: 'platform serving 30,000+ users', more: [['Shipped early', '6 weeks'], ['Milestone unlocked', 'RM400K']],
+      highlights: [
+        'Led 3 production AI applications on a RM10M+ platform serving 30,000+ users at a top-5 Bursa Malaysia-listed company, personally building 70–90% of each and ranking top-3 contributor in a 100K+ LOC codebase.',
+        'Shipped a RM2M+ talent-evaluation system to production 6 weeks early, going from 60% complete to deployed in 3 days, with LLM and ML scoring across 2,000+ candidates and 5 competency frameworks.',
+        'Unlocked a RM400K milestone payment by rescuing a live executive demo, redesigning the data schema and evaluating 50+ candidates against 2 job descriptions in 2 hours.',
+        'Cut new-agent deployment from weeks to days with a reusable multi-agent framework powering a RAG chatbot over 40+ knowledge sources.',
+        'Drove agentic coding adoption, training 10+ engineers on Claude Code, Codex, Cursor and AI-assisted workflows.'
+      ] },
+    { flt: 'FH2003', co: 'PwC', role: 'Assurance Associate', from: 'MAR 2020', to: 'JUL 2020', base: 'KUL',
+      key: 'US$25k+', keyNote: 'in variances recovered', more: [['Method', 'Trend analytics'], ['Class', 'Assurance']],
+      highlights: ['Identified financial-statement errors through trend analytics, leading to the recovery of US$25,000+ in variances.'] }
+  ];
+  const bars = (seed) => { let s = seed, x = 0, d = ''; while (x < 200) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 4); if ((s >> 3) % 3) d += `M${x} 0h${w}v44h-${w}z`; x += w + 1 + ((s >> 5) % 3); } return d; };
+  document.getElementById('passes').innerHTML = roles.map((r, i) => `
+    <li class="pass">
+      <div class="pass-main">
+        <p class="pass-band"><span>BOARDING PASS · ${r.flt}</span>${r.underway ? '<span class="underway"><span class="lamp"></span>IN FLIGHT</span>' : '<span>LANDED</span>'}</p>
+        <div class="pass-title"><h3>${r.co}</h3><p>${r.role}</p></div>
+        <dl class="fields">
+          <div><dt>Passenger</dt><dd>HILMAN/FAIQ</dd></div>
+          <div><dt>Flight</dt><dd>${r.flt}</dd></div>
+          <div><dt>Departed</dt><dd>${r.from}</dd></div>
+          <div><dt>Arrived</dt><dd>${r.to}</dd></div>
+        </dl>
+        <div class="pass-body">
+          ${r.remarks ? `<p>${r.remarks}</p>` : ''}
+          <ul>${r.highlights.map((h) => `<li>${h}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <dl class="stub">
+        <div><dt>Key figure</dt><dd class="key">${r.key}</dd><dd class="key-note">${r.keyNote}</dd></div>
+        <div class="more">${r.more.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}<div><dt>Base</dt><dd>${r.base}</dd></div></div>
+        <svg class="barcode" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="${bars(i * 977 + 31)}" fill="currentColor"/></svg>
+      </dl>
+    </li>`).join('');
+
+  // Passes tilt toward the pointer.
+  if (!reduced) document.querySelectorAll('.pass').forEach((p) => {
+    p.addEventListener('pointermove', (e) => {
+      const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      p.style.setProperty('--ry', `${((x - 0.5) * 5).toFixed(2)}deg`); p.style.setProperty('--rx', `${((0.5 - y) * 4).toFixed(2)}deg`);
+      p.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`); p.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    p.addEventListener('pointerleave', () => { p.style.setProperty('--rx', '0deg'); p.style.setProperty('--ry', '0deg'); });
+  });
+
+  /* ---------- Departures board ---------- */
+  const sets = [
+    ['LLM', 'AI & LLM', ['Multi-agent orchestration', 'RAG (pgvector, BM25, reranking)', 'LLM-as-judge evaluation', 'Guardrails', 'Prompt engineering', 'MCP', 'Browser-automation agents', 'QLoRA fine-tuning', 'Local LLMs']],
+    ['MLD', 'ML & data', ['Forecasting and backtesting', 'PyTorch', 'Hugging Face (Transformers, PEFT, TRL, bitsandbytes)', 'scikit-learn', 'XGBoost', 'pandas', 'NumPy', 'Embeddings', 'ETL', 'Statistics']],
+    ['SWE', 'Software', ['Python', 'TypeScript', 'JavaScript', 'React', 'Node.js', 'FastAPI', '.NET/C#', 'SQL']],
+    ['CLD', 'Cloud & infra', ['Google Cloud (BigQuery)', 'AWS (Bedrock, CodePipeline, EC2, S3, RDS)', 'Azure', 'Docker', 'CI/CD', 'Hetzner VPS', 'Caddy', 'PostgreSQL', 'Redis', 'Celery', 'MongoDB']],
+    ['ERP', 'Enterprise', ['Odoo 19 ERP (JSON-2 API)', 'Microsoft 365', 'SharePoint', 'Power Automate', 'Microsoft Graph']],
+    ['AGT', 'Agentic dev', ['Claude Code', 'Codex', 'Cursor', 'Agentic coding workflows', 'Test-driven refactoring', 'Team training']],
+    ['LNG', 'Languages', ['Malay', 'English']]
+  ];
+  const flaps = (t) => [...t.toUpperCase()].map((c) => c === ' ' ? '<span class="gap"> </span>' : `<span data-c="${c}">${c}</span>`).join('');
+  document.getElementById('board-rows').innerHTML = sets.map(([code, name, items]) => `
+    <div class="board-row" role="row">
+      <div class="code" role="cell"><span class="flaps">${flaps(code)}</span></div>
+      <div role="cell"><span class="flaps">${flaps(name)}</span></div>
+      <div class="via" role="cell">${items.join(' · ')}</div>
+      <div class="status" role="cell">${items.length} SKILLS</div>
+    </div>`).join('');
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ&0123456789';
+  const flip = (row, delay) => {
+    row.querySelectorAll('.flaps span[data-c]').forEach((s, i) => {
+      const final = s.dataset.c, steps = 6 + Math.floor(Math.random() * 8);
+      let n = 0;
+      setTimeout(function tick() {
+        if (n++ >= steps) { s.textContent = final; return; }
+        s.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+        setTimeout(tick, 45);
+      }, delay + i * 28);
+    });
+  };
+  if (!reduced) {
+    const bio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { flip(e.target, 0); bio.unobserve(e.target); } }), { threshold: 0.6 });
+    document.querySelectorAll('.board-row').forEach((r) => bio.observe(r));
+  }
+
+  /* ---------- Forecast dial: one scale, 0 to 20% across 240° ---------- */
+  const dial = document.getElementById('dial');
+  const cx = 110, cy = 105, R = 84, A0 = -210, A1 = 30;
+  const ang = (v) => (A0 + (A1 - A0) * (v / 20)) * Math.PI / 180;
+  const pt = (v, r) => [cx + Math.cos(ang(v)) * r, cy + Math.sin(ang(v)) * r];
+  let svg = `<path d="M${pt(0, R).join(' ')}A${R} ${R} 0 1 1 ${pt(20, R).join(' ')}" fill="none" stroke="rgb(233 241 255 / .55)" stroke-width="2"/>`;
+  svg += `<path d="M${pt(15, R).join(' ')}A${R} ${R} 0 0 1 ${pt(20, R).join(' ')}" fill="none" stroke="#ffb84d" stroke-width="4"/>`;
+  for (let v = 0; v <= 20; v += 1) { const long = v % 5 === 0; const [x1, y1] = pt(v, R - 2), [x2, y2] = pt(v, R - (long ? 14 : 8)); svg += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="rgb(233 241 255 / ${long ? 0.9 : 0.45})" stroke-width="${long ? 2 : 1}"/>`; if (long) { const [tx, ty] = pt(v, R - 28); svg += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-family="B612 Mono, monospace" font-size="11" fill="rgb(233 241 255 / .8)">${v}</text>`; } }
+  const [wx, wy] = pt(18.5, R + 2), [wx2, wy2] = pt(18.5, R + 14);
+  svg += `<path d="M${wx.toFixed(1)} ${wy.toFixed(1)}L${wx2.toFixed(1)} ${wy2.toFixed(1)}" stroke="#ffb84d" stroke-width="3"/>`;
+  svg += `<g id="needle"><path d="M${cx} ${cy}L${cx + R - 18} ${cy}" stroke="#ff4d58" stroke-width="3" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="#0b0f15" stroke="#ff4d58" stroke-width="2"/>`;
+  svg += `<text x="${cx}" y="${cy + 46}" text-anchor="middle" font-family="B612 Mono, monospace" font-size="10" fill="rgb(233 241 255 / .55)">ERROR %</text>`;
+  dial.innerHTML = svg;
+  const needle = dial.querySelector('#needle');
+  const setNeedle = (v) => needle.setAttribute('transform', `rotate(${(A0 + (A1 - A0) * v / 20).toFixed(2)} ${cx} ${cy})`);
+  setNeedle(9.3);
+  if (!reduced) {
+    const dio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { dio.disconnect(); const t0 = performance.now(); setNeedle(18.5); const run = (now) => { const t = Math.min(1, (now - t0 - 300) / 1400); const e = t < 0 ? 0 : 1 - Math.pow(1 - t, 3); setNeedle(18.5 + (9.3 - 18.5) * e); if (t < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); } }, { threshold: 0.7 });
+    dio.observe(dial);
+  }
+
+  /* ---------- Copy ---------- */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]'); if (!btn) return;
+    const was = btn.textContent;
+    const done = (ok) => { btn.textContent = ok ? (was === 'COPY' ? 'COPIED' : 'Copied') : (was === 'COPY' ? 'SELECT' : 'Select the address'); setTimeout(() => { btn.textContent = was; }, 1800);
+      if (!ok) { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+    try { navigator.clipboard.writeText(btn.dataset.copy).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+
+  /* ---------- HUD scaffolding ---------- */
+  const hdg = document.getElementById('hdg');
+  let h = '';
+  for (let d = -40; d <= 400; d += 5) { const v = ((d % 360) + 360) % 360; h += `<i class="${v % 10 === 0 ? 'l' : ''}">${v % 30 === 0 ? `<b>${String(v / 10).padStart(2, '0')}</b>` : ''}</i>`; }
+  hdg.innerHTML = h;
+  const strip = (el, from, to, step, label) => { let s = ''; for (let v = from; v <= to; v += step) s += `<div data-v="${v}"><span>${label(v)}</span></div>`; el.innerHTML = s; };
+  strip(document.getElementById('spd-strip'), 100, 520, 20, (v) => v % 40 === 0 ? v : '');
+  strip(document.getElementById('alt-strip'), 0, 40000, 500, (v) => v % 1000 === 0 ? (v / 100).toFixed(0).padStart(3, '0') : '');
+  let lad = '';
+  for (const p of [-10, -5, 5, 10]) { const y = -p * 11; const w = 70, gap = 46; lad += `<g transform="translate(220 ${160 + y})"><path d="M${-gap - w} 0H${-gap}${p < 0 ? '' : 'v8'}M${gap} 0H${gap + w}${p < 0 ? '' : 'v8'}" fill="none" stroke="rgb(233 241 255 / .55)" stroke-width="1.2" ${p < 0 ? 'stroke-dasharray="8 6"' : ''}/><text x="${gap + w + 8}" y="4" font-size="10" fill="rgb(233 241 255 / .55)" font-family="B612 Mono, monospace">${Math.abs(p)}</text></g>`; }
+  lad += '<path d="M-200 160H120M320 160H640" stroke="rgb(233 241 255 / .7)" stroke-width="1.4"/>';
+  lad += '<g transform="translate(220 160)"><circle r="9" fill="none" stroke="#ff4d58" stroke-width="2"/><path d="M-26 0H-9M9 0H26M0 -9V-18" stroke="#ff4d58" stroke-width="2"/></g>';
+  document.getElementById('ladder').innerHTML = `<svg viewBox="0 0 440 320" aria-hidden="true">${lad}</svg>`;
+  setTimeout(() => { if (!window.__deckReady) document.documentElement.classList.add('no-webgl'); }, 6000);
+})();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const D2R = Math.PI / 180, FOV = 34;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const canvas = document.getElementById('scene');
+const hud = document.getElementById('hud');
+
+/* Camera stations: where the aircraft sits on screen, the camera's azimuth (0 = behind),
+   elevation and distance, and the flight phase (descent, landing lights, cloud gap). */
+const STATIONS = [
+  { fx: 0.68, fy: 0.5, az: -38, el: 9, dist: 1.0, phase: 0 },
+  { fx: 0.5, fy: 0.52, az: 88, el: 3, dist: 0.74, phase: 0 },
+  { fx: 0.5, fy: 0.56, az: 152, el: 11, dist: 1.05, phase: 0 },
+  { fx: 0.5, fy: 0.5, az: 18, el: 64, dist: 1.25, phase: 0 },
+  { fx: 0.5, fy: 0.4, az: -6, el: 4, dist: 2.3, phase: 0.1 },
+  { fx: 0.5, fy: 0.36, az: 205, el: -16, dist: 0.92, phase: 0.3 },
+  { fx: 0.5, fy: 0.42, az: -20, el: 15, dist: 1.05, phase: 1 }
+];
+const GATES = [
+  ['MELBA', '2017', 'University of Melbourne'], ['PWCAU', '2020', 'PwC, assurance'], ['LONDN', '2022', 'City, University of London'],
+  ['EYKUL', '2024', 'EY, AI engineering'], ['NVAPC', '2026', 'NV5 and RTM'], ['CITAG', '2026', 'CitaGlobal, architecture'],
+  ['REVOP', 'NOW', 'AirAsia, Revenue AI'], ['NEXT', '—', 'The route ahead']
+];
+const SP = 70;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('no-webgl'); }
+
+if (renderer) {
+  window.__deckReady = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = false;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 2000);
+  const MOON_DIR = new THREE.Vector3(-0.55, 0.3, -0.78).normalize();
+
+  /* ---------- Sky dome, stars, moon ---------- */
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: { uMoon: { value: MOON_DIR } },
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`,
+    fragmentShader: `uniform vec3 uMoon; varying vec3 vDir;
+      void main(){
+        float y = vDir.y;
+        vec3 zen = vec3(0.008, 0.016, 0.034), hor = vec3(0.06, 0.08, 0.12), low = vec3(0.018, 0.024, 0.036);
+        vec3 c = mix(hor, zen, smoothstep(0.0, 0.55, y));
+        c = mix(c, low, smoothstep(0.0, -0.1, y)) + vec3(0.06, 0.035, 0.02) * smoothstep(0.08, 0.0, abs(y + 0.01));
+        float m = max(dot(vDir, uMoon), 0.0);
+        c += vec3(0.32, 0.38, 0.5) * pow(m, 60.0) * 0.6 + vec3(0.12, 0.15, 0.22) * pow(m, 6.0) * 0.25;
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+    side: THREE.BackSide, depthWrite: false
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), skyMat); sky.renderOrder = -1; scene.add(sky);
+
+  const starGeo = new THREE.BufferGeometry();
+  { const n = 3200, pos = new Float32Array(n * 3), seed = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection(); v.y = Math.abs(v.y) * 0.95 + 0.02; v.normalize().multiplyScalar(850); pos.set([v.x, v.y, v.z], i * 3); seed[i] = Math.random(); }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); starGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1)); }
+  const starMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float aSeed; uniform float uTime, uPR; varying float vA; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; vA = (0.35 + 0.65 * aSeed) * (0.7 + 0.3 * sin(uTime * (0.5 + aSeed * 2.0) + aSeed * 50.0)) * smoothstep(0.0, 0.15, normalize(position).y); gl_PointSize = (0.8 + aSeed * aSeed * 2.2) * uPR; }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.86, 0.9, 1.0) * vA * smoothstep(0.5, 0.1, d), 1.0); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const stars = new THREE.Points(starGeo, starMat); scene.add(stars);
+
+  const moonTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const g = x.createRadialGradient(128, 128, 30, 128, 128, 128); g.addColorStop(0, 'rgba(200,215,240,0.5)'); g.addColorStop(1, 'rgba(200,215,240,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#e9eef7'; x.beginPath(); x.arc(128, 128, 32, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(140,155,180,0.35)';
+    for (const [a, b, r] of [[118, 120, 9], [140, 136, 6], [124, 144, 5], [138, 114, 4], [112, 136, 3]]) { x.beginPath(); x.arc(a, b, r, 0, Math.PI * 2); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, color: new THREE.Color(1.6, 1.6, 1.6), depthWrite: false, fog: false }));
+  moon.scale.setScalar(120); scene.add(moon);
+
+  /* ---------- Lights ---------- */
+  const moonLight = new THREE.DirectionalLight('#a9bde0', 1.35); scene.add(moonLight); scene.add(moonLight.target);
+  scene.add(new THREE.HemisphereLight('#22324d', '#4a2e18', 0.75));
+
+  /* ---------- Night environment for reflections ---------- */
+  {
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ uniforms: skyMat.uniforms, vertexShader: skyMat.vertexShader.replace('gl_Position = p.xyww;', 'gl_Position = p;'), fragmentShader: skyMat.fragmentShader.replace('gl_FragColor = vec4(c, 1.0);', 'gl_FragColor = vec4(c * 3.0, 1.0);'), side: THREE.BackSide })));
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(envScene, 0.02).texture;
+    scene.environmentIntensity = 1.4;
+  }
+
+  /* ---------- The aircraft ---------- */
+  const plane = new THREE.Group(); scene.add(plane);
+  const L = 8.4, RAD = 0.6;
+  const radiusAt = (t) => {
+    if (t < 0.2) { const k = t / 0.2; return RAD * (0.12 + 0.88 * Math.sqrt(1 - Math.pow(1 - k, 2))); }
+    if (t > 0.86) { const k = (t - 0.86) / 0.14; return RAD * Math.sqrt(Math.max(0, 1 - Math.pow(k, 2.3))); }
+    return RAD;
+  };
+  function fuselageMaps() {
+    const W = 2048, H = 1024;
+    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
+    const [cc, col] = mk(), [ec, emi] = mk();
+    col.fillStyle = '#f4f5f6'; col.fillRect(0, 0, W, H);
+    const belly = col.createLinearGradient(0, 0, W, 0);
+    belly.addColorStop(0.0, 'rgba(0,0,0,0)'); belly.addColorStop(0.3, 'rgba(120,130,145,0.18)'); belly.addColorStop(0.5, 'rgba(120,130,145,0.28)'); belly.addColorStop(0.7, 'rgba(120,130,145,0.18)'); belly.addColorStop(1, 'rgba(0,0,0,0)');
+    col.fillStyle = belly; col.fillRect(0, 0, W, H);
+    emi.fillStyle = '#000'; emi.fillRect(0, 0, W, H);
+    const yOf = (t) => (1 - t) * H;
+    // Red tail sweep on the rear fuselage, both sides.
+    for (const u of [0.25, 0.75]) {
+      col.fillStyle = '#d8101f';
+      col.beginPath(); col.moveTo(u * W - 210, yOf(0.0)); col.lineTo(u * W + 210, yOf(0.0)); col.lineTo(u * W + 170, yOf(0.12)); col.quadraticCurveTo(u * W, yOf(0.3), u * W - 60, yOf(0.36)); col.quadraticCurveTo(u * W - 120, yOf(0.2), u * W - 210, yOf(0.1)); col.closePath(); col.fill();
+    }
+    // Cabin windows: one row each side, a few dark.
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const side of [1, -1]) {
+      const u = side > 0 ? 0.25 - 0.045 : 0.75 + 0.045;
+      for (let t = 0.27; t < 0.82; t += 0.0178) {
+        if (Math.abs(t - 0.53) < 0.012 || Math.abs(t - 0.79) < 0.01) continue;
+        const x = u * W, y = yOf(t), w = 54, hgt = 8;
+        col.fillStyle = '#1b2330'; col.beginPath(); col.roundRect(x - w / 2, y - hgt / 2, w, hgt, 4); col.fill();
+        if (rnd() > 0.18) { emi.fillStyle = rnd() > 0.5 ? '#ffd79a' : '#ffc777'; emi.beginPath(); emi.roundRect(x - w / 2 + 3, y - hgt / 2 + 1, w - 6, hgt - 2, 3); emi.fill(); }
+      }
+      // Doors.
+      col.strokeStyle = 'rgba(60,70,85,0.5)'; col.lineWidth = 3;
+      for (const t of [0.83, 0.24]) { col.beginPath(); col.roundRect(u * W - 70, yOf(t) - 16, 140, 26, 8); col.stroke(); }
+      // Cockpit windows.
+      col.fillStyle = '#111823';
+      col.beginPath(); col.moveTo(u * W - 90 * side + (side > 0 ? 0 : 0), yOf(0.952)); col.lineTo(u * W + 40 * side, yOf(0.955)); col.lineTo(u * W + 70 * side, yOf(0.94)); col.lineTo(u * W - 60 * side, yOf(0.938)); col.closePath(); col.fill();
+    }
+    col.fillStyle = '#111823'; col.beginPath(); col.roundRect(0, yOf(0.962), W * 0.06, 12, 4); col.fill(); col.beginPath(); col.roundRect(W * 0.94, yOf(0.962), W * 0.06, 12, 4); col.fill();
+    const t1 = new THREE.CanvasTexture(cc); t1.colorSpace = THREE.SRGBColorSpace; t1.anisotropy = 8;
+    const t2 = new THREE.CanvasTexture(ec); t2.colorSpace = THREE.SRGBColorSpace; t2.anisotropy = 8;
+    return [t1, t2];
+  }
+  const [fMap, fEmi] = fuselageMaps();
+  const white = new THREE.MeshStandardMaterial({ color: '#eef0f2', roughness: 0.38, metalness: 0.1 });
+  const red = new THREE.MeshStandardMaterial({ color: '#d4101e', roughness: 0.42, metalness: 0.1 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#0d1117', roughness: 0.6, metalness: 0.3 });
+  {
+    const pts = [];
+    for (let i = 0; i <= 120; i++) { const t = i / 120; pts.push(new THREE.Vector2(radiusAt(t), -L / 2 + t * L)); }
+    const g = new THREE.LatheGeometry(pts, 64); g.rotateX(-Math.PI / 2);
+    plane.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: fMap, emissiveMap: fEmi, emissive: '#ffffff', emissiveIntensity: 2.4, roughness: 0.36, metalness: 0.1 })));
+  }
+  const flatShape = (pts) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
+  const ext = (shape, depth, bevel = 0.03) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, steps: 1 });
+  const wing = (sign) => {
+    const P = [[0.3, 1.0], [4.15, -1.5], [4.15, -2.0], [2.0, -1.7], [0.3, -1.55]];
+    const pts = sign > 0 ? P : P.map(([x, y]) => [-x, y]).reverse();
+    const g = ext(flatShape(pts), 0.08, 0.04); g.rotateX(-Math.PI / 2); g.translate(0, -0.04, 0);
+    const grp = new THREE.Group(); grp.position.set(0, -0.32, -0.2); grp.rotation.z = sign * 0.085;
+    grp.add(new THREE.Mesh(g, white));
+    const tip = new THREE.Mesh(ext(flatShape([[0, 0], [0.42, 0], [0.62, 0.62], [0.42, 0.66]]), 0.04, 0.015), white);
+    tip.rotation.y = -Math.PI / 2; tip.position.set(sign * 4.17 + 0.02, 0.0, 1.45); tip.rotation.z = sign * -0.12;
+    grp.add(tip);
+    plane.add(grp);
+    return grp;
+  };
+  const wingR = wing(1), wingL = wing(-1);
+  const stab = (sign) => {
+    const P = [[0.15, -2.9], [1.75, -3.7], [1.75, -4.05], [0.15, -3.75]];
+    const pts = sign > 0 ? P : P.map(([x, y]) => [-x, y]).reverse();
+    const g = ext(flatShape(pts), 0.05, 0.02); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, white); m.position.y = 0.12; m.rotation.z = sign * 0.09; plane.add(m);
+  };
+  stab(1); stab(-1);
+  {
+    const g = ext(flatShape([[2.45, 0], [4.15, 0], [4.42, 2.2], [3.72, 2.2]]), 0.1, 0.03); g.rotateY(-Math.PI / 2); g.translate(0.05, 0, 0);
+    const fin = new THREE.Mesh(g, red); fin.position.y = 0.28; plane.add(fin);
+  }
+  // Engines with pylons.
+  for (const sign of [1, -1]) {
+    const e = new THREE.Group(); e.position.set(sign * 1.6, -0.78, -0.75); plane.add(e);
+    const n = new THREE.CylinderGeometry(0.4, 0.3, 1.75, 40, 1, true); n.rotateX(-Math.PI / 2);
+    e.add(new THREE.Mesh(n, new THREE.MeshStandardMaterial({ color: '#d4101e', roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide })));
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.045, 12, 40), new THREE.MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.25, metalness: 0.8 })); lip.position.z = -0.875; e.add(lip);
+    const fan = new THREE.Mesh(new THREE.CircleGeometry(0.37, 40), dark); fan.position.z = -0.8; fan.rotation.y = Math.PI; e.add(fan);
+    const spin = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 24), new THREE.MeshStandardMaterial({ color: '#2a2f38', roughness: 0.3, metalness: 0.7 })); spin.rotation.x = -Math.PI / 2; spin.position.z = -0.88; e.add(spin);
+    const noz = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 24, 1, true), dark); noz.rotation.x = Math.PI / 2; noz.position.z = 1.05; e.add(noz);
+    const py = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.4, 1.3), white); py.position.set(0, 0.32, 0.15); e.add(py);
+  }
+  // Tail monogram decals, lit by the logo lights.
+  const decal = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const draw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); x.fillStyle = '#fff'; try { x.fontStretch = 'expanded'; } catch (e) {} x.font = 'italic 800 230px Archivo, "Arial Black", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FH', 256, 270); tex.needsUpdate = true; };
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    draw(); document.fonts?.load('italic 800 230px Archivo').then(draw, () => {});
+    return tex;
+  })();
+  for (const side of [1, -1]) {
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshStandardMaterial({ map: decal, transparent: true, roughness: 0.4, depthWrite: false }));
+    d.position.set(side * 0.112, 1.3, 3.78); d.rotation.y = side * Math.PI / 2; d.rotation.z = side * 0; plane.add(d);
+  }
+  // Lights: beacons, strobes, nav lights, logo lights, landing lights.
+  const glow = (color, size) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    s.scale.setScalar(size); s.renderOrder = 6; return s;
+  };
+  const beaconTop = glow(new THREE.Color(6, 0.4, 0.3), 0.5); beaconTop.position.set(0, 0.66, 0.4); plane.add(beaconTop);
+  const beaconBot = glow(new THREE.Color(6, 0.4, 0.3), 0.5); beaconBot.position.set(0, -0.66, 0.7); plane.add(beaconBot);
+  const navR = glow(new THREE.Color(0.3, 3, 1.0), 0.34); navR.position.set(4.18, 0.02, 1.55); wingR.add(navR);
+  const navL = glow(new THREE.Color(4, 0.4, 0.3), 0.34); navL.position.set(-4.18, 0.02, 1.55); wingL.add(navL);
+  const strobeR = glow(new THREE.Color(8, 8, 9), 1.0); strobeR.position.set(4.2, 0.02, 1.85); wingR.add(strobeR);
+  const strobeL = glow(new THREE.Color(8, 8, 9), 1.0); strobeL.position.set(-4.2, 0.02, 1.85); wingL.add(strobeL);
+  const strobeT = glow(new THREE.Color(8, 8, 9), 1.0); strobeT.position.set(0, 0.2, 4.25); plane.add(strobeT);
+  for (const side of [1, -1]) {
+    const s = new THREE.SpotLight('#fff1dc', 24, 7, 0.55, 0.7, 1.6);
+    s.position.set(side * 1.7, 0.2, 3.95); s.target.position.set(0, 1.4, 3.5); plane.add(s); plane.add(s.target);
+  }
+  const landing = [1, -1].map((side) => {
+    const f = glow(new THREE.Color(9, 8.5, 8), 0.001); f.position.set(side * 0.9, -0.5, -1.05); f.renderOrder = 6; plane.add(f);
+    return { f };
+  });
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(4.5, 40, 32, 1, true), new THREE.ShaderMaterial({
+    uniforms: { uI: { value: 0 } },
+    vertexShader: `varying float vY; void main(){ vY = position.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform float uI; varying float vY; void main(){ float t = (vY + 20.0) / 40.0; gl_FragColor = vec4(vec3(1.0, 0.95, 0.85) * pow(t, 4.0) * 0.06 * uI, 1.0); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  }));
+  beam.geometry.rotateX(Math.PI / 2); beam.position.set(0, -2.2, -21.5); beam.rotation.x = 0.1; beam.renderOrder = 6; plane.add(beam);
+
+  /* ---------- Cloud sea and the city beneath ---------- */
+  const NOISE = `
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1,0)), u.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y); }
+    float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 6; i++){ v += a * noise(p); p = p * 2.02 + 17.1; a *= 0.5; } return v; }`;
+  const cloudUniforms = { uTravel: { value: 0 }, uTime: { value: 0 }, uMoon: { value: MOON_DIR }, uCam: { value: new THREE.Vector3() }, uHole: { value: 0 }, uHoleAt: { value: new THREE.Vector2(18, -150) } };
+  const cloudLayer = (y, scale, cover, alpha, order) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800, 1, 1), new THREE.ShaderMaterial({
+      uniforms: { ...cloudUniforms, uScale: { value: scale }, uCover: { value: cover }, uAlpha: { value: alpha } },
+      vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `${NOISE}
+        uniform float uTravel, uTime, uScale, uCover, uAlpha, uHole; uniform vec3 uMoon, uCam; uniform vec2 uHoleAt; varying vec3 vW;
+        void main(){
+          vec2 p = (vW.xz + vec2(uTime * 0.6, -uTravel)) * uScale;
+          float n = fbm(p + fbm(p * 0.5) * 0.8);
+          float d = smoothstep(uCover, uCover + 0.32, n);
+          float lit = smoothstep(uCover + 0.05, uCover + 0.5, n);
+          vec3 V = normalize(vW - uCam);
+          float sheen = pow(max(dot(reflect(V, vec3(0.0, 1.0, 0.0)), uMoon), 0.0), 18.0);
+          vec3 shadow = vec3(0.045, 0.06, 0.09), top = vec3(0.34, 0.4, 0.52);
+          vec3 col = mix(shadow, top, lit) + vec3(0.5, 0.55, 0.65) * sheen * lit * 0.8;
+          col += vec3(0.28, 0.14, 0.05) * (1.0 - d) * 0.35;
+          float dist = length(vW.xz - uCam.xz);
+          float fog = smoothstep(820.0, 260.0, dist);
+          float hole = mix(1.0, smoothstep(30.0, 110.0, length(vW.xz - uHoleAt)), uHole);
+          float near = smoothstep(2.0, 14.0, abs(vW.y - uCam.y));
+          gl_FragColor = vec4(mix(vec3(0.05, 0.075, 0.12), col, fog), d * uAlpha * hole * near);
+        }`,
+      transparent: true, depthWrite: false
+    }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; scene.add(m); return m;
+  };
+  // City lights: a 900-unit tile of street grids that wraps under the aircraft as it travels.
+  const city = (() => {
+    const n = 26000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = new Float32Array(n);
+    let k = 0;
+    const blobs = Array.from({ length: 9 }, () => [Math.random() * 900 - 450, Math.random() * 900 - 450, 60 + Math.random() * 140]);
+    while (k < n) {
+      const [bx, bz, br] = blobs[Math.floor(Math.random() * blobs.length)];
+      const a = Math.random() * Math.PI * 2, r = Math.pow(Math.random(), 0.6) * br;
+      let x = bx + Math.cos(a) * r, z = bz + Math.sin(a) * r;
+      if (Math.random() < 0.7) { if (Math.random() < 0.5) x = Math.round(x / 9) * 9; else z = Math.round(z / 9) * 9; }
+      pos.set([x, 0, z], k * 3);
+      const c = Math.random(); const rgb = c < 0.62 ? [1.0, 0.62, 0.26] : c < 0.92 ? [1.0, 0.92, 0.8] : [0.55, 0.85, 1.0];
+      col.set(rgb, k * 3); seed[k] = Math.random(); k++;
+    }
+    // A runway with approach lights, placed where the aircraft lands at the end of the page.
+    const extra = [];
+    for (let i = 0; i < 60; i++) for (const s of [-1, 1]) extra.push([s * 3, i * -1.5, 1, 1, 0.95]);
+    for (let i = 0; i < 9; i++) extra.push([-3 + i * 0.75, 0, 0.3, 1, 0.4]);
+    for (let i = 0; i < 9; i++) extra.push([-3 + i * 0.75, -88.5, 1, 0.25, 0.2]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTravel: cloudUniforms.uTravel, uTime: cloudUniforms.uTime, uPR: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSeed; attribute vec3 color; uniform float uTravel, uTime, uPR; varying vec3 vC; varying float vA;
+        void main(){ vec3 p = position; p.z = mod(p.z + uTravel + 450.0, 900.0) - 450.0;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+          vC = color; vA = 0.6 + 0.4 * sin(uTime * (1.0 + aSeed * 3.0) + aSeed * 30.0);
+          gl_PointSize = (0.8 + aSeed * 1.4) * uPR * clamp(90.0 / -mv.z, 0.5, 1.5); }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC * vA * smoothstep(0.5, 0.0, d) * 1.6, 1.0); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const pts = new THREE.Points(g, mat); pts.renderOrder = 0; pts.frustumCulled = false;
+    const rg = new THREE.BufferGeometry();
+    const rp = new Float32Array(extra.length * 3), rc = new Float32Array(extra.length * 3), rs = new Float32Array(extra.length);
+    extra.forEach(([x, z, r, gg, b], i) => { rp.set([x, 0, z], i * 3); rc.set([r, gg, b], i * 3); rs[i] = i / extra.length; });
+    // Approach "rabbit": a run of strobes leading to the threshold.
+    rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('color', new THREE.BufferAttribute(rc, 3)); rg.setAttribute('aSeed', new THREE.BufferAttribute(rs, 1));
+    const runway = new THREE.Points(rg, new THREE.ShaderMaterial({
+      uniforms: { uPR: { value: renderer.getPixelRatio() }, uOn: { value: 0 } },
+      vertexShader: `attribute vec3 color; uniform float uPR; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; vC = color; gl_PointSize = 2.6 * uPR * clamp(160.0 / -mv.z, 0.8, 3.0); }`,
+      fragmentShader: `uniform float uOn; varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC * 2.5 * uOn * smoothstep(0.5, 0.0, d), 1.0); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    const rabbitGeo = new THREE.BufferGeometry();
+    const rb = new Float32Array(24 * 3); for (let i = 0; i < 24; i++) rb.set([0, 0, 4 + i * 2.6], i * 3);
+    const rbs = new Float32Array(24); for (let i = 0; i < 24; i++) rbs[i] = i / 24;
+    rabbitGeo.setAttribute('position', new THREE.BufferAttribute(rb, 3)); rabbitGeo.setAttribute('aSeed', new THREE.BufferAttribute(rbs, 1));
+    const rabbit = new THREE.Points(rabbitGeo, new THREE.ShaderMaterial({
+      uniforms: { uTime: cloudUniforms.uTime, uPR: { value: renderer.getPixelRatio() }, uOn: { value: 0 } },
+      vertexShader: `attribute float aSeed; uniform float uPR, uTime; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; float ph = fract(uTime * 1.0); vA = smoothstep(0.08, 0.0, abs((1.0 - aSeed) - ph)); gl_PointSize = 4.0 * uPR * clamp(160.0 / -mv.z, 0.8, 3.0); }`,
+      fragmentShader: `uniform float uOn; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0) * 4.0 * vA * uOn * smoothstep(0.5, 0.0, d), 1.0); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    const airfield = new THREE.Group(); airfield.add(runway); airfield.add(rabbit);
+    return { pts, airfield, runwayMat: runway.material, rabbitMat: rabbit.material };
+  })();
+  scene.add(city.pts); scene.add(city.airfield);
+  const cloudsLow = cloudLayer(-10, 0.011, 0.34, 0.96, 1);
+  const cloudsHigh = cloudLayer(-7.5, 0.02, 0.54, 0.6, 2);
+
+  /* ---------- Highway in the sky: career gates and the track ---------- */
+  const gateMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 0.35, 0.35), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const frameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.55, 0.65), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const GW = 15, GH = 8.5;
+  const gates = GATES.map((g, i) => {
+    const grp = new THREE.Group(); scene.add(grp);
+    const bar = (w, h, x, y, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, 0); grp.add(m); };
+    const t = 0.16, c = 2.4;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { bar(c, t, sx * (GW / 2 - c / 2), sy * GH / 2, gateMat); bar(t, c, sx * GW / 2, sy * (GH / 2 - c / 2), gateMat); }
+    bar(GW - 2 * c, 0.05, 0, GH / 2, frameMat); bar(GW - 2 * c, 0.05, 0, -GH / 2, frameMat); bar(0.05, GH - 2 * c, -GW / 2, 0, frameMat); bar(0.05, GH - 2 * c, GW / 2, 0, frameMat);
+    if (i === GATES.length - 1) grp.children.forEach((m) => { m.material = frameMat; });
+    grp.children.forEach((m) => { m.renderOrder = 5; });
+    grp.userData = { i, y: Math.sin(i * 1.7) * 0.8 };
+    return grp;
+  });
+  const track = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 900), new THREE.ShaderMaterial({
+    uniforms: { uTravel: cloudUniforms.uTravel, uFade: { value: 0 } },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTravel, uFade; varying vec3 vW; void main(){ float d = step(0.62, fract((vW.z - uTravel) / 5.0)); float f = smoothstep(-420.0, -60.0, vW.z) * smoothstep(60.0, 0.0, vW.z); gl_FragColor = vec4(vec3(1.6, 0.2, 0.2) * d * uFade * smoothstep(-440.0, -20.0, vW.z) * 0.45, 1.0); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  }));
+  track.rotation.x = -Math.PI / 2; track.position.set(0, -3.2, -440); track.renderOrder = 5; scene.add(track);
+
+  const labelLayer = document.getElementById('gate-labels');
+  const gateLabels = GATES.map(([id, yr, name]) => { const el = document.createElement('div'); el.className = 'gate-label'; el.innerHTML = `<b>${id}</b>${yr}<i>${name}</i>`; labelLayer.appendChild(el); return el; });
+
+  /* ---------- Post ---------- */
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.75, 0.5, 0.82);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  /* ---------- Journey ---------- */
+  const passages = [...document.querySelectorAll('main > .passage')];
+  const panels = [...document.querySelectorAll('main > .panel')];
+  let pSpans = [], cSpans = [], journey = 0, covered = false, bands = [];
+  const measure = () => { pSpans = passages.map((p) => [p.offsetTop, p.offsetHeight]); cSpans = panels.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight]); };
+  const onScroll = () => {
+    const y = scrollY, V = innerHeight;
+    let j = 0; for (const [top, h] of pSpans) j += clamp01((y - top + 0.7 * V) / Math.max(h - 0.3 * V, 0.3 * V));
+    journey = j; covered = false; bands = [];
+    panels.forEach((card, i) => {
+      const [top, bottom] = cSpans[i]; const rel = top - y, relB = bottom - y;
+      if (rel <= 90 && relB >= V) covered = true;
+      if (relB > 0 && rel < V) bands.push([rel - 30, relB + 30]);
+      if (reduced) return;
+      const rise = smooth(clamp01((V - rel) / (0.7 * V))), lift = smooth(clamp01((0.6 * V - relB) / (0.6 * V)));
+      card.style.transformOrigin = lift > 0 ? '50% 100%' : '50% 0';
+      card.style.transform = `translateY(${((1 - rise) * 60).toFixed(1)}px) scale(${(0.95 + 0.05 * rise - 0.05 * lift).toFixed(4)})`;
+      card.style.opacity = (0.3 + 0.7 * rise - 0.8 * lift).toFixed(3);
+    });
+    hud.classList.toggle('is-hero', y < V * 0.5);
+    hud.classList.toggle('is-covered', covered);
+  };
+
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  let W = 1, H = 1;
+  const skyEl = document.querySelector('.sky');
+  const resize = () => { W = innerWidth; H = skyEl.clientHeight; renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H; measure(); onScroll(); };
+  addEventListener('resize', resize); addEventListener('scroll', onScroll, { passive: true });
+
+  const navEl = document.querySelector('.nav');
+  const hdgStrip = document.getElementById('hdg');
+  const spdStrip = document.getElementById('spd-strip'), altStrip = document.getElementById('alt-strip');
+  const spdBox = document.getElementById('spd-box'), altBox = document.getElementById('alt-box'), navFl = document.getElementById('nav-fl');
+  const ladder = document.getElementById('ladder');
+  const fma = document.getElementById('fma');
+  spdStrip.querySelectorAll('div').forEach((d) => d.style.top = `calc(50% - ${(+d.dataset.v - 0) * 2.2}px)`);
+  altStrip.querySelectorAll('div').forEach((d) => d.style.top = `calc(50% - ${(+d.dataset.v) * 0.05}px)`);
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`)); }), { rootMargin: '-45% 0px -50% 0px' });
+  panels.forEach((p) => io.observe(p));
+
+  const cur = { ...STATIONS[0], travel: 0 };
+  let last = performance.now(), lastRender = 0;
+  const v3 = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const stationAt = (j) => { const i = Math.min(STATIONS.length - 2, Math.floor(j)), t = smooth(clamp01(j - i)); const a = STATIONS[i], b = STATIONS[i + 1], o = {}; for (const k of ['fx', 'fy', 'az', 'el', 'dist', 'phase']) o[k] = lerp(a[k], b[k], t); return o; };
+  let lastFma = '';
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (covered && now - lastRender < 40) return;
+    lastRender = now;
+    const time = now / 1000;
+    const jj = Math.min(journey, STATIONS.length - 1);
+    const target = stationAt(jj);
+    const k = reduced ? 1 : 1 - Math.pow(0.002, dt);
+    for (const key of ['fx', 'fy', 'az', 'el', 'dist', 'phase']) cur[key] = lerp(cur[key], target[key], k);
+    cur.travel = lerp(cur.travel, jj * SP, reduced ? 1 : 1 - Math.pow(0.01, dt));
+    pointer.x = lerp(pointer.x, pointer.tx, 1 - Math.pow(0.03, dt)); pointer.y = lerp(pointer.y, pointer.ty, 1 - Math.pow(0.03, dt));
+    const phase = cur.phase;
+
+    // Aircraft attitude: a gentle bank toward the pointer and a slow breathing pitch.
+    const bank = reduced ? 0 : -pointer.x * 0.22 + Math.sin(time * 0.35) * 0.04;
+    const pitch = reduced ? 0 : Math.sin(time * 0.5) * 0.012 + lerp(0, -0.04, phase);
+    plane.rotation.set(pitch, -bank * 0.25, bank, 'YXZ');
+    plane.position.y = reduced ? 0 : Math.sin(time * 0.7) * 0.06;
+
+    // Camera orbit around the aircraft.
+    const stacked = W < 1100;
+    const fx = stacked ? 0.5 : cur.fx;
+    const fy = stacked ? lerp((navEl.offsetHeight + 0.27 * H) / H, cur.fy, clamp01(journey)) : cur.fy;
+    const screenR = stacked ? Math.min(W * 0.44, H * 0.26) : Math.min(H * 0.34, W * 0.25);
+    const dist = 5 / (Math.tan(FOV * D2R / 2) * (screenR / (H / 2))) * cur.dist;
+    const az = (cur.az + pointer.x * 14) * D2R, el = (cur.el - pointer.y * 6) * D2R;
+    camera.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist);
+    camera.lookAt(0, 0, 0);
+    camera.setViewOffset(W, H, (0.5 - fx) * W, (0.5 - fy) * H, W, H);
+    camera.updateProjectionMatrix();
+
+    // World: clouds drop closer as we descend; the gap opens over the runway.
+    const cloudY = lerp(-12, -6.5, phase);
+    cloudsLow.position.set(camera.position.x, cloudY, camera.position.z);
+    cloudsHigh.position.set(camera.position.x, cloudY + 2.6, camera.position.z);
+    city.pts.position.y = cloudY - 16;
+    cloudUniforms.uTravel.value = cur.travel; cloudUniforms.uTime.value = reduced ? 0 : time; cloudUniforms.uCam.value.copy(camera.position);
+    const landAt = 6 * SP;
+    city.airfield.position.set(18, cloudY - 15.9, -(landAt + 150) + cur.travel);
+    cloudUniforms.uHoleAt.value.set(18, -(landAt + 175) + cur.travel);
+    cloudUniforms.uHole.value = smooth(clamp01((phase - 0.4) / 0.6));
+    city.runwayMat.uniforms.uOn.value = city.rabbitMat.uniforms.uOn.value = smooth(clamp01((phase - 0.4) / 0.6));
+    starMat.uniforms.uTime.value = time;
+    sky.position.copy(camera.position); stars.position.copy(camera.position);
+    moon.position.copy(camera.position).addScaledVector(MOON_DIR, 800);
+    moonLight.position.copy(MOON_DIR).multiplyScalar(50); moonLight.target.position.set(0, 0, 0);
+
+    // Lights: beacons flash, strobes double-blink, landing lights come on for the approach.
+    const b = (time % 1.1) < 0.12 ? 1 : 0.0;
+    beaconTop.material.opacity = beaconBot.material.opacity = 0.15 + 0.85 * b;
+    const st = time % 1.4; const s = (st < 0.05 || (st > 0.14 && st < 0.19)) ? 1 : 0;
+    strobeR.material.opacity = strobeL.material.opacity = strobeT.material.opacity = s;
+    const ll = smooth(clamp01((phase - 0.5) / 0.5));
+    landing.forEach(({ f }) => { f.scale.setScalar(0.001 + 1.1 * ll); });
+    beam.material.uniforms.uI.value = ll;
+
+    // Gates pass the aircraft as the page is read; their labels ride on the gate's top-left.
+    const heroFade = W < 1100 ? 1 : smooth(clamp01((journey - 0.12) / 0.45));
+    gateMat.opacity = heroFade; frameMat.opacity = 0.55 * heroFade; track.material.uniforms.uFade.value = heroFade;
+    const placed = [];
+    gates.forEach((g, i) => {
+      const z = -(i + 0.5) * SP + cur.travel;
+      g.position.set(0, g.userData.y, z);
+      const visible = z < 8 && z > -SP * 4.2;
+      g.visible = visible;
+      const el = gateLabels[i];
+      let want = visible && !covered && z < -6;
+      tmp.set(-GW / 2, g.userData.y + GH / 2 + 0.6, z).project(camera);
+      const x = (tmp.x * 0.5 + 0.5) * W, y = (-tmp.y * 0.5 + 0.5) * H;
+      if (tmp.z > 1 || x < 10 || x > W - 180 || y < 140 || y > H - 50) want = false;
+      for (const [a, bb] of bands) if (y > a && y < bb) want = false;
+      if (want && -z > SP * 2.2) want = false;
+      if (want) { for (const [px, py] of placed) if (Math.abs(px - x) < 220 && Math.abs(py - y) < 52) want = false; }
+      if (want) placed.push([x, y]);
+      el.style.transform = `translate(${x.toFixed(1)}px, ${(y - 40).toFixed(1)}px)`;
+      el.style.opacity = want ? String(clamp01(1 - (-z - SP) / (SP * 3))) : '0';
+    });
+
+    composer.render();
+
+    // HUD: heading, speed and altitude follow the flight phase.
+    const heading = 132 + bank * -40 + (reduced ? 0 : Math.sin(time * 0.2) * 1.5);
+    hdgStrip.style.transform = `translateX(${(-(heading + 40) / 5 * 12 + hdgStrip.parentElement.clientWidth / 2).toFixed(1)}px)`;
+    const fl = lerp(37000, 2500, smooth(clamp01(jj / 6)));
+    const kt = lerp(462, 152, smooth(clamp01(jj / 6)));
+    spdStrip.style.transform = `translateY(${(kt * 2.2).toFixed(1)}px)`;
+    altStrip.style.transform = `translateY(${(fl * 0.05).toFixed(1)}px)`;
+    spdBox.textContent = Math.round(kt);
+    altBox.textContent = String(Math.round(fl / 20) * 20).padStart(5, '0');
+    navFl.textContent = fl > 18000 ? `FL${Math.round(fl / 1000) * 10}` : `${Math.round(fl / 100) * 100} FT`;
+    ladder.style.transform = `rotate(${(-bank / D2R).toFixed(2)}deg) translateY(${(pitch * 600).toFixed(1)}px)`;
+    const mode = phase > 0.6 ? 'appr' : jj > 3.5 ? 'desc' : 'crz';
+    if (mode !== lastFma) {
+      lastFma = mode;
+      const set = { crz: ['FORECAST', 'PRICE', 'NAV', 'APPROVAL REQ', 'AP1 · HUMAN CMD'], desc: ['FORECAST', 'DES', 'NAV', 'APPROVAL REQ', 'AP1 · HUMAN CMD'], appr: ['SPEED', 'G/S', 'LOC', 'CLEARED', 'AP1 · HUMAN CMD'] }[mode];
+      fma.querySelectorAll('span').forEach((s, i) => { s.textContent = set[i]; });
+    }
+  }
+  resize();
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

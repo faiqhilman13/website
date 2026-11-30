@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Route Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Faiq Hilman, Senior AI Engineer at AirAsia: a folding paper route atlas with paper planes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400..800;1,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a golden-hour sky fixed behind the page holds a 3D paper route map that unfolds,
+   pops up its routes and launches paper planes; paper sheets rise over it section by section. */
+:root {
+  color-scheme: light;
+  --sky-top: #7fb0d6;
+  --sky-mid: #c9dcea;
+  --sky-low: #f6d6b4;
+  --ground: #eef3f6;
+  --paper: #fbfcfa;
+  --paper-2: #f1f4f2;
+  --ink: #18283a;
+  --ink-soft: #435468;
+  --ink-faint: #6f7f90;
+  --red: #d8192b;
+  --blue: #1f4f9a;
+  --rule: rgb(24 40 58 / 0.16);
+  --shadow: rgb(31 52 82 / 0.22);
+
+  --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --gutter: clamp(20px, 5.5vw, 88px);
+  --inset: clamp(8px, 2.2vw, 36px);
+  --nav-h: 76px;
+  --airmail: repeating-linear-gradient(135deg, var(--red) 0 14px, var(--paper) 14px 22px, var(--blue) 22px 36px, var(--paper) 36px 44px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); background: var(--ground); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.62; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(216 25 43 / 0.2); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 500; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.wrap { width: 100%; max-width: calc(1220px + 2 * var(--gutter)); margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.stripe { height: 6px; width: 120px; background: var(--airmail); background-size: 62px 6px; border-radius: 1px; }
+
+/* ---------- Nav ---------- */
+.nav { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top, 0px); background: rgb(251 252 250 / 0.9); border-bottom: 1px solid var(--rule); }
+.nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; background: var(--airmail); background-size: 62px 3px; opacity: 0.9; }
+.nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: 0.02em; white-space: nowrap; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.nav-links { display: flex; gap: clamp(14px, 2.2vw, 34px); margin-left: auto; }
+.nav-links a { font-family: var(--font-display); font-weight: 500; text-decoration: none; color: var(--ink-soft); padding-block: 6px; position: relative; }
+.nav-links a:hover, .nav-links a.is-active { color: var(--ink); }
+.nav-links a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--red); }
+.btn { display: inline-flex; align-items: center; gap: 12px; height: 50px; padding: 0 24px; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background .2s, color .2s, border-color .2s, translate .2s; white-space: nowrap; }
+.btn svg { width: 20px; height: 20px; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: #b9101f; translate: 0 -1px; }
+.btn-ink { border-color: var(--ink); color: var(--ink); background: rgb(251 252 250 / 0.6); }
+.btn-ink:hover { background: var(--ink); color: var(--paper); }
+.nav .btn { height: 42px; padding: 0 18px; font-size: 0.9375rem; }
+@media (max-width: 960px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* ---------- Sky ---------- */
+.sky { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(60% 40% at 18% 78%, rgb(255 214 170 / 0.75), transparent 70%),
+    radial-gradient(40% 30% at 85% 12%, rgb(255 255 255 / 0.5), transparent 70%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-low) 100%); }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+#scene.is-dragging { cursor: grabbing; }
+
+/* ---------- Page stack ---------- */
+main { position: relative; z-index: 1; pointer-events: none; }
+main a, main button, .sheet, .hero-copy { pointer-events: auto; }
+.passage { height: 110svh; }
+@media (max-width: 899px) { .passage { height: 85svh; } }
+
+/* Hero */
+.hero { position: relative; min-height: clamp(680px, 100svh, 1100px); display: grid; align-content: center; padding-block: calc(var(--nav-h) + 40px) 80px; }
+.hero-copy { position: relative; display: grid; gap: 24px; max-width: 600px; }
+@media (min-width: 1100px) { .hero::before { content: ""; position: absolute; inset: 0 52% 0 0; background: radial-gradient(75% 60% at 30% 52%, rgb(238 243 246 / 0.75), transparent 72%); pointer-events: none; } }
+.hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 1rem + 5.2vw, 6.4rem); line-height: 0.94; letter-spacing: -0.035em; }
+.hero h1 em { font-style: italic; font-weight: 600; color: var(--red); }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--font-display); font-size: 1.125rem; font-weight: 500; }
+.byline span + span::before { content: "✈"; margin-right: 14px; color: var(--red); font-size: 0.9em; }
+.lede { font-size: 1.1875rem; color: var(--ink-soft); max-width: 46ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-note { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); letter-spacing: 0.04em; }
+@media (max-width: 1099px) {
+  .hero { display: block; min-height: 0; padding-block: calc(var(--nav-h) + 52svh) 0; }
+  .hero-copy { max-width: none; padding-block: 40px 56px; }
+  .hero .wrap { background: linear-gradient(180deg, transparent, rgb(238 243 246 / 0.92) 60px, var(--ground)); }
+}
+
+/* Sheets */
+.sheet {
+  position: relative; isolation: isolate;
+  width: min(1560px, calc(100% - 2 * var(--inset)));
+  margin-inline: auto;
+  padding-block: clamp(72px, 8vw, 124px);
+  background: rgb(251 252 250 / 0.94);
+  border-radius: 6px;
+  box-shadow: 0 40px 80px -40px var(--shadow), 0 0 0 1px rgb(24 40 58 / 0.06);
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+}
+.sheet-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 68px); max-width: 860px; }
+.sheet-head h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.2rem, 1.2rem + 3vw, 4rem); line-height: 1; letter-spacing: -0.03em; }
+.sheet-head h2 em { font-style: italic; font-weight: 600; color: var(--red); }
+.sheet-head p:not(.eyebrow) { color: var(--ink-soft); max-width: 60ch; }
+
+/* Postcard (about) */
+.postcard { display: grid; grid-template-columns: minmax(0, 1.2fr) 1px minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding: clamp(26px, 3.5vw, 48px); background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 24px 50px -30px var(--shadow); rotate: -0.4deg; }
+.postcard .divider { background: var(--rule); }
+.message { display: grid; gap: 1em; color: var(--ink-soft); font-size: 1.0625rem; }
+.message strong { color: var(--ink); font-weight: 600; }
+.message .sign { font-family: var(--font-display); font-style: italic; font-size: 1.4rem; color: var(--blue); }
+.address { display: grid; grid-template-rows: auto 1fr; gap: 26px; }
+.address-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.postmark { width: 128px; height: 92px; color: var(--blue); flex: none; }
+.stamp, .mini { --perf: radial-gradient(circle at 5px 5px, transparent 3.2px, #000 3.7px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box;
+  -webkit-mask: var(--perf); mask: var(--perf); }
+.stamp { position: relative; width: 104px; flex: none; padding: 6px; background: var(--paper); filter: drop-shadow(0 2px 3px rgb(24 40 58 / 0.18)); }
+.stamp-in { display: grid; place-items: center; gap: 2px; aspect-ratio: 4 / 5; background: var(--red); color: #fff; font-family: var(--font-display); text-align: center; padding: 6px; }
+.stamp-in svg { width: 46px; height: 46px; }
+.stamp-in b { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; }
+.lines { display: grid; align-content: end; gap: 0; }
+.lines p { border-bottom: 1px solid var(--rule); padding: 10px 2px 6px; font-family: var(--font-display); font-size: 1.0625rem; }
+.lines p span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-faint); margin-right: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); margin-top: clamp(32px, 4vw, 48px); }
+.mini { padding: 6px; background: var(--paper); filter: drop-shadow(0 3px 5px rgb(24 40 58 / 0.16)); }
+.mini > div { display: grid; gap: 4px; padding: 16px 14px 14px; border: 1.5px solid currentColor; min-height: 100%; }
+.mini:nth-child(odd) { color: var(--red); rotate: -1.2deg; } .mini:nth-child(even) { color: var(--blue); rotate: 1deg; }
+.mini b { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.5rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mini span { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+@media (max-width: 899px) { .postcard { grid-template-columns: minmax(0, 1fr); rotate: 0deg; } .postcard .divider { height: 1px; } .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Passport (experience) */
+.passport { position: relative; display: grid; gap: 0; padding: clamp(10px, 2vw, 22px); border-radius: 10px; background: var(--guilloche, none) center / 520px auto, #f4f7f6; border: 1px solid var(--rule); }
+.visa { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: clamp(20px, 3.4vw, 48px); padding: clamp(26px, 3.4vw, 44px) clamp(16px, 2.6vw, 36px); border-bottom: 1px dashed rgb(24 40 58 / 0.22); }
+.visa:last-child { border-bottom: 0; }
+.visa .ink { width: 12.5rem; height: auto; mix-blend-mode: multiply; }
+.visa-body { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.visa-date { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.visa-date .now { color: var(--red); display: inline-flex; align-items: center; gap: 6px; }
+.visa-date .now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.visa h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); line-height: 1.05; letter-spacing: -0.02em; }
+.visa .role { font-family: var(--font-display); font-style: italic; font-size: 1.15rem; color: var(--blue); }
+.visa p.rem { color: var(--ink-soft); }
+.visa ul { display: grid; gap: 8px; }
+.visa li { position: relative; padding-left: 22px; color: var(--ink-soft); }
+.visa li::before { content: ""; position: absolute; left: 2px; top: 0.66em; width: 10px; height: 0; border-top: 2px dotted var(--red); }
+.visa .figs { display: flex; flex-wrap: wrap; gap: 14px 34px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--rule); }
+.visa .figs div { display: grid; gap: 0; }
+.visa .figs dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.visa .figs dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .visa { grid-template-columns: minmax(0, 1fr); } .visa .ink { width: 9rem; } }
+
+/* Postcards (projects) */
+.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px); }
+.pc { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(24px, 3vw, 38px); background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 22px 44px -30px var(--shadow); }
+.pc:nth-child(1) { rotate: -0.6deg; } .pc:nth-child(2) { rotate: 0.5deg; }
+.pc .corner { position: absolute; top: 18px; right: 18px; width: 74px; }
+.pc .corner .stamp-in { aspect-ratio: 1; background: var(--blue); }
+.pc .corner .stamp-in svg { width: 30px; height: 30px; }
+.pc .meta { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); padding-right: 90px; }
+.pc h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 1.3rem + 1.1vw, 2.4rem); line-height: 1.05; letter-spacing: -0.02em; padding-right: 90px; }
+.pc .role { font-family: var(--font-display); font-style: italic; color: var(--blue); font-size: 1.1rem; }
+.pc p { color: var(--ink-soft); }
+.pc .figs { display: flex; flex-wrap: wrap; gap: 12px 32px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.pc .figs dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.pc .figs dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.1; }
+.pc a { font-family: var(--font-mono); font-size: 0.875rem; color: var(--blue); overflow-wrap: anywhere; text-underline-offset: 4px; }
+@media (max-width: 899px) { .cards2 { grid-template-columns: minmax(0, 1fr); } .pc { rotate: 0deg !important; } }
+
+/* Luggage tags (skills) */
+.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(28px, 3vw, 40px) clamp(18px, 2.4vw, 30px); align-items: start; }
+.tag-wrap { position: relative; padding-top: 34px; transform-origin: 50% 0; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1); }
+.tag-wrap:nth-child(3n+1) { rotate: -1.4deg; } .tag-wrap:nth-child(3n+2) { rotate: 0.8deg; } .tag-wrap:nth-child(3n) { rotate: -0.4deg; }
+.tag-wrap:hover { rotate: 2.4deg; }
+.tag-wrap > svg { position: absolute; top: 0; left: 50%; width: 60px; height: 52px; translate: -50% 0; color: var(--ink-faint); overflow: visible; }
+.tag { position: relative; display: grid; gap: 10px; padding: 46px 22px 22px; background: var(--paper); border: 1px solid var(--rule);
+  clip-path: polygon(22% 0, 78% 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
+  -webkit-mask: radial-gradient(circle at 50% 20px, transparent 7px, #000 7.5px); mask: radial-gradient(circle at 50% 20px, transparent 7px, #000 7.5px);
+  box-shadow: inset 0 -6px 0 var(--tag, var(--red)); }
+.tag .code { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.tag .code b { font-family: var(--font-display); font-weight: 700; font-size: 3.2rem; line-height: 0.9; letter-spacing: -0.02em; color: var(--tag, var(--red)); }
+.tag .code span { font-family: var(--font-mono); font-size: 0.75rem; text-align: right; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+.tag h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
+.tag ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag li { font-family: var(--font-display); font-size: 0.9375rem; padding: 2px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper-2); }
+.tag .bars { height: 26px; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .tag-wrap { transition: none; } .tag-wrap:hover { rotate: inherit; } }
+
+/* Tickets (education) */
+.tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px); }
+.ticket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 22px 44px -30px var(--shadow); overflow: hidden; }
+.ticket-main { padding: 24px 26px; display: grid; gap: 10px; }
+.ticket .legs { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; letter-spacing: -0.01em; line-height: 1; }
+.ticket .legs svg { width: 46px; height: 14px; color: var(--red); flex: none; }
+.ticket h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.2; }
+.ticket .role { font-family: var(--font-display); font-style: italic; color: var(--blue); }
+.ticket .meta { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.ticket-stub { display: grid; place-content: center; gap: 4px; text-align: center; border-left: 2px dashed var(--rule); background: var(--paper-2); padding: 16px 10px; }
+.ticket-stub b { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; line-height: 1.1; }
+.ticket-stub span { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+@media (max-width: 899px) { .tickets { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .ticket { grid-template-columns: minmax(0, 1fr); } .ticket-stub { border-left: 0; border-top: 2px dashed var(--rule); } .ticket .legs { font-size: 2rem; } }
+
+/* Envelope (contact) */
+.envelope { position: relative; max-width: 980px; margin: 0 auto; padding: 14px; background: var(--airmail); background-size: 62px 62px; box-shadow: 0 30px 60px -36px var(--shadow); rotate: -0.3deg; }
+.env-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; padding: clamp(24px, 4vw, 48px); background: var(--paper); }
+.par-avion { align-self: start; display: inline-flex; flex-direction: column; justify-self: start; padding: 6px 14px; border: 2px solid var(--blue); color: var(--blue); font-family: var(--font-display); font-weight: 700; letter-spacing: 0.14em; font-size: 0.8125rem; line-height: 1.3; text-transform: uppercase; }
+.par-avion i { font-style: italic; font-weight: 500; letter-spacing: 0.06em; }
+.env-in .stamp { justify-self: end; }
+.to { grid-column: 1 / -1; display: grid; gap: 0; max-width: 640px; margin-left: auto; width: 100%; }
+.to div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--rule); }
+.to dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.to dd { margin: 0; font-family: var(--font-display); font-size: 1.125rem; overflow-wrap: anywhere; }
+.to a { text-decoration-color: var(--red); text-underline-offset: 4px; }
+.copy { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+.env-cta { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+@media (max-width: 640px) { .env-in { grid-template-columns: minmax(0, 1fr); } .env-in .stamp { justify-self: start; } .to div { grid-template-columns: minmax(0, 1fr) auto; } .to dt { grid-column: 1 / -1; } .envelope { rotate: 0deg; } }
+
+footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: center; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { .sheet { transform: none !important; opacity: 1 !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="9" result="m"/>
+    <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.1" result="mask"/>
+    <feComposite in="d" in2="mask" operator="in"/>
+  </filter>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Faiq Hilman, back to top">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fbfcfa" stroke="#18283a" stroke-width="1.5"/><path d="M8 19.5 27 10l-6.5 16-4-5.6z" fill="#d8192b"/><path d="M16.5 20.4 27 10l-15.6 6.6z" fill="#1f4f9a"/></svg>
+      Faiq Hilman
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">Postcard</a>
+      <a href="#experience">Passport</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Luggage</a>
+      <a href="#education">Tickets</a>
+    </nav>
+    <a class="btn btn-red" href="#contact">Send airmail</a>
+  </div>
+</header>
+
+<div class="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="stripe" aria-hidden="true"></div>
+        <h1 id="hero-title">Every route, <em>forecast.</em></h1>
+        <p class="byline"><span>Faiq Hilman</span><span>Senior AI Engineer, AirAsia</span></p>
+        <p class="lede">I build AI agents that forecast revenue and draft fares for 7 airlines, ~300 direct routes and ~3,000 connecting routes. A person approves every change.</p>
+        <div class="cta-row">
+          <a class="btn btn-red" href="#experience">Open the passport <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+          <a class="btn btn-ink" href="#contact">Send airmail</a>
+        </div>
+        <p class="hero-note">Drag the map to turn it · KUL N02°45′ E101°42′</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">About</p>
+        <h2 id="about-title">A postcard from <em>Kuala Lumpur</em></h2>
+      </div>
+      <article class="postcard">
+        <div class="message">
+          <p>I’m the first and only AI engineer in AirAsia’s revenue department. I report to the head of revenue and own every AI project end to end: agents that <strong>forecast revenue, set fares and manage seat availability</strong> across 7 airlines, with a person approving every change.</p>
+          <p>Before AirAsia I delivered production AI and ERP automation in consulting and enterprise roles. At EY I led <strong>3 production AI applications</strong> on a RM10M+ platform serving 30,000+ users. At CitaGlobal I built an AI agent that migrated <strong>880 projects into Odoo in 3 days</strong>.</p>
+          <p>I work full-stack in Python, TypeScript, .NET/C# and SQL, specialise in RAG, multi-agent orchestration, forecasting and LLM evaluation, and train engineers in agentic coding.</p>
+          <p class="sign">Faiq</p>
+        </div>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="address">
+          <div class="address-top">
+            <svg class="postmark" viewBox="0 0 128 92" aria-hidden="true" style="filter:url(#ink)">
+              <circle cx="46" cy="46" r="40" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="46" cy="46" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <path id="pm-arc" d="M14 46a32 32 0 0 1 64 0" fill="none"/><text font-family="Jost, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="currentColor"><textPath href="#pm-arc" startOffset="50%" text-anchor="middle">KUALA LUMPUR</textPath></text>
+              <text x="46" y="50" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="currentColor">NOV 2026</text>
+              <path d="M86 30q8-5 16 0t16 0M86 42q8-5 16 0t16 0M86 54q8-5 16 0t16 0M86 66q8-5 16 0t16 0" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="stamp"><div class="stamp-in"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M6 27 40 10 29 37l-7-9.5z" fill="#fff"/><path d="M22 27.5 40 10 13 22z" fill="#ffd0d4"/></svg><b>AIRMAIL</b><b>7 AIRLINES</b></div></div>
+          </div>
+          <div class="lines">
+            <p><span>To</span>Recruiters, engineering leads</p>
+            <p><span>&amp;</span>founders building AI</p>
+            <p><span>From</span>Faiq Hilman, Kuala Lumpur</p>
+          </div>
+        </div>
+      </article>
+      <div class="stamps" role="list" aria-label="The network I work on">
+        <div class="mini" role="listitem"><div><b>7</b><span>Airlines</span></div></div>
+        <div class="mini" role="listitem"><div><b>~300</b><span>Direct routes</span></div></div>
+        <div class="mini" role="listitem"><div><b>~3,000</b><span>Connecting routes</span></div></div>
+        <div class="mini" role="listitem"><div><b>US$5B+</b><span>Revenue a year</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="experience" aria-labelledby="exp-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Experience</p>
+        <h2 id="exp-title">The <em>passport</em> so far</h2>
+        <p>One entry stamp per role, newest first.</p>
+      </div>
+      <div class="passport" id="passport"></div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="projects" aria-labelledby="proj-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Projects</p>
+        <h2 id="proj-title">Sent from <em>side trips</em></h2>
+        <p>Systems I build on my own time, end to end.</p>
+      </div>
+      <div class="cards2">
+        <article class="pc">
+          <div class="corner stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M15 4a11 11 0 1 0 8 18.6A9 9 0 1 1 15 4z" fill="#fff"/></svg></div></div>
+          <p class="meta">Dec 2025 → in service</p>
+          <h3>IlmuAI</h3>
+          <p class="role">Bilingual Islamic knowledge RAG</p>
+          <p>A cited, bilingual RAG system over the Quran, hadith and fiqh. Hybrid retrieval with pgvector and BM25, cross-encoder reranking and LLM-as-judge validation behind a streaming React UI, deployed with Docker and Caddy on Hetzner.</p>
+          <dl class="figs"><div><dt>Sources</dt><dd>40,000+</dd></div><div><dt>Chunks embedded</dt><dd>250,000+</dd></div></dl>
+        </article>
+        <article class="pc">
+          <div class="corner stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M12 5h6v7h7v6h-7v7h-6v-7H5v-6h7z" fill="#fff"/></svg></div></div>
+          <p class="meta">Aug 2025 · 48-hour hackathon</p>
+          <h3>Health Canvas</h3>
+          <p class="role">AI clinical canvas</p>
+          <p>Placed Top 5 of 150+ as the only solo developer, at a hackathon backed by Malaysia’s Ministry of Health, the National AI Office and AI Tinkerers KL. React, TypeScript, FastAPI, FAISS and GPT-4 extract 15-page medical histories through RAG.</p>
+          <dl class="figs"><div><dt>Placing</dt><dd>Top 5 of 150+</dd></div><div><dt>Extraction accuracy</dt><dd>90%+</dd></div></dl>
+          <a href="https://github.com/faiqhilman13/HospitalCanvas" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13/HospitalCanvas</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Skills</p>
+        <h2 id="skills-title">Checked <em>luggage</em></h2>
+        <p>Seven bags, tagged like the hold: a three-letter code and everything packed inside.</p>
+      </div>
+      <div class="tags" id="tags"></div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="education" aria-labelledby="edu-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Education</p>
+        <h2 id="edu-title">Two long-haul <em>tickets</em></h2>
+      </div>
+      <div class="tickets">
+        <article class="ticket">
+          <div class="ticket-main">
+            <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> LHR</p>
+            <h3>City, University of London</h3>
+            <p class="role">MSc Data Science</p>
+            <p class="meta">London, United Kingdom · Jul 2022 → Jul 2024</p>
+          </div>
+          <div class="ticket-stub"><span>Distance</span><b>10,560 km</b><span>Class</span><b>MSc</b></div>
+        </article>
+        <article class="ticket">
+          <div class="ticket-main">
+            <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> MEL</p>
+            <h3>University of Melbourne</h3>
+            <p class="role">Bachelor of Commerce</p>
+            <p class="meta">Melbourne, Australia · Jan 2017 → Dec 2019</p>
+          </div>
+          <div class="ticket-stub"><span>Distance</span><b>6,350 km</b><span>Class</span><b>BCom</b></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Send it by <em>airmail</em></h2>
+        <p>Building AI for airlines, revenue or operations, or want your team trained in agentic coding? Write to me.</p>
+      </div>
+      <div class="envelope">
+        <div class="env-in">
+          <p class="par-avion"><span>Par avion</span><i>By airmail</i></p>
+          <div class="stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 46 46"><path d="M6 27 40 10 29 37l-7-9.5z" fill="#fff"/><path d="M22 27.5 40 10 13 22z" fill="#ffd0d4"/></svg><b>FH</b><b>2026</b></div></div>
+          <dl class="to">
+            <div><dt>Email</dt><dd id="email">faiqhilman97@gmail.com</dd><button class="copy" type="button" data-copy="faiqhilman97@gmail.com">Copy</button></div>
+            <div><dt>Phone</dt><dd>+60 19-271 3447</dd><button class="copy" type="button" data-copy="+60192713447">Copy</button></div>
+            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer">linkedin.com/in/faiqhilman</a></dd><span></span></div>
+            <div><dt>GitHub</dt><dd><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13</a></dd><span></span></div>
+            <div><dt>Address</dt><dd>Kuala Lumpur, Malaysia</dd><span></span></div>
+          </dl>
+          <div class="env-cta"><button class="btn btn-red" type="button" data-copy="faiqhilman97@gmail.com">Copy email address</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 Faiq Hilman · Compiled in Kuala Lumpur · N03°08′ E101°41′</div></footer>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- Passport ---------- */
+  const roles = [
+    { co: 'AirAsia (Capital A)', short: 'AIRASIA', role: 'Senior AI Engineer, Revenue AI Ops & Enablement', from: 'Nov 2026', to: 'Present', now: true, shape: 'circle', ink: 'red',
+      rem: 'First and only AI engineer in AirAsia’s revenue department (Commercial), reporting to the head of revenue and owning every AI project end to end. Building AI agents that forecast revenue, set fares and manage seat availability across 7 airlines, ~300 direct routes and ~3,000 connecting routes (US$5B+ a year in passenger revenue), with a person approving every change.',
+      hl: ['Halved 3-month route revenue forecast error across the network (18.5% → 9.3%) with a machine-learning forecasting system in Python and BigQuery, proven by replaying 1,450+ past route-months using only the data available at the time.',
+        'Made a pricing system with no API usable by AI agents: built browser-automation and MCP tools, data uploads that never overwrite analysts’ manual changes, and a test set drawn from the past decisions of 45+ pricing analysts to grade agents before they go live.',
+        'Cut error in older revenue pipelines by 92% by tracing bugs that mixed up 5 currencies and projected negative fares, then adding automatic checks that now guard 100k+ flights.',
+        'Building agents that check how fast each flight is selling and what competitors charge every 30–60 minutes, then draft fare changes for analysts to approve in one click, on both direct and connecting routes.'],
+      figs: [['Forecast error', '18.5% → 9.3%'], ['Route-months replayed', '1,450+'], ['Pipeline error', '−92%'], ['Flights guarded', '100k+']] },
+    { co: 'CitaGlobal', short: 'CITAGLOBAL', role: 'System Architect', from: 'Aug 2026', to: 'Oct 2026', shape: 'rect', ink: 'blue',
+      rem: 'Drove AI systems architecture and delivery at CitaGlobal Telco, part of a 20+ subsidiary group, working with the CEO, General Manager, Finance, IT, Procurement and HR.',
+      hl: ['Built a natural-language AI agent for Odoo ERP and used it to migrate an eight-figure portfolio of 880 telecom projects into production in 3 days, in-house instead of through a paid vendor. Cleaned the Excel source data, released in logged stages with rollback, and rebuilt management dashboards in Odoo.',
+        'Built the foundations of the group-wide HR platform with the HR team, approved for rollout to 500+ staff, covering leave, claims, appraisals and AI-assisted recruitment that ranks CVs with evidence-linked scoring.',
+        'Authored the group AI policy, covering model access, pricing, SLAs and acceptable use, approved group-wide, and set up the AI use-case register.'],
+      figs: [['Projects migrated', '880 in 3 days'], ['HR platform', '500+ staff']] },
+    { co: 'NV5', short: 'NV5 APAC', role: 'AI Solutions Engineer', from: 'Mar 2026', to: 'Jun 2026', shape: 'oct', ink: 'red',
+      hl: ['Built NV5 APAC’s AI operating model (knowledge base, opportunity framework, backlog and intake), turning business requests and field bottlenecks into scoped automation projects with named owners and ROI logic.',
+        'Proved in 2 hours a Power Automate and Microsoft Graph workflow scoped at 8 weeks, converting live SharePoint comments and photos into editable inspection reports to replace a 3–4 hour engineer task per inspection.',
+        'Lifted classification accuracy on historical building-management point tags from 69.6% to 84.3% by combining OCR and ML, extracting 1,640 candidate records at 85–94% OCR accuracy under engineer review.',
+        'Designed hands-on AI training, prompt frameworks and communications for 90+ nominated AI champions across 8 APAC countries, focused on measurable workflow automation.'],
+      figs: [['Proven in', '2 hrs'], ['Accuracy', '69.6% → 84.3%'], ['AI champions', '90+']] },
+    { co: 'Radio Televisyen Malaysia (RTM)', short: 'RTM', role: 'Independent AI Consultant, Generative Media Production', from: 'Mar 2026', to: 'Present', now: true, shape: 'circle', ink: 'blue',
+      hl: ['Produced generative AI sequences that aired on RTM’s nationally televised DIA programme (Episode 3), each made in hours with Seedance, Kling and ChatGPT; now storyboarding the NeuroIman pilot.'],
+      figs: [['Aired', 'DIA Ep 3']] },
+    { co: 'EY', short: 'EY', role: 'Technology Consultant, AI Engineering', from: 'Aug 2024', to: 'Mar 2026', shape: 'rect', ink: 'red',
+      hl: ['Led 3 production AI applications on a RM10M+ platform serving 30,000+ users at a top-5 Bursa Malaysia-listed company, personally building 70–90% of each and ranking top-3 contributor in a 100K+ LOC codebase.',
+        'Shipped a RM2M+ talent-evaluation system to production 6 weeks early, going from 60% complete to deployed in 3 days, with LLM and ML scoring across 2,000+ candidates and 5 competency frameworks.',
+        'Unlocked a RM400K milestone payment by rescuing a live executive demo, redesigning the data schema and evaluating 50+ candidates against 2 job descriptions in 2 hours; the client credited this with saving the project.',
+        'Cut new-agent deployment from weeks to days with a reusable multi-agent framework powering a RAG chatbot over 40+ knowledge sources, with OCR, image, compliance and comparison agents.',
+        'Drove agentic coding adoption, training 10+ engineers on Claude Code, Codex, Cursor and AI-assisted workflows.'],
+      figs: [['Platform', 'RM10M+'], ['Users', '30,000+'], ['Shipped early', '6 wks'], ['Milestone', 'RM400K']] },
+    { co: 'PwC', short: 'PWC', role: 'Assurance Associate', from: 'Mar 2020', to: 'Jul 2020', shape: 'oct', ink: 'blue',
+      hl: ['Identified financial-statement errors through trend analytics, leading to the recovery of US$25,000+ in variances.'],
+      figs: [['Variances recovered', 'US$25,000+']] }
+  ];
+  const INK = { red: '#d8192b', blue: '#1f4f9a' };
+  const plane = '<path d="M-12 3 13-7 6 12 1 5z" fill="currentColor"/>';
+  const stampSvg = (r, i) => {
+    const rot = [-8, 6, -4, 9, -6, 4][i % 6];
+    const c = INK[r.ink];
+    const from = r.from.toUpperCase(), to = r.to.toUpperCase();
+    let body = '';
+    if (r.shape === 'circle') {
+      body = `<circle cx="100" cy="100" r="86" fill="none" stroke="${c}" stroke-width="5"/><circle cx="100" cy="100" r="64" fill="none" stroke="${c}" stroke-width="2"/>
+        <path id="sa${i}" d="M26 100a74 74 0 0 1 148 0" fill="none"/><path id="sb${i}" d="M20 100a80 80 0 0 0 160 0" fill="none"/>
+        <text font-family="Jost, sans-serif" font-weight="700" font-size="15" letter-spacing="3" fill="${c}"><textPath href="#sa${i}" startOffset="50%" text-anchor="middle">${r.short}</textPath></text>
+        <text font-family="DM Mono, monospace" font-size="11" letter-spacing="2" fill="${c}"><textPath href="#sb${i}" startOffset="50%" text-anchor="middle">${r.now ? 'ADMITTED · IN SERVICE' : 'ADMITTED · DEPARTED'}</textPath></text>
+        <g transform="translate(100 82)" style="color:${c}">${plane}</g>
+        <text x="100" y="118" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="${c}">${from}</text>
+        <text x="100" y="134" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" fill="${c}">→ ${to}</text>`;
+    } else if (r.shape === 'rect') {
+      body = `<rect x="16" y="40" width="168" height="120" rx="14" fill="none" stroke="${c}" stroke-width="5"/><rect x="26" y="50" width="148" height="100" rx="8" fill="none" stroke="${c}" stroke-width="1.6"/>
+        <text x="100" y="80" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="${r.short.length > 8 ? 17 : 22}" letter-spacing="2" fill="${c}">${r.short}</text>
+        <path d="M36 92h128" stroke="${c}" stroke-width="1.4"/>
+        <text x="100" y="114" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="${c}">${from} → ${to}</text>
+        <text x="100" y="136" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="2" fill="${c}">ENTRY · KUL</text>`;
+    } else {
+      const pts = Array.from({ length: 8 }, (_, k) => { const a = Math.PI / 8 + k * Math.PI / 4; return `${(100 + Math.cos(a) * 84).toFixed(1)},${(100 + Math.sin(a) * 84).toFixed(1)}`; }).join(' ');
+      body = `<polygon points="${pts}" fill="none" stroke="${c}" stroke-width="5"/>
+        <text x="100" y="78" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="2" fill="${c}">ADMITTED</text>
+        <text x="100" y="104" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="${r.short.length > 6 ? 19 : 24}" letter-spacing="2" fill="${c}">${r.short}</text>
+        <text x="100" y="126" text-anchor="middle" font-family="DM Mono, monospace" font-size="12" fill="${c}">${from}</text>
+        <text x="100" y="142" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" fill="${c}">→ ${to}</text>`;
+    }
+    return `<svg class="ink" viewBox="0 0 200 200" aria-hidden="true" style="rotate:${rot}deg"><g filter="url(#ink)" opacity=".9">${body}</g></svg>`;
+  };
+  document.getElementById('passport').innerHTML = roles.map((r, i) => `
+    <article class="visa">
+      ${stampSvg(r, i)}
+      <div class="visa-body">
+        <p class="visa-date"><span>${r.from} → ${r.to}</span>${r.now ? '<span class="now">In service</span>' : ''}</p>
+        <h3>${r.co}</h3>
+        <p class="role">${r.role}</p>
+        ${r.rem ? `<p class="rem">${r.rem}</p>` : ''}
+        <ul>${r.hl.map((h) => `<li>${h}</li>`).join('')}</ul>
+        <dl class="figs">${r.figs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      </div>
+    </article>`).join('');
+
+  // Guilloche background for the passport pages.
+  let g = '';
+  for (let k = 0; k < 14; k++) { let d = `M0 ${20 + k * 14}`; for (let x = 0; x <= 520; x += 8) d += `L${x} ${(20 + k * 14 + Math.sin(x / 26 + k * 0.7) * 9 + Math.sin(x / 9 + k) * 2).toFixed(1)}`; g += `<path d="${d}" fill="none" stroke="#1f4f9a" stroke-opacity=".07" stroke-width="1"/>`; }
+  document.documentElement.style.setProperty('--guilloche', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="220" viewBox="0 0 520 220">${g}</svg>`)}")`);
+
+  /* ---------- Luggage tags ---------- */
+  const sets = [
+    ['LLM', 'AI & LLM', '#d8192b', ['Multi-agent orchestration', 'RAG (pgvector, BM25, reranking)', 'LLM-as-judge evaluation', 'Guardrails', 'Prompt engineering', 'MCP', 'Browser-automation agents', 'QLoRA fine-tuning', 'Local LLMs']],
+    ['MLD', 'Machine learning & data', '#1f4f9a', ['Forecasting and backtesting', 'PyTorch', 'Hugging Face (Transformers, PEFT, TRL, bitsandbytes)', 'scikit-learn', 'XGBoost', 'pandas', 'NumPy', 'Embeddings', 'ETL', 'Statistics']],
+    ['SWE', 'Software engineering', '#18283a', ['Python', 'TypeScript', 'JavaScript', 'React', 'Node.js', 'FastAPI', '.NET/C#', 'SQL']],
+    ['CLD', 'Cloud & infrastructure', '#1f4f9a', ['Google Cloud (BigQuery)', 'AWS (Bedrock, CodePipeline, EC2, S3, RDS)', 'Azure', 'Docker', 'CI/CD', 'Hetzner VPS', 'Caddy', 'PostgreSQL', 'Redis', 'Celery', 'MongoDB']],
+    ['ERP', 'Enterprise systems', '#d8192b', ['Odoo 19 ERP (JSON-2 API)', 'Microsoft 365', 'SharePoint', 'Power Automate', 'Microsoft Graph']],
+    ['AGT', 'Agentic development', '#18283a', ['Claude Code', 'Codex', 'Cursor', 'Agentic coding workflows', 'Test-driven refactoring', 'Team training']],
+    ['LNG', 'Languages', '#d8192b', ['Malay', 'English']]
+  ];
+  const bars = (seed) => { let s = seed, x = 0, d = ''; while (x < 240) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 3); if ((s >> 3) % 3) d += `M${x} 0h${w}v26h-${w}z`; x += w + 1 + ((s >> 5) % 2); } return d; };
+  document.getElementById('tags').innerHTML = sets.map(([code, name, color, items], i) => `
+    <div class="tag-wrap">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M30 52C22 30 40 22 30 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <section class="tag" style="--tag:${color}" aria-label="${name}">
+        <div class="code"><b>${code}</b><span>KUL<br>${items.length} items</span></div>
+        <h3>${name}</h3>
+        <ul>${items.map((s) => `<li>${s}</li>`).join('')}</ul>
+        <svg class="bars" viewBox="0 0 240 26" preserveAspectRatio="none" aria-hidden="true"><path d="${bars(i * 131 + 7)}" fill="currentColor"/></svg>
+      </section>
+    </div>`).join('');
+
+  /* ---------- Copy ---------- */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]'); if (!btn) return;
+    const was = btn.textContent;
+    const done = (ok) => { btn.textContent = ok ? 'Copied' : 'Select the address'; setTimeout(() => { btn.textContent = was; }, 1800);
+      if (!ok) { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+    try { navigator.clipboard.writeText(btn.dataset.copy).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+})();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const SEA = {"d": "M1208 1084L1208 1091L1192 1094L1183 1094L1176 1094L1170 1094L1165 1094L1147 1094L1130 1094L1120 1094L1113 1094L1101 1094L1088 1094L1076 1094L1066 1094L1060 1094L1051 1094L1032 1094L1026 1094L1016 1094L1008 1094L993 1094L986 1094L978 1094L970 1094L961 1094L953 1094L949 1094L942 1094L936 1094L919 1094L913 1094L907 1094L897 1094L880 1094L872 1094L863 1094L853 1094L847 1094L841 1094L836 1094L831 1094L826 1094L815 1094L804 1094L796 1094L791 1094L776 1094L768 1094L758 1094L749 1094L743 1094L735 1094L730 1094L722 1094L715 1094L719 1094L725 1094L729 1094L734 1094L727 1094L723 1094L716 1094L710 1094L704 1094L696 1094L690 1094L677 1094L667 1094L673 1094L678 1094L672 1094L678 1094L682 1094L688 1094L680 1094L673 1094L679 1094L684 1094L689 1094L694 1094L703 1094L710 1094L719 1094L727 1094L736 1094L743 1094L760 1094L767 1094L771 1094L780 1094L791 1094L802 1094L813 1094L822 1094L832 1094L839 1094L845 1094L851 1094L863 1094L870 1094L882 1094L891 1094L895 1094L903 1094L908 1094L914 1094L922 1094L927 1094L931 1094L936 1094L942 1094L947 1094L954 1094L959 1094L964 1094L958 1094L964 1094L969 1094L975 1094L980 1094L987 1094L991 1094L984 1094L990 1094L984 1094L990 1094L999 1094L1005 1094L1010 1094L1005 1094L1010 1094L1014 1094L1020 1094L1025 1094L1030 1094L1035 1094L1040 1094L1045 1094L1051 1094L1057 1094L1065 1094L1070 1094L1076 1094L1082 1094L1091 1094L1096 1094L1102 1094L1116 1094L1121 1094L1127 1094L1132 1094L1139 1094L1133 1094L1128 1094L1135 1094L1141 1094L1147 1094L1152 1094L1159 1094L1164 1094L1169 1094L1173 1091L1178 1091L1184 1094L1192 1094L1197 1092L1202 1094L1207 1091L1208 1084L1208 1078L1208 1071L1202 1071L1198 1067L1199 1062L1203 1065L1208 1063L1208 1068L1208 1075L1208 1080L1208 1086L1208 1091L1208 1084L1208 1090L1208 1084L1208 1090L1208 1085L1208 1075L1208 1065L1208 1056L1208 1049L1208 1054L1208 1060L1208 1066L1208 1075L1208 1081ZM1078 719L1083 718L1085 713L1089 711L1090 705L1098 699L1105 698L1106 704L1106 711L1100 715L1096 717L1093 722L1097 725L1103 727L1105 733L1110 735L1101 733L1095 731L1089 730L1084 730L1083 737L1083 741L1085 750L1088 757L1093 764L1098 768L1092 765L1087 763L1083 755L1078 751L1077 745L1077 739L1076 733L1073 729L1073 723L1075 719L1069 710L1072 701L1073 696L1075 690L1078 687L1083 682L1083 687L1084 692L1086 698L1086 705L1082 710L1076 714L1078 719ZM780 502L781 494L787 488L793 483L797 479L803 476L810 469L815 463L821 456L829 447L834 445L837 441L837 436L837 429L842 420L844 426L846 437L848 441L846 445L841 447L837 450L835 454L827 457L822 460L816 474L812 478L807 481L802 486L797 491L791 495L787 497L783 500ZM928 411L935 411L941 413L946 413L947 418L945 423L941 427L937 430L934 434L929 437L920 439L916 442L913 437L913 432L916 426L916 419L917 410L913 407L915 403L923 407L928 411ZM947 484L941 483L939 477L933 474L926 466L926 460L933 458L939 455L939 449L938 443L942 437L942 432L949 429L957 431L958 438L954 444L951 454L948 459L948 465L952 475L949 482ZM988 419L995 417L1000 421L1001 430L1000 435L1005 439L1006 444L1008 448L1004 452L1001 448L1001 454L995 453L994 448L994 438L993 432L986 431L983 424L982 418L981 413L986 416ZM1007 385L1009 389L1014 393L1015 398L1013 407L1014 412L1017 418L1020 424L1012 425L1007 424L1003 420L998 415L999 410L997 406L993 402L988 398L984 396L981 388L980 384L988 385L995 385L1004 384ZM877 358L883 357L888 360L894 361L898 366L900 371L899 376L901 382L898 388L894 392L889 393L885 387L883 382L879 377L879 372L877 368L872 364L870 360L876 357ZM1136 825L1142 828L1152 828L1159 832L1161 837L1165 841L1167 845L1166 853L1159 850L1153 846L1143 842L1138 838L1132 838L1129 841L1124 840L1117 839L1113 837L1107 837L1104 841L1099 841L1094 835L1089 833L1087 837L1085 841L1083 837L1089 827L1102 824L1108 824L1114 824L1118 827L1122 825L1126 823L1131 823L1136 825ZM1053 831L1058 833L1061 837L1064 842L1064 847L1056 850L1050 852L1044 851L1035 846L1030 841L1029 833L1035 833L1044 830L1052 831ZM937 989L930 991L923 993L917 993L910 996L904 997L900 995L895 998L890 997L879 996L873 994L866 995L861 994L855 996L852 991L853 986L860 982L864 980L869 979L875 978L879 981L886 982L894 985L898 988L903 986L910 986L915 985L922 989L927 989L930 984L936 982L941 978L936 977L941 974L943 981L937 985ZM858 1011L863 1014L865 1019L871 1019L875 1023L880 1027L877 1034L870 1037L864 1035L859 1032L855 1028L846 1022L840 1022L831 1020L828 1016L834 1011L841 1011L846 1010L851 1011L855 1009ZM807 981L812 980L817 979L820 983L824 980L830 984L831 989L828 993L821 992L814 996L811 992L807 995L802 996L796 998L786 1000L781 1001L776 1002L770 1002L765 1000L766 995L766 989L770 986L776 982L782 984L788 984L791 988L794 992L799 992L803 990L803 985L795 981L792 977L796 974L803 975L806 979ZM761 989L758 995L754 998L744 996L739 995L744 993L745 989L745 984L749 980L754 977L761 980L761 989ZM727 976L734 982L730 986L724 989L721 993L717 995L717 989L713 986L707 983L702 981L699 978L703 975L709 977L714 976L719 973L724 975ZM458 791L462 796L463 805L468 813L481 816L477 820L475 826L476 831L471 829L467 827L461 824L455 821L455 814L452 809L449 804L444 802L438 804L432 801L438 796L439 792L442 788L447 789L452 786L457 787ZM1066 984L1060 988L1055 992L1048 994L1042 997L1036 999L1031 1001L1026 1004L1021 1005L1012 1008L1006 1012L1000 1016L995 1022L992 1026L986 1031L981 1033L971 1037L964 1039L960 1036L963 1032L960 1028L962 1020L968 1013L977 1007L988 1004L992 1002L997 999L1001 996L1003 992L1009 988L1023 985L1033 985L1044 985L1050 983L1054 981L1063 982ZM1029 477L1034 478L1035 483L1037 487L1036 493L1033 496L1037 499L1039 505L1042 510L1041 516L1043 521L1046 527L1045 534L1041 543L1037 546L1035 558L1034 563L1032 557L1031 550L1028 544L1026 540L1024 533L1019 537L1015 542L1011 549L1012 554L1016 557L1019 565L1019 572L1013 581L1008 582L1007 577L1008 570L1002 574L990 571L983 568L978 565L974 560L973 552L971 547L973 540L977 535L977 530L973 526L965 522L960 519L957 523L954 531L948 528L946 523L943 527L938 527L937 522L932 521L928 525L923 533L921 538L919 543L915 545L912 541L914 535L918 524L921 516L925 513L931 512L937 510L943 508L943 503L947 500L953 498L955 494L962 497L967 502L968 509L964 513L969 511L976 509L979 503L982 498L989 499L993 495L994 489L998 487L1004 489L1006 485L1011 486L1015 482L1012 467L1018 467L1025 471L1029 477ZM889 211L893 212L903 218L910 220L915 219L918 215L923 217L923 222L919 227L919 236L919 241L922 246L925 250L929 254L926 262L921 273L918 280L914 281L908 283L903 288L903 294L900 300L897 305L901 314L905 320L904 326L907 336L910 341L917 344L923 343L920 339L925 335L932 334L939 336L943 341L945 346L949 350L952 345L961 346L966 348L960 351L960 356L965 361L966 366L970 369L974 371L975 377L973 384L968 380L970 374L964 374L954 370L951 365L949 361L940 355L937 350L931 345L929 350L931 355L933 360L931 366L928 361L925 357L920 353L916 349L908 345L900 347L896 353L888 352L884 350L878 346L875 338L884 329L882 322L877 321L874 318L874 326L871 330L868 325L864 320L859 319L858 311L856 305L854 290L851 285L851 278L855 279L861 284L867 284L868 279L866 274L866 267L869 258L869 249L869 245L867 239L872 224L874 218L877 213L882 211L887 211ZM1208 764L1208 768L1208 774L1208 780L1208 785L1208 792L1208 799L1208 806L1208 818L1208 824L1208 817L1208 827L1208 832L1208 838L1208 828L1208 822L1208 817L1208 809L1208 803L1208 797L1208 791L1208 785L1208 794L1208 799L1208 806L1208 811L1208 817L1208 824L1208 831L1208 838L1208 845L1208 851L1208 857L1208 863L1208 867L1208 881L1208 891L1208 897L1208 903L1208 912L1208 919L1208 923L1208 930L1208 935L1208 940L1208 948L1208 954L1208 960L1208 968L1208 974L1208 981L1208 986L1208 991L1208 998L1208 1005L1208 1012L1208 1016L1208 1021L1208 1027L1208 1032L1208 1038L1208 1042L1208 1047L1208 1042L1208 1037L1208 1032L1208 1027L1208 1023L1208 1017L1208 1011L1208 1004L1208 999L1208 993L1208 984L1208 978L1208 974L1208 967L1208 961L1208 956L1208 970L1208 975L1208 980L1208 985L1208 990L1208 997L1208 1003L1208 1009L1208 1005L1208 999L1208 992L1208 980L1208 975L1208 969L1208 974L1208 979L1208 974L1208 969L1208 963L1208 958L1208 953L1208 947L1208 941L1208 935L1208 930L1208 924L1208 918L1208 913L1208 906L1208 901L1208 896L1208 886L1208 881L1208 876L1208 871L1208 863L1208 857L1208 852L1208 847L1208 842L1208 837L1208 833L1208 839L1208 846L1208 851L1208 859L1208 852L1208 844L1208 837L1208 832L1207 827L1202 826L1207 819L1208 814L1208 809L1208 804L1204 803L1200 798L1198 792L1195 787L1180 783L1175 784L1173 780L1177 776L1179 772L1180 767L1185 765L1194 763L1199 760L1204 756L1208 753L1208 761ZM997 714L991 719L988 724L984 729L979 731L974 732L964 734L958 734L952 734L948 731L943 729L922 729L916 729L910 730L903 729L898 729L886 730L877 728L870 728L866 731L863 735L859 742L858 748L858 755L860 761L864 768L869 770L874 779L878 782L883 782L890 781L894 775L898 770L902 767L907 769L913 770L918 767L922 764L929 764L940 764L943 760L951 760L955 763L954 770L949 771L944 768L939 769L935 773L929 781L924 786L919 788L910 791L906 796L900 797L896 797L900 801L903 805L908 807L913 816L917 821L923 826L925 833L923 840L921 845L925 849L929 853L933 858L939 859L940 864L939 868L935 867L928 869L920 871L916 875L916 880L912 881L907 880L903 879L900 874L901 865L903 860L898 857L883 844L887 834L888 829L887 821L882 818L876 819L867 825L864 830L867 836L870 849L867 860L868 869L869 875L866 885L865 890L868 897L869 903L864 901L859 902L855 903L850 905L845 903L839 898L840 891L843 882L844 875L846 869L846 858L843 851L843 846L839 842L828 844L825 840L823 833L824 827L822 822L826 818L831 814L833 807L835 801L838 795L837 790L837 786L839 778L843 769L847 764L853 767L852 762L851 757L849 745L853 742L852 736L855 730L858 727L860 722L864 718L869 719L874 718L877 715L880 710L883 706L888 705L894 707L898 708L901 712L910 712L917 713L927 714L933 716L938 719L943 716L951 716L967 719L979 714L983 709L988 706L993 702L996 698L1000 694L1005 696L1006 701L1001 709L997 714ZM496 915L502 920L508 921L515 922L520 923L526 925L530 929L532 935L537 937L543 938L551 939L557 937L566 940L573 940L579 940L584 941L588 937L591 931L594 927L599 927L604 933L610 934L615 933L620 935L628 937L632 940L637 940L644 941L646 948L651 952L651 959L658 962L664 963L671 964L679 963L687 961L697 965L698 972L697 979L699 987L703 991L697 992L690 989L684 988L677 985L664 980L658 980L651 983L645 983L639 982L632 981L615 980L610 979L602 978L595 977L589 976L572 968L567 967L551 963L542 963L535 962L531 963L524 966L512 964L506 961L501 958L494 956L488 956L475 955L470 953L470 948L463 941L456 939L449 938L442 939L437 938L438 934L442 937L445 933L447 928L453 918L458 912L467 914L473 915L481 917L486 915L495 914ZM186 593L196 592L202 593L213 593L220 599L226 603L229 610L236 617L235 623L244 629L248 632L251 635L261 641L272 648L278 652L283 657L286 663L289 667L294 672L297 676L301 680L305 682L309 686L309 680L316 678L321 683L324 689L328 694L334 695L343 702L347 707L349 714L354 719L359 721L367 722L372 726L372 731L365 734L359 737L365 736L371 733L379 729L385 729L391 735L394 742L388 745L384 748L383 753L384 758L387 764L392 768L398 771L406 773L410 773L412 779L414 789L415 795L419 800L424 803L423 808L419 811L418 816L425 812L429 810L437 810L443 812L454 825L458 832L454 840L453 846L454 851L453 861L454 873L454 880L454 886L452 905L450 909L445 907L439 901L432 906L427 905L418 901L419 909L414 909L411 905L407 901L402 897L395 888L383 880L378 876L369 871L358 861L353 856L348 848L338 839L333 836L326 826L323 821L318 817L313 810L310 804L310 798L300 780L297 774L295 766L288 759L284 754L278 744L274 740L267 737L262 733L259 723L255 713L251 700L249 694L246 690L231 680L226 678L220 675L218 666L217 662L211 658L207 652L199 641L194 637L186 635L180 629L171 621L159 610L155 604L149 592L150 587L154 582L161 583L167 585L172 590L179 592L186 593ZM766 552L772 549L775 544L778 548L780 552L786 555L790 558L791 564L790 569L786 575L795 573L800 570L803 575L798 578L804 578L809 577L813 578L817 583L827 588L834 588L836 593L832 597L826 599L819 601L811 599L805 605L809 609L816 614L810 619L803 620L797 621L793 619L789 623L785 626L788 631L792 634L789 639L784 639L780 639L773 639L781 645L781 650L786 654L790 659L793 664L797 670L801 675L801 680L797 683L798 690L802 694L813 702L818 705L824 712L828 715L822 719L815 720L809 719L803 716L797 711L799 717L794 721L787 733L785 749L787 759L788 764L782 768L776 772L772 777L767 778L764 773L765 777L763 782L759 785L756 790L752 792L755 796L755 802L758 806L759 812L756 815L752 817L753 824L749 828L749 833L744 839L743 844L722 854L706 862L703 849L701 843L696 841L696 835L692 839L688 837L684 840L680 842L675 841L675 836L669 835L658 827L656 834L650 838L646 840L641 839L637 838L632 839L627 844L624 841L624 830L620 825L614 828L607 827L601 830L596 830L592 829L588 825L582 827L578 820L575 807L574 800L570 796L572 790L572 783L570 777L565 772L556 768L551 767L552 762L547 757L546 750L548 743L547 738L541 733L541 728L540 720L542 710L545 708L544 702L548 697L552 691L561 685L563 690L568 692L575 694L580 694L591 699L597 699L603 703L601 698L604 693L605 689L607 684L606 677L610 675L613 671L615 664L621 661L632 660L650 655L655 653L661 647L666 641L670 636L678 629L684 622L685 617L687 612L694 611L701 608L707 603L714 599L718 603L725 602L729 599L731 594L726 591L730 584L735 585L739 582L745 575L747 568L757 557L764 543L767 548ZM886 97L883 103L882 110L881 116L877 113L874 105L871 102L866 99L864 94L861 86L859 81L861 77L861 71L862 65L875 43L879 39L883 34L887 28L896 24L900 21L905 23L910 26L910 32L909 39L907 49L904 53L902 61L901 67L899 74L897 81L894 87L890 92L886 97ZM597 172L600 178L597 183L590 192L588 196L586 201L585 205L581 209L576 212L572 217L566 217L563 221L558 222L553 220L548 219L544 218L534 213L534 207L532 203L533 192L537 188L545 182L551 178L555 175L560 172L569 172L574 172L581 170L588 172L590 167L594 171ZM-8 -8L1208 -8L1201 -8L1196 -8L1186 -8L1180 -8L1172 -8L1164 -8L1159 -8L1152 -8L1145 -8L1139 -8L1134 -8L1124 -8L1117 -8L1113 -8L1106 -8L1100 -8L1094 -8L1089 -8L1082 -8L1073 -8L1068 -8L1074 -8L1080 -8L1085 -8L1090 -8L1095 -8L1103 -8L1110 -8L1116 -8L1124 -8L1129 -8L1124 -8L1116 -8L1108 -8L1100 -8L1094 -8L1088 -8L1082 -8L1078 -8L1072 -8L1066 -8L1058 -8L1052 -8L1046 -8L1038 -8L1044 -8L1038 -8L1043 -8L1049 -8L1044 -8L1035 -8L1041 -8L1048 -8L1053 -8L1049 -8L1039 -8L1034 -8L1027 -8L1022 -8L1017 -8L1012 -8L1003 -8L997 -8L991 -8L996 -8L1002 -8L1009 -8L1014 -8L1008 -8L1003 -8L996 -8L991 -8L983 -8L974 -8L965 -8L959 -8L953 -8L944 -8L938 -8L924 -8L918 -8L912 -8L907 -8L900 -8L895 -8L889 -8L905 -8L900 -8L896 -8L900 -8L909 -8L914 -8L920 -8L910 -8L903 -8L891 -8L886 -8L881 -8L871 -8L853 -8L845 -8L840 -8L835 -8L830 -8L824 -8L818 -8L809 -8L801 -8L796 -8L789 -8L800 -8L816 -8L823 -8L829 -8L837 -8L841 -8L850 -8L862 -8L868 -8L879 -8L887 -8L892 -8L897 -8L904 -8L909 -8L915 -8L919 -8L924 -8L931 -8L924 -8L919 -8L912 -8L905 -8L898 -8L890 -8L882 -8L877 -8L872 -8L867 -8L862 -8L857 -8L852 -8L846 -8L841 -8L835 -8L841 -8L845 -8L851 -8L856 -8L863 -8L869 -8L875 -8L882 -8L894 -8L900 -8L905 -8L910 -8L896 -8L890 -8L885 -8L880 -8L872 -8L862 -8L867 -8L878 -8L884 -8L892 -8L905 -8L910 -8L905 -8L898 -8L886 -8L881 -8L875 -8L870 -8L864 -8L871 -8L883 -8L890 -8L895 -8L905 -8L913 -8L905 -8L900 -8L905 -8L911 -8L906 -8L901 -8L896 -8L890 -8L885 -8L878 -8L874 -8L868 -8L861 -8L856 -8L851 -8L845 -8L851 -8L845 -4L839 -2L833 -3L836 1L843 0L847 2L844 9L846 16L841 15L836 15L835 20L829 22L827 28L823 31L818 33L819 39L812 40L806 39L800 41L795 44L801 46L797 54L793 57L789 62L785 62L783 68L778 67L774 69L769 67L768 73L763 75L760 79L758 86L753 87L747 89L739 91L733 90L729 94L723 92L717 92L712 95L707 96L704 93L701 97L695 97L695 103L690 104L684 104L686 100L681 97L676 91L674 87L675 82L670 84L667 88L669 92L673 97L673 103L673 108L668 110L661 112L657 116L652 116L647 118L643 119L640 115L640 120L634 121L629 119L625 122L620 124L611 128L606 129L602 128L597 132L590 135L586 137L583 133L582 138L577 142L577 147L582 147L580 152L586 157L584 161L575 164L570 163L570 158L565 154L565 149L562 145L562 139L565 133L569 129L565 127L560 124L555 129L549 130L546 126L541 125L536 124L532 121L528 117L528 122L524 123L518 127L514 128L509 129L504 132L497 135L496 139L490 144L485 144L481 144L478 148L473 156L472 163L462 172L457 173L452 183L451 189L449 196L446 201L449 206L453 212L459 220L464 222L469 227L470 232L472 238L478 247L484 251L489 256L491 260L496 263L501 267L506 272L510 276L514 276L519 281L522 285L526 289L531 298L536 302L540 309L541 314L543 320L545 327L547 332L549 338L551 347L550 355L551 363L554 371L555 379L549 382L552 389L549 398L550 403L549 408L544 412L542 419L538 420L534 423L526 427L522 430L517 431L514 437L510 437L502 441L497 444L491 444L487 441L484 446L478 442L479 446L475 449L470 449L478 452L476 457L473 461L461 451L472 462L474 467L468 470L463 466L455 458L460 466L463 471L443 483L440 487L438 491L432 496L425 498L426 493L423 480L424 468L426 462L431 460L429 455L425 454L419 452L415 447L407 442L398 440L390 443L387 440L391 435L390 427L385 426L382 431L376 431L374 426L374 418L372 412L370 406L365 403L362 396L355 395L350 389L344 385L338 382L327 382L317 381L311 381L311 377L312 370L313 366L313 361L304 357L292 358L286 361L287 367L285 378L286 390L285 395L281 402L280 407L275 415L273 422L271 432L265 441L264 446L263 452L262 459L262 465L265 474L267 479L278 477L282 480L285 495L287 500L292 502L294 507L299 530L301 536L297 530L294 526L293 521L290 526L296 535L300 538L306 541L315 547L323 545L329 547L332 550L337 558L346 565L351 566L358 575L365 582L371 585L374 588L377 593L383 604L384 609L385 617L383 629L382 635L384 642L384 650L384 659L387 664L395 669L399 678L406 694L408 701L405 704L402 699L398 702L391 701L387 705L383 700L369 692L364 690L359 685L347 679L340 673L337 669L329 666L326 662L324 657L323 650L318 644L315 639L310 635L306 630L305 622L303 610L299 599L296 583L296 578L295 572L293 566L290 562L282 550L277 546L278 540L273 537L270 533L266 527L262 522L259 518L254 514L249 507L243 505L241 509L235 502L236 492L238 487L239 477L241 472L245 462L249 452L245 456L243 452L244 447L242 438L246 432L248 425L249 419L250 414L254 408L248 408L247 404L248 399L248 394L246 387L248 381L247 376L245 367L243 363L241 358L236 350L235 345L233 353L231 346L231 338L229 333L226 324L223 318L223 309L222 302L220 289L217 285L218 278L218 273L211 271L208 264L206 260L205 255L202 251L196 246L196 251L197 256L195 263L189 270L184 271L179 269L179 264L178 270L180 274L175 276L165 281L162 286L159 290L154 294L152 289L153 283L149 289L141 291L140 286L140 282L137 287L133 284L134 279L135 274L131 277L127 283L123 285L122 271L126 261L128 253L130 248L131 241L128 234L127 223L122 214L119 208L116 203L115 196L113 200L109 201L103 195L100 189L107 192L111 192L114 187L110 185L107 180L105 176L98 171L93 169L91 174L86 169L88 161L82 167L83 162L80 158L78 163L75 158L68 151L64 146L59 138L57 128L57 123L55 118L53 110L53 105L48 100L44 94L42 89L38 93L33 97L27 97L24 94L19 85L19 78L18 73L12 73L17 78L15 83L16 88L12 93L14 97L17 102L17 107L10 113L8 117L4 119L3 114L6 110L-1 114L-3 109L0 101L-4 106L-4 112L-7 117L-8 106L-8 113L-8 119L-8 114L-8 119L-8 124L-8 114L-8 119L-8 124L-8 113L-8 108L-8 113L-8 119L-8 124L-8 132L-8 140L-8 150L-8 156L-8 161L-8 167L-8 171L-8 177L-8 182L-8 196L-8 201L-8 209L-8 217L-8 227L-8 235L-8 240L-8 249L-8 254L-8 259L-8 266L-8 272L-8 278L-8 287L-8 293L-8 305L-8 312L-8 320L-8 326L-8 333L-8 341L-8 347L-8 352L-8 358L-8 351L-8 356L-8 361L-8 380L-8 387L-8 393L-8 400L-8 409L-8 416L-8 421L-8 435L-8 448L-8 456L-8 466L-8 473L-8 478L-8 483L-8 489L-8 495L-8 503L-8 509L-8 503L-8 490L-8 483L-8 473L-8 466L-8 459L-8 466L-8 470L-8 459L-8 455L-8 448L-8 435L-8 427L-8 418L-8 408L-8 401L-8 384L-8 376L-8 369L-8 357L-8 352L-8 347L-8 342L-8 337L-8 331L-8 326L-8 317L-8 312L-8 306L-8 301L-8 295L-8 289L-8 284L-8 273L-8 251L-8 242L-8 231L-8 226L-8 221L-8 212L-8 206L-8 199L-8 194L-8 188L-8 183L-8 178L-8 169L-8 155L-8 148L-8 140L-8 132L-8 127L-8 121L-8 116L-8 110L-8 115L-8 119L-8 124L-8 136L-8 144L-8 150L-8 140L-8 128L-8 123L-8 119L-8 109L-8 103L-8 99L-8 91L-8 86L-8 92L-8 84L-8 75L-8 69L-8 64L-8 69L-8 61L-8 57L-8 50L-8 36L-8 31L-8 25L-8 18L-8 12L-8 18L-8 23L-8 18L-8 23L-8 17L-8 12L-8 6L-8 -1L-8 -8L-8 -3L-8 4L-8 11L-8 16L-8 26L-8 32L-8 23L-8 17L-8 11L-8 1L-8 -4L-8 3L-8 9L-8 16L-8 20L-8 27L-8 32L-8 38L-8 44L-8 48L-8 55L-8 50L-8 44L-8 39L-8 34L-8 27L-8 22L-8 17L-8 6L-8 -2L-8 -7L-8 6L-8 12L-8 28L-8 37L-8 44L-8 53L-8 58L-8 63L-8 68L-8 74L-8 79L-8 87L-8 92L-8 98L-8 102L-8 108L-8 113L-8 121L-8 129L-8 135L-8 140L-8 148L-8 157L-8 162L-8 168L-8 173L-8 181L-8 188L-8 193L-8 200L-8 205L-8 212L-8 224L-8 229L-8 240L-8 246L-8 253L-8 258L-8 264L-8 272L-8 277L-8 287L-8 293L-8 298L-8 303L-8 310L-8 316L-8 322L-8 329L-8 335L-8 341L-8 347L-8 353L-8 358L-8 365L-8 369L-8 377L-8 382L-8 376L-8 364L-8 353L-8 347L-8 337L-8 329L-8 321L-8 316L-8 310L-8 305L-8 296L-8 285L-8 275L-8 269L-8 265L-8 258L-8 254L-8 245L-8 238L-8 232L-8 221L-8 216L-8 209L-8 204L-8 198L-8 186L-8 180L-8 172L-8 164L-8 157L-8 150L-8 144L-8 134L-8 128L-8 121L-8 113L-8 108L-8 103L-8 97L-8 92L-8 86L-8 80L-8 70L-8 60L-8 54L-8 49L-8 44L-8 34L-8 26L-8 20L-8 10L-8 3L-8 -3L-8 -8L-8 -1L-8 9L-8 16L-8 25L-8 44L-8 49L-8 55L-8 62L-8 73L-8 78L-8 87L-8 92L-8 103L-8 111L-8 121L-8 126L-8 134L-8 140L-8 146L-8 151L-8 156L-8 160L-8 168L-8 177L-8 183L-8 197L-8 205L-8 213L-8 219L-8 227L-8 245L-8 255L-8 265L-8 280L-8 288L-8 299L-8 308L-8 302L-8 308L-8 314L-8 322L-8 336L-8 343L-8 355L-8 360L-8 365L-8 371L-8 377L-8 387L-8 395L-8 399L-8 405L-8 413L-8 419L-8 428L-8 435L-8 441L-8 434L-8 426L-8 420L-8 416L-8 408L-8 402L-8 407L-8 414L-8 419L-8 426L-8 438L-8 443L-8 450L-8 459L-8 465L-8 473L-8 479L-8 490L-8 497L-8 509L-8 515L-8 524L-8 529L-8 534L-8 543L-8 549L-8 560L-8 566L-8 586L-8 601L-8 614L-8 630L-8 649L-8 672L-8 677L-8 691L-8 703L-8 711L-8 718L-8 725L-8 748L-8 756L-8 764L-8 771L-8 776L-8 784L-8 791L-8 796L-8 802L-8 808L-8 815L-8 823L-8 829L-8 836L-8 841L-8 851L-8 856L-8 861L-8 871L-8 876L-8 885L-8 890L-8 901L-8 911L-8 916L-8 924L-8 929L-8 934L-8 939L-8 946L-8 953L-8 958L-8 965L-8 972L-8 978L-8 984L-8 992L-8 997L-8 1006L-8 1012L-8 1017L-8 1024L-8 1029L-8 1033L-8 1039L-8 1045L-8 1050L-8 1055L-8 1062L-8 1070L-8 1076L-8 1081L-8 1086L-8 1094L-8 1089L-8 1080L-8 1071L-8 1059L-8 1050L-8 1043L-8 1036L-8 1029L-8 1024L-8 1016L-8 1011L-8 1007L-8 1001L-8 991L-8 985L-8 965L-8 949L-8 942L-8 931L-8 924L-8 920L-8 914L-8 910L-8 914L-8 909L-8 904L-8 899L-8 891L-8 887L-8 882L-8 877L-8 870L-8 863L-8 855L-8 847L-8 840L-8 829L-8 821L-8 815L-8 808L-8 801L-8 795L-8 786L-8 780L-8 789L-8 781L-8 773L-8 769L-8 760L-8 753L-8 745L-8 740L-8 735L-8 740L-8 734L-8 729L-8 724L-8 715L-8 706L-8 699L-8 692L-8 684L-8 677L-8 670L-8 665L-8 660L-8 655L-8 650L-8 642L-8 637L-8 632L-8 627L-8 622L-8 616L-8 610L-8 605L-8 610L-8 617L-8 610L-8 615L-8 620L-8 610L-8 605L-8 596L-8 590L-8 585L-8 580L-8 571L-8 565L-8 560L-8 555L-8 560L-8 565L-8 570L-8 577L-8 584L-8 589L-8 594L-8 599L-8 603L-8 599L-8 594L-8 600L-8 607L-8 613L-8 618L-8 612L-8 598L-8 593L-8 585L-8 569L-8 564L-8 558L-8 552L-8 546L-8 540L-8 533L-8 527L-8 521L-8 513L-8 508L-8 502L-8 496L-8 490L-8 484L-8 479L-8 474L-8 467L-8 461L-8 456L-8 450L-8 441L-8 436L-8 431L-8 425L-8 419L-8 414L-8 410L-8 404L-8 399L-8 393L-8 389L-8 384L-8 375L-8 370L-8 362L-8 357L-8 352L-8 346L-8 340L-8 331L-8 325L-8 317L-8 306L-8 293L-8 278L-8 273L-8 259L-8 252L-8 242L-8 232L-8 222L-8 214L-8 208L-8 200L-8 192L-8 185L-8 177L-8 171L-8 165L-8 160L-8 153L-8 140L-8 148L-8 132L-8 117L-8 110L-8 105L-8 97L-8 90L-8 85L-8 79L-8 74L-8 64L-8 59L-8 43L-8 37L-8 22L-8 17L-8 5L-8 -5L5 -8L29 -8L42 -8L53 -8L69 -8L74 -8L101 -8L116 -8L105 -8L99 -8L91 -8L85 -8L93 -8L104 -8L110 -8L117 -8L125 -8L131 -8L144 -8L153 -8L159 -8L169 -8L162 -8L170 -8L186 -8L197 -8L206 -8L214 -8L219 -8L226 -8L234 -8L247 -8L257 -8L262 -8L273 -8L279 -8L274 -8L270 -8L275 -8L281 -8L275 -8L270 -8L260 -8L252 -8L274 -8L284 -8L295 -8L310 -8L316 -8L323 -8L331 -8L320 -8L314 -8L320 -8L329 -8L360 -8L375 -8L381 -8L387 -8L400 -8L405 -8L423 -8L437 -8L449 -8L454 -8L459 -8L450 -8L440 -8L426 -8L409 -8L438 -8L447 -8L452 -8L461 -8L467 -8L477 -8L484 -8L494 -8L484 -8L475 -8L468 -8L477 -8L490 -8L504 -8L511 -8L520 -8L524 -8L533 -8L553 -8L571 -8L585 -8L603 -8L611 -8L617 -8L622 -8L631 -8L637 -8L646 -8L651 -8L658 -8L665 -8L673 -8L682 -8L675 -8L668 -8L661 -8L647 -8L642 -8L649 -8L656 -8L662 -8L667 -8L673 -8L678 -8L655 -8L634 -8L625 -8L609 -8L597 -8L582 -8L567 -8L557 -8L545 -8L520 -8L508 -8L493 -8L480 -8L463 -8L448 -8L440 -8L433 -8L440 -8L449 -8L459 -8L466 -8L471 -8L489 -8L496 -8L507 -8L514 -8L522 -8L531 -8L545 -8L552 -8L561 -8L567 -8L584 -8L594 -8L583 -8L574 -8L564 -8L574 -8L579 -8L598 -8L604 -8L610 -8L616 -8L607 -8L611 -8L623 -8L633 -8L640 -8L651 -8L658 -8L666 -8L662 -8L671 -8L664 -8L676 -8L668 -8L663 -8L669 -8L674 -8L679 -8L673 -8L682 -8L687 -8L709 -8L724 -8L757 -8L780 -8L813 -8L825 -8L813 -8L827 -8L841 -8L850 -8L855 -8L874 -8L886 -8L896 -8L907 -8L915 -8L922 -8L930 -8L936 -8L929 -8L943 -8L947 -8L954 -8L959 -8L954 -8L966 -8L972 -8L982 -8L994 -8L1018 -8L1023 -8L1032 -8L1037 -8L1044 -8L1053 -8L1058 -8L1078 -8L1084 -8L1090 -8L1103 -8L1111 -8L1116 -8L1110 -8L1103 -8L1115 -8L1121 -8L1109 -8L1104 -8L1098 -8L1118 -8L1122 -8L1112 -8L1099 -8L1091 -8L1080 -8L1086 -8L1096 -8L1112 -8L1118 -8L1123 -8L1127 -8L1121 -8L1113 -8L1118 -8L1125 -8L1136 -8L1144 -8L1151 -8L1158 -8L1165 -8L1172 -8L1179 -8L1184 -8L1193 -8L1201 -8L1207 -8L-8 -8ZM890 569L897 571L894 575L888 574L882 573L887 569ZM681 946L676 946L671 949L663 949L658 949L650 947L653 940L659 939L685 939L688 943L682 944ZM1156 1077L1160 1079L1152 1079L1147 1081L1148 1076L1147 1071L1151 1067L1154 1072L1156 1077ZM1161 1068L1169 1066L1175 1065L1181 1064L1185 1068L1184 1074L1180 1077L1170 1084L1161 1078L1157 1075L1155 1070L1153 1063L1158 1065ZM860 395L865 396L860 400L856 398L853 394L859 394ZM953 473L954 460L958 453L960 449L963 444L967 436L969 430L970 425L973 431L972 435L973 440L972 446L968 450L963 453L961 459L957 469L953 473ZM988 463L983 467L975 469L970 468L967 464L969 459L973 457L976 453L981 453L985 455L987 461ZM917 559L911 557L912 552L916 550L923 553L920 558ZM1020 460L1015 455L1015 448L1018 445L1018 450L1020 455ZM912 356L918 358L916 364L911 363L910 355ZM917 390L915 397L912 392L914 383L917 390ZM963 392L969 395L973 401L973 407L967 402L962 399L958 394L951 399L947 402L949 397L950 391L950 386L956 386L963 392ZM982 353L976 356L972 352L975 343L980 344L983 350ZM1153 791L1154 797L1151 800L1147 802L1140 800L1136 797L1143 793L1149 792ZM1172 780L1167 780L1164 776L1162 771L1168 768L1174 771L1173 777ZM1166 743L1171 744L1179 747L1179 753L1174 752L1168 751L1162 745L1165 751L1168 755L1163 754L1157 750L1150 749L1153 745L1159 745L1164 744ZM1099 684L1094 685L1092 677L1095 672L1099 669L1105 672L1104 679L1099 684ZM1073 752L1077 756L1074 760L1080 763L1081 767L1076 767L1071 766L1071 761L1066 757L1066 752L1071 752ZM1090 790L1083 791L1078 791L1073 792L1068 790L1070 784L1074 781L1083 784L1087 787L1090 790ZM1094 848L1089 848L1084 850L1086 846L1093 843L1094 848ZM948 873L949 879L943 881L942 890L947 892L946 897L941 898L939 904L934 905L931 900L933 895L936 891L937 886L939 881L939 875L941 870L948 873ZM933 893L929 897L923 897L924 890L924 881L929 877L934 875L936 884L932 890ZM916 898L910 896L910 890L915 890L916 898ZM950 860L945 864L942 859L949 857ZM1029 794L1038 795L1027 798L1014 798L1021 795L1029 794ZM999 792L1004 791L1009 794L1004 797L995 797L990 799L983 800L981 796L982 791L990 790L999 792ZM949 776L950 783L953 779L958 780L957 784L952 784L950 788L947 780L942 786L937 784L940 777L947 776ZM1052 628L1052 621L1049 617L1053 615L1055 620L1052 628ZM1181 971L1175 971L1175 965L1177 960L1179 956L1183 953L1187 949L1191 947L1191 955L1189 961L1186 964L1182 968ZM1051 962L1045 966L1042 970L1038 969L1032 968L1024 971L1024 966L1028 962L1035 963L1042 960L1049 962ZM941 1055L938 1052L945 1049L950 1043L955 1046L949 1052L943 1054ZM988 975L993 976L998 976L1004 977L984 984L983 979L986 975ZM980 981L977 986L972 984L978 977ZM969 979L963 984L959 987L955 988L950 987L956 982L960 980L965 977L969 979ZM798 627L792 628L789 625L792 621L797 623ZM752 853L745 859L745 852L744 846L745 842L750 836L751 841L752 849ZM563 777L557 779L556 773L560 771L565 774ZM523 637L517 637L521 635L517 633L514 627L520 623L525 629L523 637ZM334 683L335 689L331 694L326 689L327 684L333 682ZM372 722L365 721L358 719L357 715L364 715L370 717L372 722ZM417 708L419 713L417 718L412 716L407 714L410 709L417 708ZM422 748L427 750L420 749L414 749L416 742L420 746ZM414 752L417 756L414 760L409 758L409 754L414 752ZM520 828L517 834L510 831L505 834L503 830L503 825L505 816L510 815L516 817L520 820L520 828ZM214 701L220 709L226 714L225 725L220 726L217 719L213 716L208 709L202 702L207 702L210 699ZM298 834L293 830L291 823L299 829L298 834ZM262 794L254 790L247 779L248 771L253 769L256 773L259 778L261 782L263 787L265 793ZM185 675L180 673L172 669L166 667L163 662L168 660L174 665L183 671L185 675ZM111 548L106 543L105 538L110 537L112 544ZM71 441L67 436L72 431L74 437L71 441ZM78 413L74 408L72 404L75 400L77 394L78 390L78 385L78 378L81 371L82 365L84 358L88 360L88 365L84 370L85 376L85 385L82 388L82 394L80 398L80 402L79 410ZM22 112L17 113L19 105L19 99L16 95L14 90L19 91L21 96L25 100L24 110Z", "w": 1200, "h": 1086};
+const D2R = Math.PI / 180, FOV = 30;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+const canvas = document.getElementById('scene');
+
+/* Map frame: lon 90–132 E, lat 12 S–26 N, drawn equirectangular. */
+const LON0 = 90, LON1 = 132, LAT0 = -12, LAT1 = 26;
+const MW = 6.6, MH = MW * (LAT1 - LAT0) / (LON1 - LON0);
+const toMap = (lon, lat) => new THREE.Vector2((lon - LON0) / (LON1 - LON0) * MW - MW / 2, (lat - LAT0) / (LAT1 - LAT0) * MH - MH / 2);
+const AP = { KUL: [101.7, 2.74], DMK: [100.61, 13.91], CGK: [106.66, -6.13], MNL: [121.02, 14.51], PNH: [104.84, 11.55], SIN: [103.99, 1.36], PEN: [100.27, 5.3], BKI: [116.05, 5.94], KCH: [110.35, 1.48], HKT: [98.31, 8.11], CNX: [98.96, 18.77], DPS: [115.17, -8.75], SUB: [112.79, -7.38], CEB: [123.98, 10.31], HKG: [113.91, 22.31], CRK: [120.56, 15.19], SGN: [106.65, 10.82], HAN: [105.81, 21.22], RGN: [96.13, 16.9], TPE: [121.23, 25.08], LGK: [99.73, 6.33] };
+const HUBS = ['KUL', 'DMK', 'CGK', 'MNL', 'PNH'];
+const ROUTES = [['KUL', 'SIN'], ['KUL', 'PEN'], ['KUL', 'BKI'], ['KUL', 'KCH'], ['KUL', 'HKT'], ['KUL', 'DPS'], ['KUL', 'CGK'], ['KUL', 'DMK'], ['KUL', 'MNL'], ['KUL', 'PNH'], ['KUL', 'HKG'], ['KUL', 'TPE'], ['KUL', 'SGN'], ['KUL', 'HAN'], ['KUL', 'LGK'], ['DMK', 'CNX'], ['DMK', 'HKT'], ['DMK', 'HKG'], ['DMK', 'RGN'], ['DMK', 'HAN'], ['CGK', 'DPS'], ['CGK', 'SUB'], ['CGK', 'SIN'], ['MNL', 'CEB'], ['MNL', 'TPE'], ['MNL', 'HKG'], ['MNL', 'CRK'], ['PNH', 'SIN']];
+
+/* Stations: map tilt and yaw, the point the camera centres on, distance, how far the
+   map is folded and where it sits on screen. */
+const STATIONS = [
+  { fx: 0.71, fy: 0.54, dist: 1.12, tilt: 1.0, yaw: -0.3, lon: 108, lat: 6, fold: 0 },
+  { fx: 0.5, fy: 0.52, dist: 0.5, tilt: 0.86, yaw: 0.15, lon: 102, lat: 4, fold: 0 },
+  { fx: 0.5, fy: 0.5, dist: 0.72, tilt: 1.12, yaw: 0.6, lon: 104, lat: 12, fold: 0 },
+  { fx: 0.5, fy: 0.5, dist: 0.95, tilt: 1.42, yaw: 0.0, lon: 110, lat: 7, fold: 0 },
+  { fx: 0.5, fy: 0.5, dist: 1.45, tilt: 0.7, yaw: -0.7, lon: 112, lat: 6, fold: 0 },
+  { fx: 0.5, fy: 0.5, dist: 1.0, tilt: 1.05, yaw: 0.45, lon: 100, lat: 2, fold: 0 },
+  { fx: 0.5, fy: 0.52, dist: 1.05, tilt: 0.95, yaw: -0.2, lon: 111, lat: 7, fold: 0.82 }
+];
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('no-webgl'); }
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog('#d9e2e8', 30, 90);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 300);
+
+  const sun = new THREE.DirectionalLight('#ffe3c2', 2.6);
+  sun.position.set(-6, 9, 7); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = sun.shadow.camera.bottom = -8; sun.shadow.camera.right = sun.shadow.camera.top = 8; sun.shadow.camera.near = 1; sun.shadow.camera.far = 30;
+  sun.shadow.radius = 4; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
+  scene.add(sun); scene.add(new THREE.HemisphereLight('#d6e6f5', '#f2c79c', 1.35));
+
+  /* ---------- Map texture ---------- */
+  const S = 2, TW = 1200 * S, TH = Math.round(SEA.h * S);
+  const px = (lon, lat) => [(lon - LON0) / (LON1 - LON0) * TW, (LAT1 - lat) / (LAT1 - LAT0) * TH];
+  function mapCanvas() {
+    const c = document.createElement('canvas'); c.width = TW; c.height = TH; const x = c.getContext('2d');
+    const land = new Path2D(SEA.d);
+    x.fillStyle = '#dbe8f1'; x.fillRect(0, 0, TW, TH);
+    for (let y = 0; y < TH; y += 7) { x.fillStyle = 'rgba(70,120,170,0.08)'; x.fillRect(0, y, TW, 1.4); }
+    x.save(); x.scale(S, S);
+    x.lineJoin = 'round';
+    for (const [w, a] of [[34, 0.1], [22, 0.12], [12, 0.16], [5, 0.22]]) { x.strokeStyle = `rgba(60,110,165,${a})`; x.lineWidth = w; x.stroke(land); }
+    x.fillStyle = '#f5f0e4'; x.fill(land);
+    x.restore();
+    // Stipple and hachure on land.
+    x.save(); x.scale(S, S); x.clip(land); x.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 60000; i++) { x.fillStyle = Math.random() < 0.7 ? 'rgba(150,120,80,0.28)' : 'rgba(90,120,80,0.22)'; x.fillRect(Math.random() * TW, Math.random() * TH, 1.6, 1.6); }
+    x.restore();
+    x.save(); x.scale(S, S); x.strokeStyle = '#24476d'; x.lineWidth = 1.3; x.stroke(land); x.restore();
+    // Graticule.
+    x.strokeStyle = 'rgba(31,79,154,0.22)'; x.lineWidth = 1.4; x.font = '500 20px "DM Mono", monospace'; x.fillStyle = 'rgba(31,79,154,0.6)';
+    for (let lon = 95; lon < LON1; lon += 5) { const [gx] = px(lon, 0); x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, TH); x.stroke(); x.fillText(`${lon}°E`, gx + 6, 62); }
+    for (let lat = -10; lat <= 25; lat += 5) { const [, gy] = px(0, lat); x.beginPath(); x.moveTo(0, gy); x.lineTo(TW, gy); x.stroke(); x.fillText(lat === 0 ? 'EQUATOR' : `${Math.abs(lat)}°${lat < 0 ? 'S' : 'N'}`, 44, gy - 8); }
+    // Printed routes.
+    x.setLineDash([10, 9]); x.lineWidth = 3; x.strokeStyle = 'rgba(216,25,43,0.55)';
+    for (const [a, b] of ROUTES) { const [ax, ay] = px(...AP[a]), [bx, by] = px(...AP[b]); const mx = (ax + bx) / 2, my = (ay + by) / 2 - Math.hypot(bx - ax, by - ay) * 0.18; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(mx, my, bx, by); x.stroke(); }
+    x.setLineDash([]);
+    // Edge arrows to places off the sheet.
+    const edge = (tx, ty, ang, label, sub) => {
+      x.save(); x.translate(tx, ty); x.rotate(ang);
+      x.fillStyle = '#d8192b'; x.beginPath(); x.moveTo(26, 0); x.lineTo(-4, -16); x.lineTo(-4, 16); x.closePath(); x.fill();
+      x.restore();
+      const lx = ang === Math.PI ? tx + 38 : ang === 0 ? tx - 22 : tx - 10, ly = ty + (ang === Math.PI / 2 ? -40 : -24);
+      x.textAlign = ang === 0 ? 'right' : 'left';
+      x.fillStyle = '#18283a'; x.font = '600 30px Jost, "Century Gothic", sans-serif'; x.fillText(label, lx, ly);
+      x.fillStyle = '#435468'; x.font = '500 21px "DM Mono", monospace'; x.fillText(sub, lx, ly + 28);
+      x.textAlign = 'left';
+    };
+    edge(70, px(0, 15.5)[1], Math.PI, 'London 10,560 km', 'MSc · 2022–24');
+    edge(70, px(0, 21)[1], Math.PI, 'Delhi · Jeddah', 'AirAsia X');
+    edge(px(116, 0)[0], TH - 70, Math.PI / 2, 'Perth', 'KUL → PER');
+    edge(px(127, 0)[0] - 60, TH - 70, Math.PI / 2, 'Melbourne 6,350 km', 'BCom · 2017–19');
+    edge(TW - 70, px(0, 19)[1], 0, 'Tokyo · Seoul', 'Long haul');
+    // Airports.
+    for (const [code, [lon, lat]] of Object.entries(AP)) {
+      const [ax, ay] = px(lon, lat), hub = HUBS.includes(code);
+      x.fillStyle = '#fbfcfa'; x.strokeStyle = '#d8192b'; x.lineWidth = hub ? 5 : 3;
+      x.beginPath(); x.arc(ax, ay, hub ? 13 : 8, 0, Math.PI * 2); x.fill(); x.stroke();
+      if (hub) { x.fillStyle = '#d8192b'; x.beginPath(); x.arc(ax, ay, 5, 0, Math.PI * 2); x.fill(); }
+      x.fillStyle = '#18283a'; x.font = `${hub ? 700 : 600} ${hub ? 30 : 22}px Jost, "Century Gothic", sans-serif`; x.fillText(code, ax + (hub ? 20 : 13), ay - (hub ? 12 : 8));
+    }
+    // Compass rose in the Indian Ocean.
+    { const [cx, cy] = px(94.5, -6.5); x.save(); x.translate(cx, cy);
+      x.strokeStyle = '#24476d'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(0, 0, 82, 0, Math.PI * 2); x.stroke();
+      for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; x.beginPath(); x.moveTo(Math.cos(a) * 82, Math.sin(a) * 82); x.lineTo(Math.cos(a) * (i % 9 === 0 ? 70 : 76), Math.sin(a) * (i % 9 === 0 ? 70 : 76)); x.stroke(); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 - Math.PI / 2, L = i % 2 ? 44 : 72; x.fillStyle = i === 0 ? '#d8192b' : i % 2 ? '#1f4f9a' : '#24476d'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - 0.2) * 14, Math.sin(a - 0.2) * 14); x.lineTo(Math.cos(a) * L, Math.sin(a) * L); x.closePath(); x.fill(); }
+      x.fillStyle = '#d8192b'; x.font = '700 28px Jost, sans-serif'; x.textAlign = 'center'; x.fillText('N', 0, -100); x.restore(); }
+    // Cartouche over the Pacific.
+    { const [cx, cy] = px(125.6, 21.6), w = 430, h = 190; x.save(); x.translate(cx - w / 2, cy - h / 2);
+      x.fillStyle = '#fbfcfa'; x.fillRect(0, 0, w, h);
+      for (let i = -h; i < w + h; i += 26) { x.fillStyle = (Math.round(i / 26) % 2) ? '#d8192b' : '#1f4f9a'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 12, 0); x.lineTo(i + 12 - 14, 14); x.lineTo(i - 14, 14); x.closePath(); x.fill(); x.beginPath(); x.moveTo(i, h - 14); x.lineTo(i + 12, h - 14); x.lineTo(i + 12 - 14, h); x.lineTo(i - 14, h); x.closePath(); x.fill(); }
+      x.fillStyle = '#fbfcfa'; x.fillRect(-20, 0, 20, h); x.fillRect(w, 0, 30, h);
+      x.strokeStyle = '#18283a'; x.lineWidth = 2; x.strokeRect(0, 0, w, h);
+      x.fillStyle = '#18283a'; x.textAlign = 'center'; x.font = '600 40px Jost, sans-serif'; x.fillText('ROUTE ATLAS', w / 2, 66);
+      x.font = 'italic 500 26px Jost, sans-serif'; x.fillStyle = '#1f4f9a'; x.fillText('Southeast Asia · seven airlines', w / 2, 104);
+      x.font = '500 19px "DM Mono", monospace'; x.fillStyle = '#435468'; x.fillText('COMPILED BY FAIQ HILMAN · KUL · 2026', w / 2, 146); x.restore(); }
+    // Scale bar: 500 km at 5°N.
+    { const kmPerPx = (111.32 * Math.cos(5 * D2R)) / (TW / (LON1 - LON0)); const L = 500 / kmPerPx; const sx = TW - 170 - L, sy = TH - 240;
+      x.fillStyle = '#18283a'; x.fillRect(sx, sy, L / 2, 8); x.strokeStyle = '#18283a'; x.lineWidth = 2; x.strokeRect(sx, sy, L, 8);
+      x.font = '500 20px "DM Mono", monospace'; x.textAlign = 'left'; x.fillText('0', sx - 6, sy - 10); x.fillText('250', sx + L / 2 - 18, sy - 10); x.fillText('500 km', sx + L - 30, sy - 10); }
+    // Fold creases.
+    for (let i = 1; i < 4; i++) { const fx = TW * i / 4; const g = x.createLinearGradient(fx - 10, 0, fx + 10, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, i % 2 ? 'rgba(40,60,90,0.05)' : 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(fx - 10, 0, 20, TH); }
+    // Airmail border.
+    const bw = 22;
+    x.save(); x.beginPath(); x.rect(0, 0, TW, TH); x.rect(bw, bw, TW - 2 * bw, TH - 2 * bw); x.clip('evenodd');
+    x.fillStyle = '#fbfcfa'; x.fillRect(0, 0, TW, TH);
+    for (let i = -TH; i < TW + TH; i += 40) { x.fillStyle = (Math.round(i / 40) % 2) ? '#d8192b' : '#1f4f9a'; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 20, 0); x.lineTo(i + 20 - TH, TH); x.lineTo(i - TH, TH); x.closePath(); x.fill(); }
+    x.restore();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  function coverCanvas() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
+    x.fillStyle = '#e8eef1'; x.fillRect(0, 0, 1024, 1024);
+    for (let y = 0; y < 1024; y += 6) { x.fillStyle = 'rgba(31,79,154,0.05)'; x.fillRect(0, y, 1024, 1); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  let mapTex = mapCanvas();
+  const backTex = coverCanvas();
+  document.fonts?.ready.then(() => { const t = mapCanvas(); panelMats.forEach((m) => { m.map = t; m.needsUpdate = true; }); mapTex.dispose(); mapTex = t; });
+
+  /* ---------- The folding map: four accordion panels on a hinge chain ---------- */
+  const root = new THREE.Group(); scene.add(root);        // tilt and yaw
+  const world = new THREE.Group(); root.add(world);       // shifted so the focus point sits at the origin
+  const PW = MW / 4;
+  const panelMats = [];
+  const hinges = [];
+  let parent = world;
+  for (let i = 0; i < 4; i++) {
+    const hinge = new THREE.Group(); hinge.position.x = i === 0 ? -MW / 2 : PW; parent.add(hinge); hinges.push(hinge);
+    const g = new THREE.PlaneGeometry(PW, MH, 12, 12);
+    const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / 4);
+    const mat = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.92, metalness: 0, side: THREE.FrontSide });
+    panelMats.push(mat);
+    const front = new THREE.Mesh(g, mat); front.position.x = PW / 2; front.receiveShadow = true; front.castShadow = true; hinge.add(front);
+    const back = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.95, side: THREE.BackSide })); back.position.x = PW / 2; back.castShadow = true; hinge.add(back);
+    parent = hinge;
+  }
+  const setFold = (f) => { hinges.forEach((h, i) => { if (i) { h.rotation.y = (i % 2 ? 1 : -1) * Math.PI * 0.985 * f; h.position.z = (i % 2 ? -1 : 1) * 0.004 * f; } }); hinges[0].rotation.y = 0; };
+
+  // Everything that stands on the map lives in a layer that only shows when it is open.
+  const pop = new THREE.Group(); world.add(pop);
+  const on = (lon, lat, h = 0) => { const p = toMap(lon, lat); return new THREE.Vector3(p.x, p.y, h); };
+
+  // Pop-up routes: red paper ribbons arching off the sheet, casting shadows.
+  const routeMat = new THREE.MeshStandardMaterial({ color: '#d8192b', roughness: 0.6 });
+  const arcs = ROUTES.map(([a, b], i) => {
+    const A = on(...AP[a]), B = on(...AP[b]);
+    const d = A.distanceTo(B);
+    const mid = A.clone().lerp(B, 0.5); mid.z = 0.12 + d * 0.32;
+    const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+    const geo = new THREE.TubeGeometry(curve, 48, 0.011, 6, false);
+    const m = new THREE.Mesh(geo, routeMat); m.castShadow = true; pop.add(m);
+    return { m, geo, curve, start: (i % 9) * 0.06 + Math.floor(i / 9) * 0.12, len: geo.index.count };
+  });
+  // Pins at the hubs.
+  const pins = HUBS.map((code, i) => {
+    const g = new THREE.Group(); const p = on(...AP[code]); g.position.copy(p); pop.add(g);
+    const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.32, 8), new THREE.MeshStandardMaterial({ color: '#c8ccd2', metalness: 0.8, roughness: 0.3 }));
+    needle.rotation.x = Math.PI / 2; needle.position.z = 0.16; needle.castShadow = true; g.add(needle);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 14), new THREE.MeshStandardMaterial({ color: code === 'KUL' ? '#d8192b' : '#1f4f9a', roughness: 0.35 }));
+    head.position.z = 0.34; head.castShadow = true; g.add(head);
+    g.userData.delay = 0.25 + i * 0.08; return g;
+  });
+
+  /* ---------- Paper planes ---------- */
+  const paperGeo = (() => {
+    const N = [0, 0, -0.55], T = [0, 0.0, 0.45], K = [0, -0.13, 0.42], L = [-0.4, 0.04, 0.45], R = [0.4, 0.04, 0.45], LI = [-0.06, 0.0, 0.45], RI = [0.06, 0.0, 0.45];
+    const v = [...N, ...L, ...LI, ...N, ...RI, ...R, ...N, ...K, ...T, ...N, ...T, ...K];
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
+  })();
+  const paperMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, flatShading: true, side: THREE.DoubleSide });
+  const FLIGHTS = [
+    { c: [101.7, 2.74], rx: 1.9, ry: 1.3, h: 0.9, speed: 0.045, phase: 0, tilt: 0.2, s: 0.34 },
+    { c: [104, 11], rx: 1.3, ry: 0.9, h: 0.6, speed: 0.06, phase: 0.3, tilt: -0.15, s: 0.26 },
+    { c: [116, 6], rx: 2.4, ry: 1.6, h: 1.25, speed: 0.032, phase: 0.6, tilt: 0.1, s: 0.3 },
+    { c: [110, -3], rx: 1.6, ry: 0.8, h: 0.75, speed: 0.05, phase: 0.15, tilt: 0.25, s: 0.24 },
+    { c: [119, 15], rx: 1.0, ry: 1.2, h: 1.0, speed: 0.055, phase: 0.8, tilt: -0.2, s: 0.22 }
+  ];
+  const trailMat = new THREE.PointsMaterial({ color: '#1f4f9a', size: 0.035, transparent: true, opacity: 0.55, depthWrite: false });
+  const planes = FLIGHTS.map((f, i) => {
+    const pts = []; const c = toMap(...f.c);
+    for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2; pts.push(new THREE.Vector3(c.x + Math.cos(a) * f.rx + Math.sin(a * 2) * 0.25, c.y + Math.sin(a) * f.ry, f.h + Math.sin(a * 2 + i) * 0.22)); }
+    const curve = new THREE.CatmullRomCurve3(pts, true);
+    const mesh = new THREE.Mesh(paperGeo, paperMat); mesh.castShadow = true; mesh.scale.setScalar(f.s); world.add(mesh);
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(26 * 3), 3));
+    const trail = new THREE.Points(tg, trailMat); trail.frustumCulled = false; world.add(trail);
+    return { f, curve, mesh, trail };
+  });
+
+  /* ---------- Clouds: soft billboards at several depths ---------- */
+  const puff = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    for (let i = 0; i < 26; i++) { const r = 40 + Math.random() * 60, cx = 128 + (Math.random() - 0.5) * 120, cy = 140 + (Math.random() - 0.5) * 50; const g = x.createRadialGradient(cx, cy - r * 0.2, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.6, 'rgba(255,248,240,0.22)'); g.addColorStop(1, 'rgba(255,240,228,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const clouds = Array.from({ length: 16 }, (_, i) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, color: i % 3 ? '#ffffff' : '#ffe9d6', opacity: i < 4 ? 0.7 : 0.6 }));
+    const near = i < 4;
+    s.position.set(near ? (i % 2 ? 1 : -1) * (6 + Math.random() * 4) : (Math.random() - 0.5) * 36, (Math.random() - 0.65) * (near ? 6 : 14), near ? 3 + Math.random() * 3 : -6 - Math.random() * 18);
+    s.scale.setScalar(near ? 2.2 + Math.random() * 1.6 : 5 + Math.random() * 6);
+    s.userData = { base: s.position.clone(), drift: 0.05 + Math.random() * 0.1, depth: near ? 1.6 : 0.4 };
+    scene.add(s); return s;
+  });
+
+  /* ---------- Journey ---------- */
+  const passages = [...document.querySelectorAll('main > .passage')];
+  const sheets = [...document.querySelectorAll('main > .sheet')];
+  let pSpans = [], cSpans = [], journey = 0, covered = false;
+  const measure = () => { pSpans = passages.map((p) => [p.offsetTop, p.offsetHeight]); cSpans = sheets.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight]); };
+  const onScroll = () => {
+    const y = scrollY, V = innerHeight; let j = 0;
+    for (const [top, h] of pSpans) j += clamp01((y - top + 0.7 * V) / Math.max(h - 0.3 * V, 0.3 * V));
+    journey = j; covered = false;
+    sheets.forEach((card, i) => {
+      const [top, bottom] = cSpans[i]; const rel = top - y, relB = bottom - y;
+      if (rel <= 90 && relB >= V) covered = true;
+      if (reduced) return;
+      const rise = smooth(clamp01((V - rel) / (0.7 * V))), lift = smooth(clamp01((0.6 * V - relB) / (0.6 * V)));
+      card.style.transformOrigin = lift > 0 ? '50% 100%' : '50% 0';
+      card.style.transform = `translateY(${((1 - rise) * 40).toFixed(1)}px) scale(${(0.96 + 0.04 * rise - 0.04 * lift).toFixed(4)})`;
+      card.style.opacity = (0.35 + 0.65 * rise - 0.8 * lift).toFixed(3);
+    });
+  };
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`)); }), { rootMargin: '-45% 0px -50% 0px' });
+  sheets.forEach((s) => io.observe(s));
+
+  let drag = null, dragYaw = 0, dragVel = 0;
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, yaw: dragYaw }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-dragging'); });
+  canvas.addEventListener('pointermove', (e) => { if (!drag) return; const n = drag.yaw + (e.clientX - drag.x) * 0.006; dragVel = n - dragYaw; dragYaw = n; });
+  const end = () => { drag = null; canvas.classList.remove('is-dragging'); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  let W = 1, H = 1;
+  const skyEl = document.querySelector('.sky'), navEl = document.querySelector('.nav');
+  const resize = () => { W = innerWidth; H = skyEl.clientHeight; renderer.setSize(W, H, false); camera.aspect = W / H; measure(); onScroll(); };
+  addEventListener('resize', resize); addEventListener('scroll', onScroll, { passive: true });
+
+  const cur = { ...STATIONS[0] };
+  const stationAt = (j) => { const i = Math.min(STATIONS.length - 2, Math.floor(j)), t = smooth(clamp01(j - i)); const a = STATIONS[i], b = STATIONS[i + 1], o = {}; for (const k of ['fx', 'fy', 'dist', 'tilt', 'yaw', 'lon', 'lat', 'fold']) o[k] = lerp(a[k], b[k], t); return o; };
+  const t0 = performance.now() + (reduced ? -10000 : 500);
+  let last = performance.now(), lastRender = 0;
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4(), UP = new THREE.Vector3(0, 0, 1);
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (covered && now - lastRender < 40) return;
+    lastRender = now;
+    const time = now / 1000;
+    const intro = clamp01((now - t0) / 2600);
+    const target = stationAt(Math.min(journey, STATIONS.length - 1));
+    const k = reduced ? 1 : 1 - Math.pow(0.003, dt);
+    for (const key of Object.keys(target)) cur[key] = lerp(cur[key], target[key], k);
+    pointer.x = lerp(pointer.x, pointer.tx, 1 - Math.pow(0.03, dt)); pointer.y = lerp(pointer.y, pointer.ty, 1 - Math.pow(0.03, dt));
+    if (!drag) { dragYaw += dragVel; dragVel *= Math.pow(0.03, dt); dragYaw *= Math.pow(0.6, dt); }
+
+    // Unfold on arrival, refold at the end of the page.
+    const unfold = ease(clamp01(intro / 0.75));
+    const fold = Math.max(1 - unfold, cur.fold);
+    setFold(fold);
+    const openness = clamp01(1 - fold / 0.12);
+
+    // Framing.
+    const stacked = W < 1100;
+    const fx = stacked ? 0.5 : cur.fx;
+    const fy = stacked ? lerp((navEl.offsetHeight + 0.27 * H) / H, cur.fy, clamp01(journey)) : cur.fy;
+    const fracW = stacked ? 1.12 : 0.6;
+    const dist = MW / (2 * Math.tan(FOV * D2R / 2) * Math.max(W / H, 0.4) * fracW) * cur.dist;
+    scene.fog.near = dist * 1.6; scene.fog.far = dist * 4.5;
+    camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
+    camera.setViewOffset(W, H, (0.5 - fx) * W, (0.5 - fy) * H, W, H); camera.updateProjectionMatrix();
+
+    root.rotation.set(-(cur.tilt + pointer.y * 0.08) + lerp(0.5, 0, unfold), 0, cur.yaw + dragYaw + pointer.x * 0.1 + lerp(-0.6, 0, unfold), 'XYZ');
+    root.position.y = reduced ? 0 : Math.sin(time * 0.6) * 0.04;
+    // Folding shifts the sheet toward its first panel; keep the folded stack centred.
+    const focus = toMap(cur.lon, cur.lat);
+    world.position.set(lerp(-focus.x, MW / 2 - PW / 2, smooth(fold)), lerp(-focus.y, 0, smooth(fold)), 0);
+
+    // Pop-ups grow once the sheet is flat.
+    pop.visible = openness > 0.01;
+    const grow = clamp01((intro - 0.7) / 0.3);
+    arcs.forEach((a) => { const g = clamp01((grow * 1.6 - a.start) / 0.5) * openness; a.geo.setDrawRange(0, Math.floor(a.len * g / 6) * 6); });
+    pins.forEach((p) => { const g = clamp01((grow - p.userData.delay * 0.6) / 0.4) * openness; p.position.z = (1 - g) * 1.2; p.scale.setScalar(Math.max(0.001, g)); });
+    planes.forEach((p, i) => {
+      const u = ((time * p.f.speed * (reduced ? 0 : 1) + p.f.phase) % 1 + 1) % 1;
+      const pos = p.curve.getPointAt(u), tan = p.curve.getTangentAt(u), ahead = p.curve.getTangentAt((u + 0.02) % 1);
+      const turn = tan.x * ahead.y - tan.y * ahead.x;
+      Z.copy(tan).negate(); X.crossVectors(UP, Z).normalize(); Y.crossVectors(Z, X);
+      M.makeBasis(X, Y, Z); p.mesh.quaternion.setFromRotationMatrix(M); p.mesh.rotateZ(THREE.MathUtils.clamp(turn * 40, -0.6, 0.6));
+      p.mesh.position.copy(pos);
+      const s = clamp01((grow - 0.3 - i * 0.08) / 0.3); p.mesh.scale.setScalar(Math.max(0.001, p.f.s * s));
+      const arr = p.trail.geometry.attributes.position.array;
+      for (let k = 0; k < 26; k++) { const q = p.curve.getPointAt(((u - (k + 2) * 0.006) % 1 + 1) % 1); arr[k * 3] = q.x; arr[k * 3 + 1] = q.y; arr[k * 3 + 2] = s > 0.5 ? q.z : -50; }
+      p.trail.geometry.attributes.position.needsUpdate = true;
+    });
+    clouds.forEach((c) => { const u = c.userData; c.position.x = u.base.x + (reduced ? 0 : Math.sin(time * u.drift) * 1.2) - pointer.x * u.depth * 2; c.position.y = u.base.y + pointer.y * u.depth + Math.sin(journey * 0.9 + u.base.x) * 0.8 * u.depth; });
+
+    renderer.render(scene, camera);
+  }
+  resize();
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

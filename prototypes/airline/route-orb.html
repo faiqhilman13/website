@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Route Orb</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Faiq Hilman, Senior AI Engineer at AirAsia: a brass route orb projecting a hologram of the network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@1&family=IM+Fell+English+SC&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: a fixed WebGL sky (brass route orb + red hologram chart) behind a stack of
+   section cards that rise over it; empty passages between cards turn the orb to a new station. */
+:root {
+  color-scheme: dark;
+  --ground: #090705;
+  --card: #0f0d0a;
+  --ink: oklch(0.95 0.012 80);
+  --ink-soft: oklch(0.86 0.016 80);
+  --ink-faint: oklch(0.7 0.022 78);
+  --brass-hi: oklch(0.9 0.09 88);
+  --brass: oklch(0.74 0.11 80);
+  --brass-mid: oklch(0.58 0.1 72);
+  --brass-lo: oklch(0.36 0.07 62);
+  --gilt: oklch(0.78 0.11 82);
+  --plate-ink: oklch(0.24 0.045 60);
+  --signal: oklch(0.67 0.22 28);
+  --signal-hi: oklch(0.76 0.17 34);
+  --signal-glow: oklch(0.62 0.24 27 / 0.55);
+  --rule: oklch(0.78 0.11 82 / 0.34);
+  --rule-faint: oklch(0.78 0.11 82 / 0.15);
+  --art-ink: oklch(0.78 0.11 82 / 0.2);
+  --veil: oklch(0.13 0.006 75 / 0.72);
+  --shadow: oklch(0.04 0.004 75 / 0.9);
+
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+  --font-text: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --font-italic: "IM Fell English", "Libre Caslon Text", Georgia, serif;
+  --font-label: "IM Fell English SC", "Libre Caslon Text", Georgia, serif;
+
+  --gutter: clamp(20px, 6vw, 96px);
+  --card-inset: clamp(8px, 2.4vw, 40px);
+  --nav-h: 84px;
+}
+@media (max-width: 899px) { :root { --nav-h: 64px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); background: var(--ground); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: oklch(0.74 0.11 80 / 0.34); }
+a { color: inherit; }
+:focus-visible { outline: 1.5px solid var(--gilt); outline-offset: 4px; }
+h1, h2, h3 { font-weight: 400; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+em.fell { font-family: var(--font-italic); font-style: italic; color: var(--gilt); font-size: 1.06em; letter-spacing: -0.005em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap {
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.label { font-family: var(--font-label); letter-spacing: 0.05em; font-size: 0.9375rem; color: var(--gilt); }
+
+/* ---------- Running head ---------- */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  padding-top: env(safe-area-inset-top, 0px);
+  background:
+    linear-gradient(180deg, oklch(0.08 0.005 75 / 0.78), oklch(0.08 0.005 75 / 0.9)),
+    var(--frieze, none) center / auto 100% repeat-x,
+    var(--ground);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 10px 30px -18px var(--shadow);
+}
+.nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-label); font-size: 1.125rem; letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; }
+.brand svg { width: 36px; height: 36px; flex: none; }
+.nav-links { display: flex; gap: clamp(14px, 2.4vw, 40px); margin-inline: auto; }
+.nav-links a { font-family: var(--font-label); letter-spacing: 0.06em; text-decoration: none; color: var(--ink-soft); position: relative; padding-block: 6px; }
+.nav-links a:hover { color: var(--gilt); }
+.nav-links a.is-active { color: var(--ink); }
+.nav-links a.is-active::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 8px var(--signal-glow); translate: -50% 0; }
+.nav-cta { font-family: var(--font-label); letter-spacing: 0.06em; text-decoration: none; color: var(--gilt); border: 1px solid var(--gilt); border-radius: 2px; height: 40px; padding: 0 18px; display: inline-flex; align-items: center; white-space: nowrap; transition: background .2s, color .2s; }
+.nav-cta:hover { background: var(--gilt); color: var(--ground); }
+@media (max-width: 1000px) { .nav-links { display: none; } .nav-cta { margin-left: auto; } }
+@media (max-width: 480px) { .nav-cta .long { display: none; } }
+@media (min-width: 481px) { .nav-cta .short { display: none; } }
+
+/* ---------- Fixed sky ---------- */
+.sky { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background:
+  radial-gradient(60% 50% at 78% 14%, oklch(0.3 0.06 258 / 0.18), transparent 70%),
+  radial-gradient(50% 45% at 10% 85%, oklch(0.42 0.12 35 / 0.12), transparent 70%),
+  var(--ground); }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+#scene.is-dragging { cursor: grabbing; }
+.fixes { position: absolute; inset: 0; pointer-events: none; }
+.fix {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
+  font-family: var(--font-label); font-size: 0.8125rem; letter-spacing: 0.06em; color: var(--ink-soft);
+  text-shadow: 0 0 6px var(--ground), 0 0 14px var(--ground);
+  transition: opacity .5s;
+}
+.fix { padding: 3px 9px 4px; background: oklch(0.1 0.005 75 / 0.62); border-left: 1px solid var(--signal); }
+.fix--l { border-left: 0; border-right: 1px solid var(--signal); }
+.fix b { font-family: var(--font-text); font-weight: 400; color: var(--signal-hi); letter-spacing: 0.08em; margin-right: 6px; }
+.fix i { display: block; font-family: var(--font-italic); font-size: 0.95rem; color: var(--gilt); letter-spacing: 0; }
+.fix--career b { color: var(--ink); }
+.fix--l { text-align: right; }
+@media (max-width: 719px) { .fix--minor { display: none; } }
+.sky-fallback { display: none; }
+.no-webgl .sky-fallback { display: block; position: absolute; width: min(42vw, 520px); aspect-ratio: 1; right: 10vw; top: 50%; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 35%, var(--brass-mid) 62%, var(--brass-lo) 85%); box-shadow: 0 0 0 14px oklch(0.67 0.22 28 / 0.25), 0 0 80px oklch(0.67 0.22 28 / 0.3); }
+
+/* ---------- Page stack ---------- */
+main { position: relative; z-index: 1; pointer-events: none; }
+main a, main button, .sheet, .hero-copy, .hero-instruments { pointer-events: auto; }
+.passage { height: 115svh; }
+@media (max-width: 899px) { .passage { height: 90svh; } }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; min-height: clamp(700px, 100svh, 1180px); display: grid; align-items: center; padding-top: var(--nav-h); }
+.hero-copy { position: relative; display: grid; gap: 22px; max-width: 700px; margin-left: 0; }
+@media (min-width: 1100px) { .hero::before { content: ""; position: absolute; inset: 0 40% 0 0; background: radial-gradient(70% 60% at 30% 52%, oklch(0.1 0.005 75 / 0.78), transparent 75%); pointer-events: none; } }
+.hero .wrap { display: grid; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-label); letter-spacing: 0.06em; color: var(--ink-soft); }
+.lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px var(--signal-glow); animation: lamp 2.4s ease-in-out infinite; flex: none; }
+@keyframes lamp { 50% { opacity: 0.45; } }
+.hero h1 { font-family: var(--font-display); font-size: clamp(2.75rem, 1rem + 3.9vw, 4.875rem); line-height: 1; letter-spacing: -0.02em; }
+.hero h1 em { font-family: var(--font-italic); font-style: italic; color: var(--signal-hi); text-shadow: 0 0 22px var(--signal-glow); }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-family: var(--font-label); font-size: 1.1875rem; letter-spacing: 0.05em; color: var(--gilt); }
+.byline svg { width: 34px; height: 10px; color: var(--gilt); }
+.motto { font-family: var(--font-italic); font-style: italic; font-size: 1.3rem; line-height: 1.4; max-width: 30ch; color: var(--ink); }
+.lede { color: var(--ink-soft); max-width: 58ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+.plate-link {
+  display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 26px 0 24px;
+  font-family: var(--font-label); font-size: 1.0625rem; letter-spacing: 0.05em; color: var(--plate-ink); text-decoration: none;
+  background: linear-gradient(180deg, var(--brass-hi), var(--brass) 40%, var(--brass-mid) 75%, var(--brass-lo));
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  border: 0; cursor: pointer; transition: filter .2s;
+}
+.plate-link:hover { filter: brightness(1.1); }
+.plate-link svg { width: 22px; height: 12px; transition: translate .25s; }
+.plate-link:hover svg { translate: 4px 0; }
+.rope-link { display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border: 1px solid var(--rule); border-radius: 2px; font-family: var(--font-label); font-size: 1.0625rem; letter-spacing: 0.05em; color: var(--ink); text-decoration: none; transition: color .2s, border-color .2s; }
+.rope-link:hover { color: var(--gilt); border-color: var(--gilt); }
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 4px; }
+.hero-links a { font-family: var(--font-label); letter-spacing: 0.06em; text-decoration: none; color: var(--ink-soft); display: inline-flex; gap: 8px; align-items: center; }
+.hero-links a:hover { color: var(--gilt); }
+.hero-links svg { width: 15px; height: 15px; color: var(--gilt); }
+.hero-instruments { position: absolute; right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: 36px; display: flex; align-items: end; gap: 34px; }
+.chip { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border: 1px solid var(--rule); border-radius: 22px; font-family: var(--font-label); letter-spacing: 0.06em; background: oklch(0.1 0.005 75 / 0.6); }
+.readout { display: grid; gap: 2px; }
+.readout span { font-family: var(--font-label); font-size: 0.875rem; letter-spacing: 0.06em; color: var(--ink-faint); }
+.readout output { font-family: var(--font-text); font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.1; }
+@media (min-width: 1100px) { .hero-copy { padding-right: 2rem; } }
+@media (max-width: 1099px) {
+  .hero { display: block; min-height: 0; padding-top: calc(var(--nav-h) + 52svh); }
+  .hero-copy { max-width: none; padding-block: 48px 40px; }
+  .hero .wrap { background: linear-gradient(180deg, transparent, var(--veil) 60px, oklch(0.11 0.005 75 / 0.9)); }
+  .hero-instruments { position: static; padding-bottom: 40px; justify-content: start; flex-wrap: wrap; gap: 20px 30px; }
+}
+@media (max-width: 560px) { .hero-instruments .chip { display: none; } .readout output { font-size: 1.2rem; } }
+
+/* ---------- Section cards ---------- */
+.sheet {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: min(1600px, calc(100% - 2 * var(--card-inset)));
+  margin-inline: auto;
+  padding-block: clamp(80px, 9vw, 140px);
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  box-shadow: 0 40px 90px -30px var(--shadow), inset 0 0 0 1px var(--rule-faint);
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+}
+.sheet-art { position: absolute; inset: 0; z-index: -1; color: var(--art-ink); pointer-events: none;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.sheet-art svg { position: absolute; width: min(1100px, 120vw); height: auto; }
+.sheet-head { display: grid; gap: 14px; margin-bottom: clamp(40px, 5vw, 72px); max-width: 860px; }
+.sheet-head h2 { font-family: var(--font-display); font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem); line-height: 1.04; letter-spacing: -0.015em; }
+.sheet-head p:not(.label) { color: var(--ink-soft); max-width: 62ch; }
+.label-row { display: flex; align-items: center; gap: 14px; }
+.label-row::after { content: ""; height: 1px; flex: 0 1 120px; background: var(--rule); }
+
+/* About */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.prose { display: grid; gap: 1.1em; max-width: 64ch; color: var(--ink-soft); }
+.prose strong { color: var(--ink); font-weight: 700; }
+.manifest {
+  position: relative; padding: 34px 32px 30px;
+  background: linear-gradient(170deg, var(--brass-hi), var(--brass) 30%, var(--brass-mid) 78%, var(--brass-lo));
+  color: var(--plate-ink);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 oklch(0.3 0.06 60 / 0.5), 0 22px 44px -24px var(--shadow);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+}
+.manifest::before { content: ""; position: absolute; inset: 8px; border: 1px solid oklch(0.3 0.06 60 / 0.45); pointer-events: none; }
+.manifest h3 { font-family: var(--font-label); font-size: 1.0625rem; letter-spacing: 0.08em; text-align: center; padding-bottom: 14px; border-bottom: 1px solid oklch(0.3 0.06 60 / 0.4); }
+.manifest dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; margin: 22px 0 0; }
+.manifest dt { font-family: var(--font-label); font-size: 0.875rem; letter-spacing: 0.05em; opacity: 0.85; }
+.manifest dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 1.4rem + 1vw, 2.5rem); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.manifest p { margin-top: 22px; padding-top: 14px; border-top: 1px solid oklch(0.3 0.06 60 / 0.4); font-family: var(--font-italic); font-style: italic; font-size: 1.1rem; text-align: center; }
+@media (max-width: 899px) { .about-grid { grid-template-columns: minmax(0, 1fr); } .sheet { background: color-mix(in oklab, var(--card) 84%, transparent); } }
+
+/* Flight plan */
+.plan { position: relative; display: grid; gap: clamp(56px, 7vw, 96px); }
+.plan::before { content: ""; position: absolute; left: calc(var(--mark) / 2); top: 40px; bottom: 40px; width: 0; border-left: 1.5px dashed var(--rule); }
+.plan { --mark: 9.5rem; }
+.leg { display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.mark { position: relative; display: grid; justify-items: center; gap: 8px; background: transparent; }
+.mark svg { width: var(--mark); height: var(--mark); color: var(--gilt); background: radial-gradient(circle, color-mix(in oklab, var(--card) 92%, transparent) 55%, transparent 56%); }
+.mark .ring { transform-origin: 60px 60px; animation: turn 60s linear infinite; }
+.leg.is-reached .mark .ring { color: var(--signal); filter: drop-shadow(0 0 4px var(--signal-glow)); }
+.leg.is-reached .mark .sym { color: var(--signal-hi); }
+@keyframes turn { to { transform: rotate(360deg); } }
+.ident { font-family: var(--font-text); letter-spacing: 0.16em; font-size: 0.95rem; color: var(--ink); }
+.coord { font-family: var(--font-label); font-size: 0.8125rem; letter-spacing: 0.05em; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.leg-body { display: grid; gap: 14px; min-width: 0; }
+.leg-date { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-family: var(--font-label); letter-spacing: 0.05em; color: var(--ink-faint); }
+.underway { display: inline-flex; align-items: center; gap: 8px; color: var(--signal-hi); }
+.leg h3 { font-family: var(--font-display); font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem); line-height: 1.08; }
+.rank { font-family: var(--font-italic); font-style: italic; font-size: 1.25rem; color: var(--gilt); line-height: 1.3; }
+.remarks { color: var(--ink-soft); max-width: 70ch; }
+.highlights { display: grid; gap: 10px; max-width: 72ch; }
+.highlights li { position: relative; padding-left: 26px; color: var(--ink-soft); }
+.highlights li::before { content: ""; position: absolute; left: 4px; top: 0.62em; width: 7px; height: 7px; rotate: 45deg; border: 1px solid var(--gilt); }
+.figures { display: flex; flex-wrap: wrap; gap: 18px clamp(22px, 3.2vw, 46px); padding-top: 18px; margin-top: 6px; border-top: 1px solid var(--rule-faint); }
+.figures div { display: grid; gap: 2px; align-content: start; }
+.figures dt { font-family: var(--font-label); font-size: 0.875rem; letter-spacing: 0.05em; color: var(--ink-faint); }
+.figures dd { margin: 0; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; color: var(--gilt); font-variant-numeric: tabular-nums; }
+.figures small { display: block; font-family: var(--font-italic); font-style: italic; font-size: 0.95rem; color: var(--ink-faint); }
+@media (max-width: 719px) { .plan { --mark: 3.5rem; } .plan::before { display: none; } .leg { grid-template-columns: 1fr; gap: 14px; } .mark { display: flex; justify-items: start; align-items: center; gap: 14px; } .mark svg { width: 3.5rem; height: 3.5rem; } }
+
+/* Charters (projects) */
+.charters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+.cert { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(28px, 3.4vw, 44px); background: var(--card); border: 3px double var(--rule); }
+.cert::before, .cert::after { content: ""; position: absolute; width: 22px; height: 22px; border: 1px solid var(--gilt); }
+.cert::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.cert::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+.cert h3 { font-family: var(--font-display); font-size: clamp(1.6rem, 1.25rem + 1vw, 2.2rem); line-height: 1.1; }
+.cert .meta { font-family: var(--font-label); letter-spacing: 0.05em; color: var(--ink-faint); }
+.cert p { color: var(--ink-soft); }
+.cert .figures { margin-top: auto; }
+.cert a.more { overflow-wrap: anywhere; font-family: var(--font-label); letter-spacing: 0.05em; color: var(--gilt); text-decoration-color: var(--rule); text-underline-offset: 4px; }
+@media (max-width: 899px) { .charters { grid-template-columns: minmax(0, 1fr); } }
+
+/* Holding stack (skills) */
+.stack { display: grid; gap: clamp(26px, 3vw, 40px); }
+.hold { display: grid; grid-template-columns: 5.5rem 15rem minmax(0, 1fr); gap: clamp(16px, 2.6vw, 36px); align-items: center; padding-bottom: clamp(22px, 2.6vw, 34px); border-bottom: 1px solid var(--rule-faint); }
+.hold:last-child { border-bottom: 0; }
+.hold:nth-child(even) { margin-left: clamp(0px, 4vw, 64px); }
+.fl { font-family: var(--font-text); font-variant-numeric: tabular-nums; letter-spacing: 0.12em; color: var(--ink-faint); font-size: 0.95rem; }
+.fl b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; letter-spacing: 0; color: var(--gilt); line-height: 1; }
+.hold svg { width: 100%; height: auto; color: var(--gilt); overflow: visible; }
+.hold h3 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.15; margin-bottom: 8px; }
+.hold h3 small { font-family: var(--font-label); font-size: 0.875rem; letter-spacing: 0.05em; color: var(--ink-faint); margin-left: 10px; }
+.bodies { display: flex; flex-wrap: wrap; gap: 4px 0; color: var(--ink-soft); }
+.bodies li:not(:last-child)::after { content: "·"; margin: 0 10px; color: var(--gilt); }
+@media (max-width: 899px) { .hold { grid-template-columns: 4.5rem minmax(0, 1fr); } .hold svg { display: none; } .hold:nth-child(even) { margin-left: 0; } }
+
+/* Education */
+.origins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+.origins .cert { text-align: center; justify-items: center; }
+.origins .route { font-family: var(--font-text); letter-spacing: 0.18em; color: var(--signal-hi); font-size: 0.95rem; }
+@media (max-width: 899px) { .origins { grid-template-columns: minmax(0, 1fr); } }
+
+/* Contact */
+.contact { text-align: center; }
+.contact .sheet-head { margin-inline: auto; justify-items: center; }
+.clearance { margin: 0 auto; max-width: 760px; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.clearance div { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--rule-faint); text-align: left; }
+.clearance dt { font-family: var(--font-label); letter-spacing: 0.05em; color: var(--ink-faint); }
+.clearance dd { margin: 0; overflow-wrap: anywhere; user-select: all; }
+.clearance a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.copy { font-family: var(--font-label); letter-spacing: 0.05em; color: var(--gilt); background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 4px 12px; cursor: pointer; }
+.copy:hover { border-color: var(--gilt); }
+.contact .cta-row { justify-content: center; margin-top: 40px; }
+@media (max-width: 560px) { .clearance div { grid-template-columns: minmax(0, 1fr) auto; } .clearance dt { grid-column: 1 / -1; } }
+
+footer { position: relative; z-index: 1; padding-block: 40px 56px; text-align: center; font-family: var(--font-label); letter-spacing: 0.05em; color: var(--ink-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp, .mark .ring { animation: none; }
+  .sheet { transform: none !important; opacity: 1 !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Faiq Hilman, back to top">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="seal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(0.9 0.09 88)"/><stop offset=".45" stop-color="oklch(0.74 0.11 80)"/><stop offset="1" stop-color="oklch(0.36 0.07 62)"/></linearGradient></defs>
+        <circle cx="20" cy="20" r="19" fill="url(#seal)"/>
+        <circle cx="20" cy="20" r="15.5" fill="none" stroke="oklch(0.24 0.045 60)" stroke-width=".8" stroke-dasharray="1.2 1.6"/>
+        <ellipse cx="20" cy="20" rx="15.5" ry="6" fill="none" stroke="oklch(0.24 0.045 60)" stroke-width=".8"/>
+        <ellipse cx="20" cy="20" rx="6" ry="15.5" fill="none" stroke="oklch(0.24 0.045 60)" stroke-width=".8"/>
+        <path d="M27.5 13.2c0-.5-.6-.8-1.6-.8h-2.4l-3.2-4.9h-1.4l1.6 4.9h-3.3l-1-1.8h-1l.6 2.6-.6 2.6h1l1-1.8h3.3l-1.6 4.9h1.4l3.2-4.9h2.4c1 0 1.6-.3 1.6-.8z" fill="oklch(0.24 0.045 60)" transform="rotate(-35 20 20) translate(-2 4)"/>
+      </svg>
+      Faiq Hilman
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#experience">Flight plan</a>
+      <a href="#projects">Charters</a>
+      <a href="#skills">Skills</a>
+      <a href="#education">Education</a>
+    </nav>
+    <a class="nav-cta" href="#contact"><span class="long">Request clearance</span><span class="short">Contact</span></a>
+  </div>
+</header>
+
+<div class="sky" aria-hidden="true">
+  <canvas id="scene"></canvas>
+  <div class="fixes" id="fixes"></div>
+  <div class="sky-fallback"></div>
+</div>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="lamp" aria-hidden="true"></span>Now flying: AirAsia, Revenue AI</p>
+        <h1 id="hero-title">Charting the <em>Skies</em>,<br>Grounded in Faith</h1>
+        <p class="byline"><span>Faiq Hilman</span>
+          <svg viewBox="0 0 34 10" aria-hidden="true"><path d="M1 5h10M23 5h10" stroke="currentColor" stroke-width="1"/><path d="M17 1.5 20.5 5 17 8.5 13.5 5z" fill="none" stroke="currentColor"/><circle cx="17" cy="5" r="1" fill="currentColor"/></svg>
+          <span>Senior AI Engineer</span></p>
+        <p class="motto">The dots only connect looking backwards. Move forward anyway.</p>
+        <p class="lede">The first AI engineer in AirAsia’s revenue department, building agents that forecast revenue and recommend fares across 7 airlines, ~300 direct routes and ~3,000 connecting routes. A person approves every change.</p>
+        <div class="cta-row">
+          <a class="plate-link" href="#experience">Read the flight plan <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6h19M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+          <a class="rope-link" href="#contact">Request clearance</a>
+        </div>
+        <ul class="hero-links" aria-label="Elsewhere">
+          <li><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6v7M3 3.2v.1M6.5 13V6M6.5 9c0-2 1.2-3 2.8-3s2.7 1 2.7 3v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>LinkedIn</a></li>
+          <li><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 14v-2.2c-2.6.6-3.2-1.2-3.2-1.2M10 14v-2.4c0-.7-.2-1.1-.5-1.4 1.7-.2 3.4-.8 3.4-3.6 0-.8-.3-1.5-.8-2 .1-.3.3-1.1-.1-2.1 0 0-.6-.2-2.1.8a7 7 0 0 0-3.8 0C4.6 2.1 4 2.3 4 2.3c-.4 1-.2 1.8-.1 2.1-.5.5-.8 1.2-.8 2 0 2.8 1.7 3.4 3.4 3.6-.3.3-.5.7-.5 1.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</a></li>
+          <li><a href="https://faiqhilman.my" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>faiqhilman.my</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="hero-instruments" aria-label="Chart readouts">
+      <span class="chip"><span class="lamp" aria-hidden="true"></span>Route chart</span>
+      <div class="readout"><span>Bearing</span><output id="bearing">102°</output></div>
+      <div class="readout"><span>Hubs lit</span><output id="hubs">0/5</output></div>
+      <div class="readout"><span>Routes plotted</span><output id="routes">0</output></div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="about" aria-labelledby="about-title">
+    <div class="sheet-art" data-art="rose"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label label-row">Flight manifest</p>
+        <h2 id="about-title">The first AI hire in <em class="fell">revenue</em></h2>
+      </div>
+      <div class="about-grid">
+        <div class="prose">
+          <p>I’m the first and only AI engineer in AirAsia’s revenue department. I report to the head of revenue and own every AI project end to end: agents that <strong>forecast revenue, set fares and manage seat availability</strong> across 7 airlines, with a person approving every change.</p>
+          <p>Before AirAsia I shipped production AI and ERP automation in consulting and enterprise roles. At EY I led <strong>3 production AI applications</strong> on a RM10M+ platform serving 30,000+ users, and shipped a RM2M+ talent-evaluation system 6 weeks early. At CitaGlobal I built an AI agent that migrated <strong>880 projects into Odoo in 3 days</strong>.</p>
+          <p>I work full-stack in Python, TypeScript, .NET/C# and SQL (BigQuery, PostgreSQL), and specialise in RAG, multi-agent orchestration, forecasting and LLM evaluation. I also train engineers in agentic coding.</p>
+        </div>
+        <aside class="manifest" aria-label="The network I work on">
+          <h3>Network on the chart</h3>
+          <dl>
+            <div><dt>Airlines</dt><dd>7</dd></div>
+            <div><dt>Direct routes</dt><dd>~300</dd></div>
+            <div><dt>Connecting routes</dt><dd>~3,000</dd></div>
+            <div><dt>Passenger revenue</dt><dd>US$5B+</dd></div>
+          </dl>
+          <p>A person approves every change.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="experience" aria-labelledby="exp-title">
+    <div class="sheet-art" data-art="approach"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label label-row">Experience</p>
+        <h2 id="exp-title">The <em class="fell">flight</em> plan</h2>
+        <p>Each role is a waypoint on the route so far, newest first. The approach ring lights as you reach it.</p>
+      </div>
+      <ol class="plan" id="plan"></ol>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="projects" aria-labelledby="proj-title">
+    <div class="sheet-art" data-art="network"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label label-row">Projects</p>
+        <h2 id="proj-title">Private <em class="fell">charters</em></h2>
+        <p>Systems I build on my own time, end to end.</p>
+      </div>
+      <div class="charters">
+        <article class="cert">
+          <p class="meta">Dec 2025 to present · In service</p>
+          <h3>IlmuAI</h3>
+          <p class="rank">Bilingual Islamic knowledge RAG</p>
+          <p>A cited, bilingual RAG system over the Quran, hadith and fiqh. Hybrid retrieval with pgvector and BM25, cross-encoder reranking and LLM-as-judge validation behind a streaming React UI, deployed with Docker and Caddy on Hetzner.</p>
+          <dl class="figures">
+            <div><dt>Sources</dt><dd>40,000+</dd></div>
+            <div><dt>Chunks embedded</dt><dd>250,000+</dd></div>
+          </dl>
+        </article>
+        <article class="cert">
+          <p class="meta">Aug 2025 · Hackathon</p>
+          <h3>Health Canvas</h3>
+          <p class="rank">AI clinical canvas, built in 48 hours</p>
+          <p>Placed Top 5 of 150+ as the only solo developer, at a hackathon backed by Malaysia’s Ministry of Health, the National AI Office and AI Tinkerers KL. React, TypeScript, FastAPI, FAISS and GPT-4 extract 15-page medical histories through RAG.</p>
+          <dl class="figures">
+            <div><dt>Placing</dt><dd>Top 5</dd><small>of 150+</small></div>
+            <div><dt>Extraction accuracy</dt><dd>90%+</dd></div>
+          </dl>
+          <a class="more" href="https://github.com/faiqhilman13/HospitalCanvas" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13/HospitalCanvas</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="skills" aria-labelledby="skills-title">
+    <div class="sheet-art" data-art="levels"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label label-row">Skills</p>
+        <h2 id="skills-title">The holding <em class="fell">stack</em></h2>
+        <p>Seven sets, stacked a thousand feet apart, each circling its own pattern.</p>
+      </div>
+      <ol class="stack" id="stack"></ol>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet" id="education" aria-labelledby="edu-title">
+    <div class="sheet-art" data-art="rose"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label label-row">Education</p>
+        <h2 id="edu-title">Ports of <em class="fell">origin</em></h2>
+      </div>
+      <div class="origins">
+        <article class="cert">
+          <p class="route">KUL → LHR · 10,560 km</p>
+          <h3>City, University of London</h3>
+          <p class="rank">MSc Data Science</p>
+          <p class="meta">London, United Kingdom · Jul 2022 to Jul 2024</p>
+        </article>
+        <article class="cert">
+          <p class="route">KUL → MEL · 6,350 km</p>
+          <h3>University of Melbourne</h3>
+          <p class="rank">Bachelor of Commerce</p>
+          <p class="meta">Melbourne, Australia · Jan 2017 to Dec 2019</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="sheet contact" id="contact" aria-labelledby="contact-title">
+    <div class="sheet-art" data-art="runway"></div>
+    <div class="wrap">
+      <div class="sheet-head">
+        <p class="label">Contact</p>
+        <h2 id="contact-title">Cleared for <em class="fell">departure</em></h2>
+        <p>Building AI for airlines, revenue or operations, or want agentic coding taught to your team? Send a heading.</p>
+      </div>
+      <dl class="clearance">
+        <div><dt>Email</dt><dd id="email">faiqhilman97@gmail.com</dd><button class="copy" type="button" data-copy="faiqhilman97@gmail.com">Copy</button></div>
+        <div><dt>Phone</dt><dd>+60 19-271 3447</dd><button class="copy" type="button" data-copy="+60192713447">Copy</button></div>
+        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer">linkedin.com/in/faiqhilman</a></dd><span></span></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13</a></dd><span></span></div>
+      </dl>
+      <div class="cta-row">
+        <button class="plate-link" type="button" data-copy="faiqhilman97@gmail.com">Copy email address <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6h19M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Faiq Hilman · Kuala Lumpur · N03°08′ E101°41′</div>
+</footer>
+
+<script>
+/* ---------- Content and engraved plates (no WebGL needed) ---------- */
+(() => {
+  const legs = [
+    { ident: 'REVOP', coord: 'N02°45′ E101°42′', sym: 'airport', name: 'AirAsia (Capital A)', rank: 'Senior AI Engineer, Revenue AI Ops & Enablement', from: 'Nov 2026', to: 'Present', underway: true,
+      remarks: 'First and only AI engineer in AirAsia’s revenue department (Commercial), reporting to the head of revenue and owning every AI project end to end. Building AI agents that forecast revenue, set fares and manage seat availability across 7 airlines, ~300 direct routes and ~3,000 connecting routes (US$5B+ a year in passenger revenue), with a person approving every change.',
+      highlights: [
+        'Halved 3-month route revenue forecast error across the network (18.5% → 9.3%) with a machine-learning forecasting system in Python and BigQuery, proven by replaying 1,450+ past route-months using only the data available at the time.',
+        'Made a pricing system with no API usable by AI agents: built browser-automation and MCP tools, data uploads that never overwrite analysts’ manual changes, and a test set drawn from the past decisions of 45+ pricing analysts to grade agents before they go live.',
+        'Cut error in older revenue pipelines by 92% by tracing bugs that mixed up 5 currencies and projected negative fares, then adding automatic checks that now guard 100k+ flights.',
+        'Building agents that check how fast each flight is selling and what competitors charge every 30–60 minutes, then draft fare changes for analysts to approve in one click, on both direct and connecting routes.'
+      ],
+      figures: [['Forecast error', '18.5% → 9.3%', '3-month route revenue'], ['Route-months replayed', '1,450+'], ['Pipeline error', '−92%'], ['Flights guarded', '100k+']] },
+    { ident: 'CITAG', coord: 'N03°09′ E101°42′', sym: 'vor', name: 'CitaGlobal', rank: 'System Architect', from: 'Aug 2026', to: 'Oct 2026',
+      remarks: 'Drove AI systems architecture and delivery at CitaGlobal Telco, part of a 20+ subsidiary group, working with the CEO, General Manager, Finance, IT, Procurement and HR.',
+      highlights: [
+        'Built a natural-language AI agent for Odoo ERP and used it to migrate an eight-figure portfolio of 880 telecom projects into production in 3 days, in-house instead of through a paid vendor. Cleaned the Excel source data, released in logged stages with rollback, and rebuilt management dashboards in Odoo.',
+        'Built the foundations of the group-wide HR platform with the HR team, approved for rollout to 500+ staff, covering leave, claims, appraisals and AI-assisted recruitment that ranks CVs with evidence-linked scoring.',
+        'Authored the group AI policy, covering model access, pricing, SLAs and acceptable use, approved group-wide, and set up the AI use-case register.'
+      ],
+      figures: [['Projects migrated', '880', 'in 3 days'], ['HR platform', '500+', 'staff'], ['Subsidiaries', '20+']] },
+    { ident: 'NVAPC', coord: 'N03°09′ E101°43′', sym: 'fix', name: 'NV5', rank: 'AI Solutions Engineer', from: 'Mar 2026', to: 'Jun 2026',
+      highlights: [
+        'Built NV5 APAC’s AI operating model (knowledge base, opportunity framework, backlog and intake), turning business requests and field bottlenecks into scoped automation projects with named owners and ROI logic.',
+        'Proved in 2 hours a Power Automate and Microsoft Graph workflow scoped at 8 weeks, converting live SharePoint comments and photos into editable inspection reports to replace a 3–4 hour engineer task per inspection.',
+        'Lifted classification accuracy on historical building-management point tags from 69.6% to 84.3% by combining OCR and ML, extracting 1,640 candidate records at 85–94% OCR accuracy under engineer review.',
+        'Designed hands-on AI training, prompt frameworks and communications for 90+ nominated AI champions across 8 APAC countries, focused on measurable workflow automation.'
+      ],
+      figures: [['Proven in', '2 hrs', 'scoped at 8 weeks'], ['Accuracy', '69.6% → 84.3%'], ['AI champions', '90+', '8 countries']] },
+    { ident: 'RTMDA', coord: 'N03°07′ E101°40′', sym: 'ndb', name: 'Radio Televisyen Malaysia (RTM)', rank: 'Independent AI Consultant, Generative Media Production', from: 'Mar 2026', to: 'Present', underway: true,
+      highlights: ['Produced generative AI sequences that aired on RTM’s nationally televised DIA programme (Episode 3), each made in hours with Seedance, Kling and ChatGPT; now storyboarding the NeuroIman pilot.'],
+      figures: [['Aired nationally', 'DIA Ep 3'], ['Next', 'NeuroIman', 'pilot']] },
+    { ident: 'EYKUL', coord: 'N03°08′ E101°41′', sym: 'vortac', name: 'EY', rank: 'Technology Consultant, AI Engineering', from: 'Aug 2024', to: 'Mar 2026',
+      highlights: [
+        'Led 3 production AI applications on a RM10M+ platform serving 30,000+ users at a top-5 Bursa Malaysia-listed company, personally building 70–90% of each and ranking top-3 contributor in a 100K+ LOC codebase.',
+        'Shipped a RM2M+ talent-evaluation system to production 6 weeks early, going from 60% complete to deployed in 3 days, with LLM and ML scoring across 2,000+ candidates and 5 competency frameworks.',
+        'Unlocked a RM400K milestone payment by rescuing a live executive demo, redesigning the data schema and evaluating 50+ candidates against 2 job descriptions in 2 hours; the client credited this with saving the project.',
+        'Cut new-agent deployment from weeks to days with a reusable multi-agent framework powering a RAG chatbot over 40+ knowledge sources, with OCR, image, compliance and comparison agents.',
+        'Drove agentic coding adoption, training 10+ engineers on Claude Code, Codex, Cursor and AI-assisted workflows.'
+      ],
+      figures: [['Platform', 'RM10M+'], ['Users', '30,000+'], ['Shipped early', '6 wks'], ['Milestone unlocked', 'RM400K']] },
+    { ident: 'PWCAU', coord: 'N03°09′ E101°42′', sym: 'fix', name: 'PwC', rank: 'Assurance Associate', from: 'Mar 2020', to: 'Jul 2020',
+      highlights: ['Identified financial-statement errors through trend analytics, leading to the recovery of US$25,000+ in variances.'],
+      figures: [['Variances recovered', 'US$25,000+']] }
+  ];
+
+  const sym = {
+    airport: '<circle cx="60" cy="60" r="13" fill="none" stroke="currentColor" stroke-width="2"/><rect x="57.5" y="42" width="5" height="36" fill="currentColor"/>',
+    vor: '<path d="M52 46h16l8 14-8 14H52l-8-14z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="2.5" fill="currentColor"/>',
+    vortac: '<path d="M52 46h16l8 14-8 14H52l-8-14z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M52 46l-4-7h24l-4 7M76 60l4 7-12 7M44 60l-4 7 12 7" fill="currentColor" opacity=".55"/><circle cx="60" cy="60" r="2.5" fill="currentColor"/>',
+    ndb: Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `<circle cx="${(60 + Math.cos(a) * 14).toFixed(1)}" cy="${(60 + Math.sin(a) * 14).toFixed(1)}" r="1.2" fill="currentColor"/>`; }).join('') + '<circle cx="60" cy="60" r="4" fill="currentColor"/>',
+    fix: '<path d="M60 47l12 21H48z" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  const ticks = Array.from({ length: 36 }, (_, i) => { const a = i / 36 * Math.PI * 2, r1 = 50, r2 = i % 9 === 0 ? 43 : 47; return `M${(60 + Math.cos(a) * r1).toFixed(1)} ${(60 + Math.sin(a) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)} ${(60 + Math.sin(a) * r2).toFixed(1)}`; }).join('');
+  const mark = (s) => `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="ring"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5"/><path d="${ticks}" stroke="currentColor" stroke-width="1"/></g><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/><g class="sym">${sym[s]}</g></svg>`;
+
+  document.getElementById('plan').innerHTML = legs.map((l) => `
+    <li class="leg">
+      <div class="mark">${mark(l.sym)}<span class="ident">${l.ident}</span><span class="coord">${l.coord}</span></div>
+      <div class="leg-body">
+        <p class="leg-date"><span>${l.from} to ${l.to}</span>${l.underway ? '<span class="underway"><span class="lamp" aria-hidden="true"></span>Underway</span>' : ''}</p>
+        <h3>${l.name}</h3>
+        <p class="rank">${l.rank}</p>
+        ${l.remarks ? `<p class="remarks">${l.remarks}</p>` : ''}
+        <ul class="highlights">${l.highlights.map((h) => `<li>${h}</li>`).join('')}</ul>
+        <dl class="figures">${l.figures.map(([k, v, n]) => `<div><dt>${k}</dt><dd>${v}</dd>${n ? `<small>${n}</small>` : ''}</div>`).join('')}</dl>
+      </div>
+    </li>`).join('');
+
+  const sets = [
+    ['AI & LLM', ['Multi-agent orchestration', 'RAG (pgvector, BM25, reranking)', 'LLM-as-judge evaluation', 'Guardrails', 'Prompt engineering', 'MCP', 'Browser-automation agents', 'QLoRA fine-tuning', 'Local LLMs']],
+    ['Machine learning & data', ['Forecasting and backtesting', 'PyTorch', 'Hugging Face (Transformers, PEFT, TRL, bitsandbytes)', 'scikit-learn', 'XGBoost', 'pandas', 'NumPy', 'Embeddings', 'ETL', 'Statistics']],
+    ['Software engineering', ['Python', 'TypeScript', 'JavaScript', 'React', 'Node.js', 'FastAPI', '.NET/C#', 'SQL']],
+    ['Cloud & infrastructure', ['Google Cloud (BigQuery)', 'AWS (Bedrock, CodePipeline, EC2, S3, RDS)', 'Azure', 'Docker', 'CI/CD', 'Hetzner VPS', 'Caddy', 'PostgreSQL', 'Redis', 'Celery', 'MongoDB']],
+    ['Enterprise systems', ['Odoo 19 ERP (JSON-2 API)', 'Microsoft 365', 'SharePoint', 'Power Automate', 'Microsoft Graph']],
+    ['Agentic development', ['Claude Code', 'Codex', 'Cursor', 'Agentic coding workflows', 'Test-driven refactoring', 'Team training']],
+    ['Languages', ['Malay', 'English']]
+  ];
+  const track = 'M70 16H170A34 34 0 0 1 170 84H70A34 34 0 0 1 70 16Z';
+  const jet = 'M9 0C9-.8 8-1.2 6-1.2H2L-2-7h-1.6l2.2 5.8h-4.1L-7-3.4h-1.2l1 3.4-1 3.4H-7l1.5-2.2h4.1L-3.6 7H-2l4-5.8h4C8 1.2 9 .8 9 0Z';
+  document.getElementById('stack').innerHTML = sets.map(([name, items], i) => `
+    <li class="hold">
+      <p class="fl">FL<b>${170 - i * 10}</b></p>
+      <svg viewBox="0 0 240 100" aria-hidden="true">
+        <path id="rt${i}" d="${track}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>
+        <path d="M30 50H6M210 50h24" stroke="currentColor" stroke-width=".8" opacity=".5"/>
+        <circle cx="70" cy="16" r="3" fill="none" stroke="currentColor"/>
+        <path d="${jet}" style="fill:var(--signal-hi)"><animateMotion dur="${11 + i * 1.3}s" begin="-${i * 2.1}s" repeatCount="indefinite" rotate="auto"><mpath href="#rt${i}"/></animateMotion></path>
+      </svg>
+      <div><h3>${name}<small>${items.length} skills</small></h3><ul class="bodies">${items.map((s) => `<li>${s}</li>`).join('')}</ul></div>
+    </li>`).join('');
+
+  /* Engraved plates, drawn as line work in the art ink. */
+  const rand = (() => { let s = 0x9e3779b9; return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+  const P = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const art = {
+    rose() {
+      let d = '';
+      for (let i = 0; i < 180; i++) { const a = i / 180 * Math.PI * 2, r2 = i % 15 === 0 ? 420 : i % 5 === 0 ? 432 : 440; d += `M${P(500 + Math.cos(a) * 452, 500 + Math.sin(a) * 452)}L${P(500 + Math.cos(a) * r2, 500 + Math.sin(a) * r2)}`; }
+      let star = '';
+      for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2 - Math.PI / 2, len = i % 8 === 0 ? 400 : i % 4 === 0 ? 300 : i % 2 === 0 ? 220 : 160, w = i % 8 === 0 ? 0.075 : 0.06; star += `M500 500L${P(500 + Math.cos(a - w) * len * 0.28, 500 + Math.sin(a - w) * len * 0.28)}L${P(500 + Math.cos(a) * len, 500 + Math.sin(a) * len)}L${P(500 + Math.cos(a + w) * len * 0.28, 500 + Math.sin(a + w) * len * 0.28)}Z`; }
+      return `<svg viewBox="0 0 1000 1000" style="right:-18%;top:6%" fill="none" stroke="currentColor"><circle cx="500" cy="500" r="460" stroke-width="1.4"/><circle cx="500" cy="500" r="452"/><circle cx="500" cy="500" r="410" stroke-dasharray="2 6"/><circle cx="500" cy="500" r="240"/><path d="${d}" stroke-width="1"/><path d="${star}" stroke-width="1"/></svg>`;
+    },
+    approach() {
+      let d = '';
+      for (const r of [140, 260, 380, 500, 620]) d += `M${P(500 - r, 500)}A${r} ${r} 0 0 1 ${P(500 + r, 500)}`;
+      for (let i = -4; i <= 4; i++) { const a = -Math.PI / 2 + i * 0.18; d += `M${P(500 + Math.cos(a) * 120, 500 + Math.sin(a) * 120)}L${P(500 + Math.cos(a) * 640, 500 + Math.sin(a) * 640)}`; }
+      return `<svg viewBox="0 0 1000 1000" style="left:-24%;top:18%" fill="none" stroke="currentColor"><path d="${d}" stroke-dasharray="3 7"/><path d="M490 500h20M500 120v760" stroke-width="1.4"/><path d="M380 300H620A60 60 0 0 1 620 420H380A60 60 0 0 1 380 300Z"/><circle cx="500" cy="500" r="14"/></svg>`;
+    },
+    network() {
+      const pts = Array.from({ length: 16 }, () => [80 + rand() * 840, 120 + rand() * 760]);
+      let d = '';
+      for (let i = 0; i < pts.length; i++) for (let k = 0; k < 2; k++) { const a = pts[i], b = pts[(i + 1 + Math.floor(rand() * 5)) % pts.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.25; d += `M${P(a[0], a[1])}Q${P(mx, my)} ${P(b[0], b[1])}`; }
+      return `<svg viewBox="0 0 1000 1000" style="right:-14%;top:-4%" fill="none" stroke="currentColor"><path d="${d}" stroke-dasharray="4 6"/>${pts.map(([x, y]) => `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="2" fill="currentColor"/>`).join('')}</svg>`;
+    },
+    levels() {
+      let d = '';
+      for (let i = 0; i < 9; i++) { const y = 140 + i * 90; d += `M0 ${y}`; for (let x = 0; x <= 1000; x += 40) d += `L${x} ${(y + Math.sin(x / 140 + i) * 10).toFixed(1)}`; }
+      return `<svg viewBox="0 0 1000 1000" style="left:-10%;top:4%" fill="none" stroke="currentColor"><path d="${d}" stroke-dasharray="2 5"/></svg>`;
+    },
+    runway() {
+      let d = '';
+      for (let i = 0; i <= 12; i++) { const t = i / 12, y = 380 + t * t * 620, w = 30 + t * t * 380; d += `M${P(500 - w, y)}h${(w * 0.22).toFixed(1)}M${P(500 + w * 0.78, y)}h${(w * 0.22).toFixed(1)}`; }
+      return `<svg viewBox="0 0 1000 1000" style="left:50%;translate:-50% 0;bottom:-8%" fill="none" stroke="currentColor"><path d="M470 380L60 1000M530 380L940 1000M500 400V1000" stroke-dasharray="1 0"/><path d="M500 420V1000" stroke-dasharray="18 22" stroke-width="3"/><path d="${d}" stroke-width="2"/><path d="M0 380H1000" stroke-dasharray="2 6"/></svg>`;
+    }
+  };
+  document.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = art[el.dataset.art](); });
+
+  /* Copy buttons: write inside the click, fall back to selecting the text. */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    const text = btn.dataset.copy;
+    const label = btn.firstChild;
+    const done = (ok) => {
+      const was = label.textContent;
+      label.textContent = ok ? 'Copied ' : 'Select and copy ';
+      setTimeout(() => { label.textContent = was; }, 1800);
+      if (!ok) { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    };
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+
+  /* Frieze for the running head: tiny engraved jets on a dashed track. */
+  const frieze = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="84" viewBox="0 0 180 84"><g fill="none" stroke="#c9a35a" stroke-opacity=".5"><path d="M0 18h180M0 66h180" stroke-dasharray="2 4"/><path d="M90 26l16 16-16 16-16-16z"/><circle cx="90" cy="42" r="4"/><path d="M0 42h60M120 42h60" stroke-opacity=".25"/></g></svg>`;
+  document.documentElement.style.setProperty('--frieze', `url("data:image/svg+xml,${encodeURIComponent(frieze)}")`);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('#stack svg').forEach((s) => s.pauseAnimations?.());
+  setTimeout(() => { if (!window.__orbReady) document.documentElement.classList.add('no-webgl'); }, 6000);
+})();
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const WORLD = {"d": "M685 967L683 970L682 973L670 972L657 972L650 970L647 969L660 969L672 969L676 967L679 965L685 967ZM118 964L107 965L100 963L97 961L93 959L96 957L107 958L112 960L117 962L118 964ZM767 956L774 958L777 962L777 964L777 967L769 969L759 970L749 972L737 973L723 973L716 971L717 968L729 967L734 965L737 962L740 960L743 958L747 956L750 956L759 955L767 956ZM334 930L342 931L349 930L345 932L340 933L332 933L326 931L328 929L334 930ZM310 930L318 932L315 932L308 931L300 930L304 929L310 930ZM461 921L467 922L473 921L477 925L472 924L465 924L458 924L451 924L445 923L442 921L445 920L453 921L461 921ZM635 916L635 918L634 920L633 923L626 923L620 924L612 924L615 922L608 923L602 924L598 922L597 920L604 917L607 917L614 917L616 914L616 907L619 905L624 904L627 906L629 908L631 911L633 913L635 916ZM0 994L5 991L16 992L18 992L21 991L24 991L32 993L39 991L57 989L63 991L65 991L74 993L90 995L103 996L125 998L141 996L165 997L179 999L194 997L210 996L211 993L189 993L170 992L166 989L150 988L151 986L153 983L156 981L154 979L145 977L141 975L132 973L146 974L159 973L167 975L177 973L186 971L191 969L189 967L182 965L173 963L162 963L151 962L140 962L137 960L129 958L125 956L123 949L126 950L131 952L140 951L149 950L154 953L163 952L171 951L178 950L184 948L193 947L191 943L192 941L200 940L203 942L212 941L218 939L226 939L234 938L242 937L248 936L255 935L259 935L263 935L272 935L279 936L287 936L294 935L302 935L311 936L319 936L327 936L335 936L343 936L349 934L356 933L363 934L370 933L376 931L379 933L381 935L385 937L391 935L398 937L406 938L412 940L420 939L427 938L436 939L444 939L451 940L454 938L451 936L448 934L441 934L437 931L436 929L434 925L439 926L446 926L453 926L460 927L466 928L468 930L476 931L483 930L491 929L498 928L504 930L511 929L516 925L521 927L528 928L535 928L539 930L547 930L554 931L561 932L565 930L567 928L573 930L581 930L586 931L590 933L598 932L604 931L610 930L617 929L625 928L632 927L637 926L641 924L642 922L641 920L640 917L638 915L636 913L634 911L634 909L635 906L637 904L640 902L640 900L639 897L639 895L641 892L645 891L648 889L652 887L657 885L659 883L662 881L666 880L671 879L675 878L679 877L683 876L687 874L691 873L695 872L698 873L696 875L691 877L688 878L684 877L679 878L675 879L671 881L668 882L668 885L671 889L667 890L661 890L658 892L655 894L651 896L650 899L652 901L655 903L660 904L664 906L667 908L668 910L670 912L672 914L674 916L675 922L677 924L677 926L679 928L678 931L675 934L672 935L664 936L661 938L658 940L649 942L642 943L635 944L627 946L622 948L613 948L603 948L594 948L585 948L586 951L595 952L601 953L605 955L599 957L589 956L581 958L580 960L580 962L587 964L588 966L595 969L607 969L618 971L626 973L636 975L650 975L664 977L674 979L684 981L690 983L693 985L700 983L709 982L719 980L731 979L741 977L755 977L769 978L780 979L784 976L792 975L806 975L818 973L828 972L840 971L853 970L862 969L858 967L855 965L844 963L832 964L821 964L820 962L820 958L823 956L831 955L841 954L848 952L855 950L860 948L867 947L875 946L879 946L888 946L896 945L903 944L910 942L916 941L924 939L929 937L935 936L936 934L930 932L932 930L936 928L942 927L948 926L954 924L959 922L961 919L965 917L972 918L975 920L982 920L985 916L991 916L993 918L999 919L1007 918L1014 917L1020 917L1023 920L1029 918L1035 917L1041 916L1048 915L1053 914L1060 913L1065 912L1068 910L1072 911L1078 910L1082 913L1086 915L1092 914L1095 912L1100 910L1108 910L1110 913L1115 910L1121 910L1128 910L1134 910L1140 910L1146 911L1149 913L1152 914L1159 913L1165 913L1172 913L1178 913L1184 912L1190 911L1195 910L1200 909L1206 908L1210 907L1213 904L1217 902L1223 903L1225 905L1230 906L1236 905L1240 907L1244 909L1250 908L1252 905L1257 904L1263 902L1268 901L1275 900L1279 899L1284 898L1289 897L1294 897L1299 895L1303 894L1308 894L1313 892L1314 890L1319 889L1323 888L1329 887L1334 886L1339 887L1345 887L1349 889L1350 891L1355 893L1358 895L1365 895L1369 897L1373 899L1379 899L1383 898L1388 895L1394 897L1399 897L1405 898L1410 898L1416 898L1421 904L1420 908L1414 910L1410 912L1411 914L1417 914L1416 916L1413 918L1411 921L1415 923L1421 923L1428 922L1431 920L1433 918L1436 916L1440 914L1441 912L1444 910L1448 909L1454 909L1460 908L1466 907L1468 905L1470 903L1474 901L1480 899L1484 898L1488 896L1491 895L1495 894L1501 895L1506 894L1511 894L1518 894L1522 892L1525 889L1527 890L1529 893L1534 894L1540 894L1545 894L1551 894L1556 894L1560 894L1565 894L1569 895L1574 895L1580 895L1585 894L1591 895L1595 893L1598 891L1602 889L1609 885L1613 886L1617 887L1621 889L1628 893L1634 893L1639 893L1645 892L1651 891L1656 890L1660 888L1666 888L1670 887L1675 888L1678 890L1682 891L1688 891L1692 893L1699 894L1706 895L1712 894L1716 892L1720 891L1725 890L1730 891L1736 892L1741 891L1746 891L1752 891L1757 892L1762 891L1768 890L1774 890L1780 890L1785 889L1791 889L1792 886L1792 884L1796 885L1797 888L1799 890L1801 892L1806 893L1812 893L1820 892L1825 892L1833 892L1838 892L1845 892L1852 893L1856 894L1855 897L1858 898L1864 900L1871 901L1878 902L1886 903L1892 904L1898 904L1902 902L1907 904L1911 905L1916 907L1923 907L1930 908L1932 910L1939 912L1943 914L1950 914L1956 914L1962 915L1969 915L1976 915L1982 916L1988 917L1994 918L1998 920L1997 922L1994 924L1992 927L1990 929L1987 931L1980 932L1976 934L1969 935L1966 937L1962 939L1958 941L1956 944L1955 946L1954 948L1957 953L1959 955L1961 957L1972 958L1974 960L1964 961L1955 962L1944 962L1939 966L1938 968L1936 970L1933 972L1941 974L1943 977L1948 979L1955 981L1963 983L1972 984L1985 986L1988 989L2004 990L2009 992L2025 991L2038 993L0 994ZM639 818L646 822L654 823L651 826L646 826L643 824L641 827L636 828L630 828L626 826L620 825L613 822L607 819L599 813L604 814L612 818L619 820L622 817L624 813L630 811L634 811L636 814L639 818ZM691 803L695 805L694 807L686 809L684 807L679 810L676 807L683 804L687 805L691 803ZM1424 795L1415 795L1415 792L1416 790L1420 790L1425 791L1424 795ZM1851 744L1857 746L1860 745L1864 744L1868 745L1868 751L1866 753L1865 758L1863 756L1860 760L1855 760L1851 755L1851 751L1847 746L1847 744L1851 744ZM2008 745L2010 747L2014 745L2015 747L2015 750L2013 752L2009 756L2007 759L2009 761L2004 762L1999 764L1998 767L1995 773L1990 776L1987 777L1982 777L1978 775L1972 775L1971 773L1974 769L1981 763L1985 762L1989 760L1994 757L1998 754L2000 750L2002 748L2003 745L2007 742L2008 745ZM2017 718L2021 724L2022 720L2024 721L2025 726L2030 727L2033 728L2037 726L2040 726L2038 731L2036 735L2032 735L2031 736L2031 739L2028 743L2025 747L2021 749L2018 747L2021 742L2019 739L2013 737L2017 733L2018 728L2018 725L2016 721L2013 717L2008 712L2006 708L2011 711L2016 713L2017 718ZM1975 638L1973 639L1969 638L1965 635L1962 632L1958 628L1960 626L1963 628L1965 630L1967 632L1972 635L1975 638ZM2039 611L2041 612L2040 615L2036 616L2033 615L2033 613L2035 611L2037 612ZM0 606L2044 608L2041 609L2040 607L2043 605L0 603L0 606ZM1975 597L1976 602L1973 601L1972 595L1975 597ZM1309 589L1310 596L1311 599L1311 601L1308 600L1308 606L1307 608L1305 614L1303 621L1300 629L1297 639L1294 647L1292 654L1287 655L1282 658L1279 656L1275 654L1273 651L1273 646L1271 642L1270 637L1271 633L1274 632L1276 626L1277 623L1276 620L1275 616L1274 611L1276 608L1277 604L1280 604L1283 603L1285 602L1287 602L1291 599L1295 595L1297 592L1296 590L1299 590L1302 586L1302 583L1304 580L1306 583L1307 585L1309 589ZM1841 590L1843 595L1846 593L1848 595L1851 597L1850 600L1852 605L1853 607L1855 613L1855 616L1857 620L1863 623L1867 626L1871 628L1873 633L1875 639L1878 638L1880 640L1882 645L1886 649L1889 651L1894 656L1895 660L1895 664L1895 667L1898 672L1897 677L1896 680L1895 685L1895 688L1894 692L1891 697L1887 700L1885 704L1883 707L1881 712L1879 715L1878 719L1877 723L1874 727L1868 727L1862 729L1860 732L1856 734L1852 732L1848 731L1849 728L1846 729L1841 733L1836 731L1833 730L1830 730L1824 728L1820 725L1819 720L1818 718L1815 715L1810 715L1812 712L1810 708L1807 712L1802 713L1805 709L1806 706L1808 703L1808 699L1803 704L1800 706L1798 710L1793 708L1793 705L1790 701L1787 699L1781 694L1777 694L1771 691L1761 692L1754 694L1747 696L1742 695L1736 698L1731 700L1730 702L1727 705L1723 705L1719 705L1714 704L1710 705L1706 705L1703 708L1698 710L1695 711L1691 711L1687 711L1681 708L1678 707L1678 703L1681 703L1682 699L1683 695L1682 692L1679 686L1678 683L1678 680L1676 676L1674 672L1673 668L1670 663L1669 661L1671 663L1669 658L1672 659L1674 662L1674 659L1671 654L1669 651L1670 647L1672 643L1671 640L1673 636L1674 640L1676 636L1681 634L1684 632L1688 630L1691 629L1697 628L1700 627L1702 626L1706 626L1712 624L1715 621L1716 618L1719 616L1720 613L1720 610L1724 605L1726 610L1729 609L1727 606L1728 604L1731 605L1732 601L1735 598L1736 596L1739 595L1742 594L1744 591L1747 591L1751 593L1754 597L1758 597L1761 597L1760 594L1763 589L1765 588L1767 583L1771 581L1773 582L1778 581L1778 578L1774 576L1777 575L1781 577L1784 579L1789 581L1794 582L1797 580L1799 581L1803 582L1802 585L1799 588L1798 590L1796 593L1794 596L1799 600L1804 602L1807 604L1811 608L1815 609L1822 613L1825 611L1827 608L1828 605L1828 602L1830 598L1829 595L1829 590L1830 586L1830 583L1831 580L1832 576L1835 573L1836 575L1837 579L1838 582L1840 585L1841 588ZM1946 572L1948 574L1944 574L1942 570L1945 571ZM1711 570L1708 570L1701 566L1706 565L1709 567L1711 569ZM1939 568L1937 568L1933 568L1933 565L1936 565L1938 567ZM1944 567L1939 563L1938 559L1942 564L1944 567ZM1732 570L1727 571L1727 568L1729 565L1735 563L1740 560L1744 560L1748 560L1746 561L1740 564L1736 565L1732 570ZM1695 558L1697 560L1700 559L1702 562L1695 563L1691 563L1688 563L1690 560L1693 560L1695 558ZM1723 558L1722 561L1714 563L1706 562L1711 559L1714 561L1718 560L1723 558ZM1934 559L1929 558L1926 556L1924 554L1928 555L1932 558L1934 559ZM1642 551L1653 551L1654 549L1665 552L1667 555L1675 556L1682 560L1676 562L1669 559L1664 560L1658 559L1653 558L1647 556L1642 555L1640 556L1630 554L1629 551L1623 551L1627 546L1634 546L1639 548L1641 549ZM1790 547L1788 551L1787 547L1788 545L1789 543L1790 547ZM1911 551L1907 549L1904 546L1903 541L1906 544L1909 547L1912 549ZM1889 543L1886 544L1882 547L1879 548L1876 548L1871 546L1868 545L1873 544L1876 543L1877 541L1879 543L1882 543L1884 541L1887 539L1886 536L1889 536L1891 540L1889 543ZM1748 532L1746 534L1742 533L1741 530L1746 530L1748 532ZM1766 530L1768 534L1764 532L1759 531L1756 532L1752 531L1753 528L1760 528L1766 530ZM1895 538L1893 539L1892 536L1891 534L1888 532L1885 529L1881 528L1886 528L1888 529L1890 530L1892 533L1895 535L1895 538ZM1787 519L1789 528L1795 531L1799 525L1806 522L1811 522L1816 524L1820 526L1826 527L1836 531L1847 534L1850 537L1854 540L1854 543L1864 547L1865 550L1860 550L1861 554L1866 558L1870 564L1873 564L1873 566L1878 567L1882 571L1878 573L1871 570L1865 570L1861 566L1858 563L1855 558L1847 555L1843 557L1839 559L1840 563L1835 565L1832 564L1826 564L1821 559L1815 558L1807 560L1809 555L1813 554L1811 547L1809 543L1798 538L1793 537L1784 532L1783 535L1781 535L1779 533L1779 531L1775 528L1781 526L1785 526L1776 525L1774 521L1769 520L1767 517L1774 516L1777 514L1786 516L1787 519ZM1736 504L1732 510L1728 511L1722 510L1713 510L1708 511L1707 515L1712 520L1715 517L1726 516L1725 518L1723 517L1720 521L1715 523L1721 530L1720 532L1725 539L1725 542L1722 544L1719 542L1722 537L1717 540L1716 536L1712 532L1712 527L1708 529L1709 535L1709 543L1706 544L1703 543L1705 537L1704 532L1701 532L1700 528L1702 524L1703 520L1706 511L1707 509L1712 505L1716 506L1723 507L1730 507L1735 503ZM1756 506L1756 511L1753 510L1752 513L1754 516L1750 514L1749 506L1750 502L1752 500L1752 503L1756 503L1756 506ZM1626 545L1620 545L1615 541L1608 536L1605 533L1601 528L1598 524L1594 516L1589 511L1587 506L1585 502L1580 498L1577 493L1573 490L1567 484L1566 481L1570 481L1579 482L1584 488L1588 492L1591 494L1597 500L1602 500L1607 504L1610 509L1615 511L1612 516L1616 518L1619 522L1621 525L1625 526L1628 529L1626 536L1626 545ZM1695 502L1701 507L1694 508L1692 511L1693 517L1687 520L1687 526L1685 535L1677 535L1675 532L1671 532L1668 530L1662 532L1659 529L1656 529L1651 529L1650 521L1647 519L1645 515L1644 510L1644 504L1648 501L1652 503L1656 501L1658 497L1660 496L1667 494L1671 490L1674 486L1676 484L1681 481L1685 477L1688 473L1690 473L1693 475L1694 478L1697 480L1702 481L1702 483L1698 484L1699 487L1695 488L1691 494L1696 499L1695 502ZM1743 464L1744 468L1744 471L1742 476L1740 471L1737 473L1739 478L1737 480L1731 477L1729 473L1731 470L1727 467L1725 470L1723 470L1719 473L1720 466L1723 465L1727 463L1729 465L1733 464L1734 461L1738 461L1737 456L1742 459L1743 462ZM1486 477L1481 478L1478 474L1477 465L1480 456L1484 459L1487 463L1489 469L1488 475L1486 477ZM677 454L673 455L673 451L676 450L677 454ZM1729 454L1727 455L1725 459L1724 461L1720 457L1723 454L1723 450L1727 450L1726 454L1730 448L1729 454ZM1698 459L1691 464L1693 460L1697 457L1701 453L1704 447L1705 452L1701 455L1698 459ZM1717 444L1721 446L1724 446L1724 448L1722 451L1718 453L1718 450L1718 447L1717 444ZM1738 443L1740 449L1735 448L1737 453L1734 454L1734 450L1731 447L1734 447L1731 441L1736 441L1738 443ZM1715 438L1714 443L1711 440L1708 435L1713 436L1715 438ZM1714 407L1718 408L1719 407L1719 411L1721 415L1719 419L1716 421L1715 426L1717 430L1720 431L1722 430L1729 434L1729 437L1730 438L1730 441L1725 438L1723 435L1722 437L1718 434L1713 434L1710 433L1711 431L1712 429L1710 430L1707 427L1706 424L1706 419L1708 421L1709 412L1711 407L1714 407ZM651 408L645 410L642 410L641 407L647 407L650 407ZM587 410L582 410L578 408L581 407L587 407L590 409L587 410ZM611 399L616 400L621 399L625 400L627 402L630 402L633 404L635 406L633 408L631 407L628 407L625 408L622 407L618 412L616 409L612 408L610 409L606 408L603 409L600 408L606 407L610 407L613 406L610 403L606 400L611 399ZM1652 406L1647 408L1642 407L1642 402L1645 399L1651 398L1654 398L1656 400L1653 402L1652 406ZM139 403L137 404L136 400L137 397L140 398L142 399L143 401L141 403ZM571 382L573 385L578 384L580 385L585 389L589 391L594 392L598 394L602 397L598 399L594 399L590 398L582 399L585 396L583 394L579 394L578 392L576 389L573 389L568 388L559 386L557 385L559 383L553 383L549 386L547 386L543 388L541 387L544 386L545 384L547 382L550 381L555 381L561 380L565 381L571 382ZM583 377L580 374L578 372L579 369L583 374L583 377ZM1713 382L1711 387L1708 382L1707 378L1711 372L1715 368L1718 370L1717 373L1713 382ZM581 361L575 362L577 359L581 359ZM586 361L585 365L584 361L581 359L586 361ZM1790 318L1787 323L1785 321L1782 323L1781 326L1777 324L1777 322L1780 318L1783 319L1786 317L1790 318ZM1221 309L1217 311L1212 315L1209 315L1208 312L1210 312L1216 311L1221 309ZM1159 309L1162 311L1166 310L1171 311L1174 311L1165 313L1158 311L1159 309ZM1112 295L1110 299L1110 304L1106 302L1103 301L1095 298L1096 295L1102 296L1108 295L1112 295ZM1076 278L1080 282L1079 289L1076 289L1074 291L1072 289L1072 282L1070 279L1074 279L1076 278ZM1826 301L1824 305L1825 308L1822 312L1815 315L1805 315L1797 322L1793 319L1792 315L1783 316L1776 319L1769 319L1775 323L1771 333L1767 335L1765 333L1766 328L1763 326L1760 323L1766 321L1769 317L1774 314L1778 310L1790 309L1796 310L1802 300L1806 302L1814 297L1817 295L1821 288L1820 281L1822 278L1828 277L1831 284L1831 289L1826 295L1826 301ZM1078 272L1077 277L1074 275L1073 272L1074 269L1077 267L1078 272ZM1843 261L1847 262L1851 260L1852 266L1844 267L1839 273L1830 269L1827 275L1820 276L1819 270L1822 265L1828 265L1830 257L1832 253L1838 259L1843 261ZM662 247L666 248L671 248L668 250L659 248L658 246L660 244L662 247ZM672 233L670 233L662 231L657 228L666 229L672 232ZM321 236L319 237L309 234L307 232L302 230L295 228L293 224L300 224L303 225L309 226L311 228L313 231L319 233L321 236ZM705 224L701 229L705 227L708 228L706 230L711 231L714 230L720 232L718 236L722 235L723 238L724 242L722 247L720 247L716 246L717 241L709 245L705 245L709 242L704 241L698 241L687 241L690 237L687 236L692 233L698 223L701 220L706 218L709 219L705 224ZM269 205L274 204L273 211L278 215L275 215L272 213L270 210L267 208L266 206L269 205ZM1841 223L1847 233L1839 232L1835 240L1841 246L1840 250L1836 246L1832 250L1831 246L1832 240L1831 234L1833 230L1833 222L1830 217L1830 209L1835 206L1833 204L1836 203L1837 206L1839 212L1839 218L1841 223ZM985 215L975 218L967 217L972 211L969 205L977 201L981 198L986 198L992 202L989 206L990 210L985 215ZM1096 196L1093 200L1087 197L1086 195L1094 193L1096 196ZM154 187L148 189L145 188L144 185L149 183L152 182L156 183L158 184L154 187ZM1007 178L1001 185L1007 184L1013 184L1011 188L1006 194L1012 194L1018 201L1022 202L1025 209L1027 211L1034 212L1033 216L1030 217L1032 220L1027 223L1020 223L1010 225L1007 224L1003 226L998 226L994 228L991 227L999 221L1005 219L996 218L994 216L1000 214L997 211L998 208L1006 208L1007 205L1003 201L996 200L997 196L995 195L992 197L992 192L989 189L991 183L996 178L1000 179L1007 178ZM82 171L79 172L75 171L71 169L77 168L81 169L82 171ZM573 158L571 161L568 161L567 159L569 157L572 157ZM558 155L551 158L547 158L550 154L558 154ZM47 149L51 150L54 150L59 151L64 152L60 154L55 152L53 151L48 152L47 149ZM540 138L541 141L544 140L547 142L553 144L560 145L560 148L564 148L568 149L563 151L554 150L551 147L546 150L537 153L536 150L528 151L533 148L533 143L535 138L540 138ZM941 134L940 138L947 142L939 146L923 150L918 151L910 150L895 148L900 146L888 143L898 142L886 139L889 135L898 134L907 138L916 135L923 137L932 134L941 134ZM592 130L586 130L585 128L587 124L592 124L597 125L597 128L592 130ZM0 120L14 124L29 130L28 133L32 135L31 130L46 131L57 137L52 139L42 140L42 145L40 146L35 146L30 144L23 143L22 140L16 139L9 140L6 138L7 136L1 137L3 140L0 142L2048 142L2041 145L2033 144L2038 147L2042 152L2044 154L2045 156L2033 156L2017 161L2012 161L2003 165L1995 169L1993 171L1985 167L1970 172L1967 170L1962 172L1954 171L1953 175L1946 181L1946 183L1952 184L1952 193L1946 193L1944 197L1946 200L1936 203L1934 209L1926 211L1924 216L1916 222L1914 218L1911 210L1908 197L1911 189L1916 186L1916 183L1925 182L1935 175L1945 169L1955 164L1960 156L1953 157L1949 161L1935 168L1930 161L1916 163L1901 172L1906 176L1893 177L1885 178L1885 173L1876 173L1869 175L1852 174L1833 176L1815 187L1793 201L1802 201L1804 205L1810 206L1814 203L1820 204L1828 210L1828 215L1824 221L1823 227L1821 236L1812 245L1810 249L1803 255L1795 262L1791 265L1784 268L1780 269L1777 266L1769 270L1766 271L1763 273L1762 275L1762 279L1759 281L1756 283L1752 284L1750 286L1749 288L1751 290L1754 292L1759 299L1760 303L1761 309L1758 312L1753 314L1749 316L1744 316L1743 313L1744 309L1741 303L1746 302L1742 297L1739 296L1737 298L1735 296L1735 293L1737 288L1734 286L1731 285L1723 287L1719 289L1713 291L1716 288L1715 286L1719 282L1716 279L1711 281L1705 285L1701 289L1696 289L1693 292L1696 295L1700 296L1700 299L1705 301L1711 297L1716 299L1720 299L1721 302L1713 303L1710 307L1705 309L1702 313L1708 317L1710 322L1714 327L1718 332L1717 336L1714 337L1715 341L1719 342L1718 347L1716 351L1713 352L1709 358L1704 366L1699 372L1691 378L1683 382L1677 383L1673 386L1671 384L1668 387L1660 389L1654 390L1652 396L1649 397L1648 392L1649 390L1641 388L1639 389L1631 394L1626 400L1625 404L1629 410L1635 417L1640 421L1643 425L1646 436L1645 446L1640 449L1634 453L1629 458L1622 463L1620 459L1622 456L1618 452L1613 452L1610 449L1608 443L1602 440L1598 440L1598 436L1593 436L1593 442L1590 450L1588 455L1588 459L1592 460L1594 465L1596 470L1599 473L1602 474L1605 477L1610 481L1612 484L1612 488L1612 491L1613 496L1615 498L1617 503L1613 505L1608 501L1601 496L1600 493L1597 490L1596 485L1594 482L1595 478L1593 475L1591 473L1590 470L1587 467L1584 464L1583 468L1582 464L1583 461L1585 455L1584 451L1586 447L1584 444L1584 437L1582 434L1580 428L1579 420L1577 416L1573 419L1567 423L1563 422L1560 421L1562 414L1561 408L1556 402L1554 399L1549 394L1548 391L1548 389L1546 386L1544 382L1539 382L1539 385L1538 388L1535 387L1533 387L1530 387L1530 389L1526 389L1519 390L1519 394L1516 397L1508 401L1502 408L1497 411L1492 415L1492 418L1489 419L1484 421L1481 422L1479 426L1480 433L1481 438L1478 443L1478 453L1475 453L1473 458L1474 460L1469 461L1467 465L1465 467L1460 461L1457 453L1455 448L1453 445L1450 440L1448 432L1447 429L1442 421L1440 410L1438 403L1438 396L1437 391L1429 394L1425 393L1417 386L1420 384L1419 382L1412 377L1408 376L1406 372L1402 367L1391 368L1382 369L1374 369L1363 368L1357 366L1351 366L1348 359L1345 358L1341 359L1335 361L1328 359L1323 355L1317 353L1313 348L1309 340L1306 341L1302 340L1300 342L1297 341L1298 344L1299 350L1302 354L1304 356L1305 358L1309 360L1310 363L1310 366L1311 368L1313 371L1313 367L1314 364L1317 365L1318 369L1316 372L1317 374L1323 374L1328 375L1331 375L1335 371L1339 367L1343 364L1345 362L1345 365L1345 370L1347 374L1351 376L1355 377L1358 378L1361 381L1362 383L1364 385L1362 388L1359 392L1357 396L1354 395L1352 400L1353 404L1350 404L1346 406L1345 409L1341 410L1338 412L1338 414L1336 416L1333 415L1329 417L1326 417L1322 419L1321 421L1315 426L1306 428L1301 432L1298 433L1293 435L1290 436L1285 436L1282 438L1280 440L1277 440L1271 440L1270 437L1270 434L1268 428L1266 425L1267 423L1267 419L1267 417L1265 415L1264 413L1262 411L1259 406L1257 401L1253 397L1250 396L1247 391L1246 387L1246 384L1243 377L1240 375L1237 374L1235 371L1234 366L1230 361L1227 356L1224 352L1221 352L1222 349L1223 345L1221 346L1220 351L1218 354L1215 353L1213 350L1208 342L1210 349L1214 354L1218 363L1220 366L1222 370L1227 376L1226 381L1233 386L1236 392L1235 399L1237 406L1239 408L1243 410L1246 416L1247 421L1251 424L1258 430L1261 433L1265 436L1266 438L1269 440L1270 442L1270 444L1267 445L1269 447L1272 450L1275 453L1278 453L1283 451L1289 450L1294 449L1297 448L1299 447L1302 447L1307 446L1310 446L1313 444L1315 445L1314 448L1314 451L1313 454L1312 460L1309 466L1305 473L1300 482L1296 488L1289 496L1283 500L1275 506L1269 510L1263 517L1262 520L1257 524L1255 526L1252 531L1250 533L1249 537L1247 539L1244 546L1245 549L1248 551L1247 556L1247 560L1249 564L1251 569L1253 571L1254 573L1254 579L1255 584L1255 593L1256 596L1254 600L1252 604L1248 607L1243 609L1237 612L1230 618L1228 619L1224 623L1222 625L1221 629L1224 633L1225 636L1226 643L1225 646L1226 649L1223 651L1219 653L1212 656L1209 658L1210 661L1211 664L1209 668L1209 673L1207 676L1203 678L1200 682L1198 685L1195 689L1189 695L1185 698L1180 701L1174 703L1171 704L1167 704L1164 705L1158 704L1155 705L1152 705L1147 707L1142 708L1138 710L1136 710L1133 708L1129 705L1128 701L1126 698L1128 692L1124 687L1121 682L1117 675L1113 670L1111 666L1109 661L1108 656L1106 648L1106 641L1105 638L1103 635L1100 631L1097 624L1096 620L1091 615L1091 610L1090 607L1091 602L1093 597L1093 594L1095 589L1096 587L1100 583L1102 580L1102 576L1102 573L1100 571L1099 568L1097 564L1099 561L1098 555L1096 551L1094 548L1093 545L1092 541L1087 535L1081 529L1078 524L1074 518L1075 515L1077 510L1078 506L1079 499L1080 495L1078 491L1075 490L1074 487L1072 485L1066 487L1062 488L1058 488L1055 484L1053 480L1049 476L1044 476L1039 476L1035 477L1030 478L1021 482L1018 484L1013 485L1008 484L1005 484L1001 483L998 483L991 484L987 485L981 487L979 487L973 485L968 480L963 477L959 473L953 471L950 468L949 466L949 461L946 458L944 456L941 454L940 451L938 449L935 447L932 446L931 444L929 442L928 437L929 435L927 430L924 428L926 427L929 423L930 420L930 417L931 414L932 409L932 403L931 401L931 398L930 395L927 393L927 390L927 387L930 386L931 383L933 377L936 373L940 369L940 366L942 363L946 361L949 355L952 352L958 352L962 348L965 346L970 342L968 335L970 330L971 327L975 323L980 320L985 318L988 312L990 309L994 309L998 311L1003 311L1009 312L1012 312L1017 309L1023 308L1027 305L1032 304L1042 303L1051 302L1054 303L1060 301L1066 301L1068 302L1072 302L1078 300L1082 300L1082 303L1087 301L1084 305L1084 308L1086 309L1085 314L1082 317L1083 320L1086 320L1087 323L1089 323L1096 325L1098 325L1103 326L1111 328L1113 334L1119 335L1127 337L1133 340L1135 338L1138 336L1137 331L1139 329L1143 326L1147 325L1154 326L1156 329L1160 330L1166 331L1167 332L1175 332L1180 334L1186 336L1188 336L1193 335L1195 333L1200 332L1204 333L1206 336L1207 334L1212 336L1216 336L1219 334L1221 333L1222 330L1223 325L1226 319L1229 315L1228 311L1230 308L1228 306L1230 303L1226 304L1221 303L1218 306L1209 307L1204 304L1198 303L1197 306L1193 306L1187 303L1181 303L1178 298L1174 295L1176 290L1173 287L1179 282L1188 282L1190 278L1201 278L1208 275L1215 273L1224 273L1234 277L1242 279L1249 278L1254 279L1260 276L1261 273L1260 269L1257 267L1253 267L1251 265L1244 260L1238 258L1233 255L1237 254L1242 249L1238 247L1247 244L1241 244L1237 244L1233 246L1228 247L1223 249L1223 252L1226 254L1232 253L1231 255L1224 256L1217 260L1214 258L1215 256L1209 254L1215 251L1205 248L1199 247L1197 250L1192 254L1190 257L1186 263L1184 266L1181 270L1183 273L1184 275L1189 277L1181 279L1179 281L1174 284L1172 281L1169 280L1166 279L1159 281L1163 284L1160 285L1157 285L1154 282L1154 286L1157 289L1155 290L1158 293L1161 295L1161 298L1155 296L1157 299L1154 300L1156 305L1152 305L1147 302L1145 298L1144 294L1142 291L1139 288L1138 286L1134 283L1134 280L1134 276L1134 274L1131 271L1129 270L1124 268L1120 266L1115 264L1110 260L1109 257L1105 255L1103 257L1102 255L1103 253L1099 252L1094 254L1094 257L1096 261L1101 264L1104 269L1110 273L1115 273L1114 276L1119 278L1124 279L1129 282L1128 286L1125 283L1120 282L1118 286L1122 288L1121 291L1119 291L1116 296L1113 296L1114 292L1113 287L1112 284L1109 283L1108 281L1104 280L1102 278L1097 277L1093 275L1088 271L1084 268L1082 262L1079 261L1075 260L1072 260L1069 263L1066 263L1061 267L1050 265L1042 267L1041 270L1041 274L1036 277L1029 279L1025 284L1022 288L1025 292L1021 294L1020 298L1016 299L1012 303L1005 303L999 303L996 305L993 308L991 307L989 305L987 302L982 301L979 302L976 302L973 302L974 298L974 294L971 294L970 292L970 288L973 286L973 284L974 280L974 278L973 276L973 270L971 267L979 263L986 264L993 264L999 265L1004 265L1013 265L1016 262L1017 250L1011 244L1007 241L998 239L998 235L1005 234L1015 235L1013 229L1018 231L1032 227L1033 222L1038 221L1043 220L1046 218L1051 210L1059 208L1063 208L1069 206L1074 205L1073 203L1073 199L1070 196L1070 190L1073 187L1078 187L1080 185L1084 184L1084 187L1082 188L1086 191L1085 193L1079 196L1080 199L1086 203L1092 204L1095 202L1102 204L1104 206L1108 205L1117 202L1124 200L1130 201L1136 202L1137 200L1145 198L1144 193L1144 189L1147 185L1152 183L1157 188L1161 188L1162 183L1163 180L1161 181L1157 179L1157 175L1164 174L1171 173L1177 174L1183 174L1190 171L1184 168L1173 168L1163 170L1154 172L1151 168L1145 167L1147 161L1144 156L1147 153L1152 149L1165 143L1168 142L1168 139L1160 136L1150 138L1145 142L1146 146L1137 150L1126 155L1121 163L1125 167L1131 170L1126 177L1120 178L1118 187L1114 193L1107 192L1104 197L1098 197L1096 192L1091 185L1087 177L1083 174L1072 180L1064 182L1056 179L1054 173L1052 159L1058 156L1073 151L1084 145L1094 137L1108 126L1118 122L1133 115L1146 112L1155 113L1164 108L1174 108L1184 107L1202 111L1195 113L1201 116L1207 114L1216 118L1232 119L1253 126L1258 128L1258 132L1252 135L1242 137L1217 132L1213 133L1222 137L1223 146L1230 147L1235 149L1235 146L1232 143L1235 141L1249 145L1254 144L1250 139L1263 134L1269 134L1274 136L1277 132L1273 129L1275 125L1271 122L1287 124L1290 127L1283 128L1283 131L1288 133L1296 132L1298 128L1310 125L1330 120L1334 121L1328 124L1335 125L1339 123L1350 123L1359 120L1365 124L1371 120L1365 117L1368 115L1385 116L1393 118L1414 125L1418 122L1412 119L1405 117L1407 114L1404 110L1414 103L1418 98L1422 96L1437 98L1438 101L1433 106L1436 108L1438 112L1437 119L1443 123L1441 127L1429 135L1436 136L1438 133L1445 132L1446 129L1451 127L1448 123L1450 120L1444 119L1443 116L1447 110L1440 106L1450 102L1449 98L1452 98L1455 101L1452 106L1458 107L1456 103L1465 101L1477 101L1488 104L1483 99L1482 93L1492 92L1506 92L1518 91L1513 88L1520 85L1526 85L1537 82L1553 81L1554 79L1569 79L1574 80L1587 77L1597 77L1599 75L1604 72L1618 70L1627 72L1620 73L1633 74L1634 77L1639 76L1656 76L1669 78L1673 81L1672 83L1666 85L1651 88L1646 90L1653 91L1662 92L1667 91L1670 95L1672 93L1681 92L1700 93L1701 96L1725 97L1725 93L1737 94L1746 93L1756 96L1758 100L1755 103L1762 107L1771 109L1776 103L1786 106L1795 104L1806 106L1810 105L1820 105L1816 100L1823 98L1874 101L1879 105L1894 109L1917 108L1929 109L1933 111L1933 115L1940 117L1947 116L1957 116L1968 117L1979 116L1989 121L1996 119L1991 116L1994 113L2012 115L2024 114L2040 117L0 120ZM1303 277L1306 281L1309 281L1311 283L1306 283L1305 288L1304 290L1302 291L1302 294L1304 298L1309 299L1313 302L1321 303L1330 302L1330 296L1331 290L1326 288L1328 285L1324 284L1325 279L1330 281L1335 279L1331 276L1330 272L1325 274L1324 278L1323 274L1324 271L1323 269L1316 267L1314 262L1310 260L1316 259L1316 255L1321 254L1326 255L1327 249L1326 245L1320 246L1315 244L1309 247L1303 248L1301 251L1295 252L1290 258L1295 264L1294 267L1300 274L1303 277ZM480 119L476 121L469 119L464 120L456 117L461 115L465 113L471 115L475 116L480 119ZM0 105L2048 109L2042 109L0 105ZM0 105L6 105L14 107L7 109L0 109L0 105ZM509 117L509 122L516 118L523 122L522 126L527 130L533 126L537 121L537 114L546 115L554 116L562 119L562 121L558 124L562 127L561 130L550 134L542 135L536 133L534 136L529 141L527 143L521 147L512 148L508 150L508 154L501 155L494 159L488 166L486 170L485 177L494 178L496 183L499 187L507 186L517 189L523 191L527 193L534 195L540 197L550 198L556 198L555 203L557 209L561 215L569 221L574 219L577 213L574 204L570 201L579 198L585 194L589 190L588 187L584 182L577 177L584 172L582 166L580 157L584 156L593 158L599 158L604 157L609 159L616 162L618 164L628 165L628 169L630 177L635 177L639 181L647 178L653 171L657 169L661 174L668 181L675 188L672 191L680 195L685 198L694 199L698 201L700 206L705 207L707 209L707 215L703 217L699 219L690 221L682 226L673 227L661 226L652 226L646 226L642 230L634 233L626 240L619 246L624 245L633 237L645 232L654 232L659 235L654 239L655 245L657 249L665 252L674 251L680 245L680 249L684 251L677 254L664 258L659 260L652 264L648 264L648 259L657 254L648 255L642 255L637 260L631 262L625 263L622 267L621 271L623 274L625 274L622 276L619 276L615 277L613 277L609 277L605 279L613 278L607 281L603 281L602 286L598 290L596 289L594 287L596 290L597 294L595 296L592 300L593 296L590 294L590 289L589 292L590 295L586 295L590 296L590 302L592 304L593 310L590 314L584 316L580 319L577 319L574 321L567 327L564 330L561 333L560 337L561 341L563 346L566 350L566 352L569 359L568 363L568 365L567 369L562 369L561 366L559 365L556 360L553 356L553 353L554 350L552 346L548 342L546 341L540 343L536 340L532 339L526 340L521 339L517 340L514 340L515 344L513 345L511 346L507 346L503 343L498 344L494 343L490 343L485 344L480 349L474 351L471 354L470 356L470 360L470 363L471 365L469 370L468 374L468 382L467 384L468 387L470 390L471 395L475 399L476 402L478 405L484 406L487 409L492 407L496 407L500 406L504 405L508 402L509 399L509 394L514 391L520 390L525 390L529 389L530 393L527 397L526 400L526 404L524 408L522 407L523 409L522 412L522 415L521 418L519 420L518 422L520 422L523 423L526 422L530 422L532 422L535 421L538 422L541 421L543 422L546 423L549 425L550 427L551 431L549 433L549 435L549 437L549 441L548 444L547 447L548 450L550 453L552 455L554 458L556 460L559 461L561 462L563 462L566 460L569 459L571 457L574 458L577 458L580 459L582 461L584 463L587 463L591 459L593 458L595 452L598 449L601 449L606 448L611 445L613 444L616 441L619 443L618 445L615 447L617 450L616 453L614 456L616 460L619 460L620 456L618 454L618 450L625 447L624 445L626 443L628 447L632 447L636 450L641 452L647 451L650 454L655 455L658 453L665 451L672 451L667 453L669 455L674 456L678 459L679 463L682 463L684 464L688 466L691 470L691 473L697 476L699 478L706 479L711 478L717 479L723 481L729 486L730 488L733 491L737 501L740 502L740 506L736 511L737 512L747 513L748 519L752 515L759 517L769 521L771 524L770 527L777 526L788 529L797 528L805 533L812 539L817 541L821 541L824 543L825 550L826 554L824 563L821 567L813 575L810 581L805 586L802 590L803 601L801 610L801 614L799 616L798 623L792 631L791 637L786 639L785 643L779 643L770 645L766 647L760 649L753 654L748 659L747 663L748 667L747 672L746 675L742 678L736 688L731 693L727 695L724 701L720 704L718 708L711 711L707 710L704 710L699 708L695 708L692 705L691 708L698 713L698 717L701 719L701 722L695 729L687 732L676 733L669 733L671 736L669 741L670 743L667 745L661 746L656 744L654 746L654 751L658 753L661 751L663 754L658 756L653 759L652 765L651 768L646 768L641 771L640 775L645 780L651 781L649 786L642 789L638 796L633 798L631 801L633 807L636 810L634 810L629 809L626 811L621 813L620 818L618 818L611 817L605 813L598 809L596 806L597 802L595 799L594 789L596 783L602 779L594 777L599 772L601 763L607 765L610 753L607 752L605 759L601 758L603 750L605 739L607 735L606 730L605 723L608 723L611 714L615 705L618 696L616 688L618 683L617 676L621 669L622 658L623 646L625 634L625 624L624 616L618 613L617 611L606 605L596 599L592 595L589 591L585 582L580 571L574 560L572 557L570 553L566 549L562 547L564 544L561 539L563 535L567 531L570 527L569 525L567 527L563 525L564 518L567 514L569 510L568 508L572 506L575 504L577 502L576 499L578 497L581 497L583 493L585 490L583 489L584 485L583 480L583 474L581 471L579 469L578 466L577 462L574 461L571 461L570 463L568 465L566 466L569 469L567 471L564 471L563 468L560 468L559 466L557 465L553 465L549 464L548 462L547 459L544 458L542 456L540 458L537 455L536 453L535 450L534 447L532 445L531 443L528 441L525 439L526 436L524 437L521 437L516 435L513 435L509 433L505 433L502 432L499 429L493 423L490 421L485 420L482 420L478 422L475 423L471 421L466 420L461 418L457 417L450 414L446 412L441 410L435 408L433 405L427 402L424 399L423 396L424 394L425 390L423 388L423 385L421 382L416 377L410 372L407 369L402 366L402 362L399 360L396 357L395 354L392 353L388 350L386 347L382 341L380 337L376 332L371 331L370 333L371 336L372 340L374 343L378 347L380 348L381 350L383 354L384 355L385 357L389 360L391 366L393 368L394 371L394 374L397 374L400 377L402 379L399 382L397 379L393 375L389 373L386 371L386 367L385 364L382 362L379 360L376 359L373 358L369 354L372 354L374 352L375 349L370 345L367 344L365 340L363 337L360 332L358 327L357 324L353 321L350 320L347 318L345 317L339 316L337 312L332 306L327 298L325 295L320 290L319 286L316 283L318 278L317 273L316 269L318 263L319 253L318 245L316 241L315 238L324 239L327 244L327 238L325 233L313 228L309 225L299 223L296 218L297 214L289 212L288 207L282 203L281 200L278 198L273 196L272 191L264 187L261 181L256 181L247 181L240 179L228 173L223 172L213 170L205 171L194 168L187 166L181 167L182 171L179 171L172 172L167 174L161 175L160 172L163 167L169 165L160 167L156 170L148 174L152 177L147 181L140 184L135 185L133 188L124 191L123 193L116 196L112 195L107 197L101 199L96 201L87 202L92 199L97 197L104 194L111 193L113 191L121 188L127 184L128 180L131 177L124 179L119 180L115 177L114 179L112 176L106 178L103 178L102 175L103 173L99 171L92 172L87 169L83 168L83 165L79 162L81 159L86 156L88 153L92 152L96 153L101 151L105 151L109 149L108 147L105 146L109 143L106 143L100 145L94 145L86 145L77 144L75 142L68 138L76 136L88 133L93 133L92 136L104 136L100 132L93 130L89 127L83 125L75 123L78 120L89 120L96 117L97 115L103 112L108 111L119 109L124 109L133 106L142 107L146 110L148 109L158 109L166 111L172 111L184 113L195 113L200 114L207 113L216 115L222 115L233 117L242 120L247 120L252 118L259 116L268 117L276 114L286 113L290 115L294 114L295 111L299 112L309 117L316 113L317 117L324 116L326 115L333 115L342 117L355 119L363 120L368 120L376 123L368 126L378 127L394 126L399 125L405 129L411 126L405 123L409 121L416 121L420 121L425 122L430 125L437 125L447 127L456 126L464 126L463 123L468 122L477 124L477 129L481 125L485 125L488 119L482 116L475 113L476 107L482 103L490 104L496 106L503 113L498 115L509 117ZM375 96L372 99L384 97L392 100L399 97L404 99L409 104L411 102L407 96L412 95L418 96L424 99L428 104L430 108L439 111L450 114L449 116L440 117L443 119L441 121L431 120L421 118L415 119L404 121L387 122L379 122L376 119L369 118L363 119L356 114L360 113L369 112L377 113L384 112L373 110L361 111L353 111L350 109L363 106L355 106L345 105L350 101L353 98L369 95L375 96ZM430 94L425 98L416 94L425 93L430 94ZM590 96L584 98L578 97L572 98L564 95L567 92L580 93L590 96ZM532 96L536 99L541 95L556 92L565 98L565 102L576 100L581 98L594 101L602 104L602 106L613 105L619 109L633 111L638 113L643 118L633 121L646 125L655 126L663 131L672 132L670 136L660 142L653 140L644 134L637 135L636 138L642 142L650 144L652 146L656 151L654 155L647 154L633 149L641 154L647 158L632 157L620 154L613 151L615 150L607 147L598 144L582 147L577 145L581 140L592 140L603 140L601 138L603 135L611 129L609 127L607 125L598 122L587 120L590 119L584 115L579 115L575 113L572 115L561 115L541 114L529 112L520 111L515 109L521 107L513 107L511 101L515 96L521 94L536 92L532 96ZM453 92L460 93L470 92L471 94L466 97L475 99L474 104L464 107L459 106L455 104L441 99L453 98L446 95L453 92ZM1841 96L1832 96L1821 95L1825 92L1832 92L1840 94ZM494 98L488 102L481 102L478 97L478 94L481 92L486 90L498 90L509 92L501 97L494 98ZM339 106L324 109L321 106L308 103L310 101L314 97L319 93L313 89L333 88L341 90L355 90L361 92L367 94L360 95L346 99L339 103L339 106ZM1881 85L1875 87L1866 87L1855 84L1857 83L1867 83L1881 85ZM491 85L488 88L480 87L473 86L476 83L484 82L489 84L491 85ZM1849 82L1845 86L1824 86L1815 88L1803 84L1806 80L1814 79L1829 79L1849 82ZM464 76L468 78L468 81L466 85L456 86L450 85L450 82L441 82L441 78L447 78L455 76L463 76ZM408 78L411 81L416 80L422 80L423 83L419 85L400 86L386 89L377 89L388 84L362 85L354 84L362 79L367 77L383 79L394 82L404 83L395 77L401 75L406 76L408 78ZM1351 110L1348 110L1329 109L1328 107L1318 105L1317 102L1323 101L1322 98L1334 93L1328 92L1342 87L1340 85L1353 82L1372 78L1391 77L1401 75L1412 74L1416 77L1412 78L1392 81L1374 84L1357 89L1348 95L1339 100L1340 105L1351 110ZM485 73L492 75L503 75L508 77L506 79L513 81L517 82L524 82L533 83L542 81L553 81L562 81L569 83L570 86L566 87L558 89L551 88L534 89L523 89L513 88L498 86L496 83L496 80L490 78L478 77L471 75L474 73L485 73ZM363 70L362 75L358 77L352 77L342 79L333 80L325 79L335 75L346 71L355 71L363 70ZM490 71L488 71L477 71L487 69L491 70ZM397 70L387 72L378 70L383 68L391 67L399 68L397 70ZM1165 69L1152 71L1142 70L1146 69L1142 67L1154 66L1156 68L1165 69ZM400 65L393 66L384 66L390 63L393 64L400 65ZM479 68L470 69L466 68L463 66L463 63L470 64L474 64L480 66L479 68ZM455 66L457 69L448 68L438 66L426 66L431 64L424 63L424 61L435 62L450 64L455 66ZM1622 67L1590 69L1600 61L1605 61L1609 61L1623 64L1622 67ZM1128 59L1147 63L1132 65L1129 69L1124 70L1121 75L1115 75L1102 72L1107 70L1099 68L1088 63L1083 59L1099 57L1102 59L1110 59L1112 57L1121 57L1128 59ZM1169 55L1180 57L1171 60L1155 60L1138 59L1129 58L1123 55L1140 53L1149 55L1154 53L1169 55ZM1315 54L1307 55L1302 55L1295 57L1289 55L1292 54L1279 54L1290 53L1299 52L1303 53L1309 52L1317 53L1315 54ZM1593 63L1580 64L1564 62L1555 60L1550 56L1543 55L1557 51L1570 50L1581 53L1594 58L1593 63ZM529 59L536 61L528 62L517 67L507 67L496 66L490 64L494 60L484 60L477 59L474 56L478 53L482 52L488 51L485 50L498 50L506 53L515 54L524 55L529 59ZM634 39L650 40L662 40L672 42L658 46L644 47L639 48L651 48L638 52L629 53L619 58L607 59L604 60L586 61L594 61L590 62L595 65L590 67L581 69L578 71L570 73L581 74L566 79L551 77L534 78L526 77L515 77L514 74L525 73L522 69L525 68L541 71L533 67L524 66L528 64L538 63L540 61L532 58L529 55L545 56L550 56L558 54L546 54L526 54L516 52L511 50L504 48L503 46L511 45L518 45L529 44L538 42L545 42L551 44L555 41L563 40L573 39L590 39L593 39L610 38L622 39L634 39ZM870 37L905 41L895 44L873 44L843 44L845 45L866 45L883 47L894 45L898 47L892 50L907 48L934 46L951 47L955 50L931 54L928 55L910 56L923 56L916 60L912 64L912 70L919 74L910 74L901 76L911 79L912 84L906 84L914 89L901 90L908 92L906 94L898 95L890 95L897 99L897 101L886 99L883 101L891 102L898 105L900 110L890 111L886 109L879 106L881 109L874 112L889 113L897 113L882 118L866 122L849 124L843 124L837 127L829 133L817 137L813 137L806 138L798 140L793 143L793 147L790 151L780 155L783 160L780 165L777 170L769 170L761 166L749 166L744 163L740 157L730 150L727 146L727 141L719 136L721 132L717 130L723 123L731 121L733 119L735 114L728 116L725 117L720 118L713 116L713 112L715 109L720 109L732 111L722 107L717 105L711 106L706 104L713 99L709 97L705 93L698 87L691 85L691 82L675 79L663 79L648 79L634 79L628 77L618 74L633 72L644 72L620 70L607 68L608 66L629 63L650 60L652 58L637 56L642 54L662 50L670 49L668 47L681 45L699 44L716 44L722 46L737 43L751 45L759 46L771 47L757 44L758 42L777 39L797 39L804 37L824 36L870 37Z", "w": 2048, "h": 1024};
+
+const D2R = Math.PI / 180, TAU = Math.PI * 2, FOV = 32;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const html = document.documentElement;
+const canvas = document.getElementById('scene');
+
+/* ---------- Places ---------- */
+const AP = {
+  KUL: [2.74, 101.7, 'Kuala Lumpur'], DMK: [13.91, 100.61, 'Bangkok'], CGK: [-6.13, 106.66, 'Jakarta'], MNL: [14.51, 121.02, 'Manila'], PNH: [11.55, 104.84, 'Phnom Penh'],
+  SIN: [1.36, 103.99], PEN: [5.3, 100.27], BKI: [5.94, 116.05], KCH: [1.48, 110.35], HKT: [8.11, 98.31], CNX: [18.77, 98.96], DPS: [-8.75, 115.17], SUB: [-7.38, 112.79],
+  CEB: [10.31, 123.98], HKG: [22.31, 113.91], TPE: [25.08, 121.23], NRT: [35.77, 140.39], ICN: [37.46, 126.44], PVG: [31.14, 121.81], CAN: [23.39, 113.3],
+  PER: [-31.94, 115.97], SYD: [-33.94, 151.18], MEL: [-37.67, 144.84, 'Melbourne'], DEL: [28.56, 77.1], CMB: [7.18, 79.88], JED: [21.68, 39.16], LHR: [51.47, -0.45, 'London']
+};
+const HUBS = ['KUL', 'DMK', 'CGK', 'MNL', 'PNH'];
+const SIDE = { KUL: 'l', DMK: 'l', CGK: 'l', MNL: 'r', PNH: 'r', LHR: 'l', MEL: 'r' };
+const ROUTES = [
+  ['KUL', 'SIN'], ['KUL', 'PEN'], ['KUL', 'BKI'], ['KUL', 'KCH'], ['KUL', 'HKT'], ['KUL', 'DPS'], ['KUL', 'CGK'], ['KUL', 'DMK'], ['KUL', 'MNL'], ['KUL', 'PNH'],
+  ['KUL', 'HKG'], ['KUL', 'TPE'], ['KUL', 'NRT'], ['KUL', 'ICN'], ['KUL', 'PVG'], ['KUL', 'PER'], ['KUL', 'SYD'], ['KUL', 'MEL'], ['KUL', 'DEL'], ['KUL', 'CMB'], ['KUL', 'JED'],
+  ['DMK', 'CNX'], ['DMK', 'HKT'], ['DMK', 'HKG'], ['DMK', 'NRT'], ['DMK', 'ICN'], ['DMK', 'CAN'], ['DMK', 'SIN'],
+  ['CGK', 'DPS'], ['CGK', 'SUB'], ['CGK', 'SIN'], ['CGK', 'PER'], ['MNL', 'CEB'], ['MNL', 'TPE'], ['MNL', 'ICN'], ['MNL', 'HKG'], ['PNH', 'SIN'], ['PNH', 'DMK'],
+  ['KUL', 'LHR']
+];
+const EDU = new Set(['KUL-LHR', 'KUL-MEL']);
+
+/* Career fixes on the chart plane: radius, bearing (deg), height. */
+const CAREER = [
+  ['MELBA', '2017', 'University of Melbourne', 2.0, 200, -0.55],
+  ['PWCAU', '2020', 'PwC, assurance', 2.35, 240, -0.4],
+  ['LONDN', '2022', 'City, University of London', 2.7, 280, -0.22],
+  ['EYKUL', '2024', 'EY, AI engineering', 3.0, 318, -0.02],
+  ['NVAPC', '2026', 'NV5 and RTM', 3.3, 356, 0.16],
+  ['CITAG', '2026', 'CitaGlobal, architecture', 3.55, 30, 0.32],
+  ['REVOP', 'Now', 'AirAsia, Revenue AI', 3.85, 64, 0.5]
+];
+const NEXT = [5.6, 104, 0.95];
+
+const ll = (lat, lon, r = 1) => new THREE.Vector3(Math.sin(lon * D2R) * Math.cos(lat * D2R) * r, Math.sin(lat * D2R) * r, Math.cos(lon * D2R) * Math.cos(lat * D2R) * r);
+const polar = (r, deg, y) => new THREE.Vector3(Math.sin(deg * D2R) * r, y, Math.cos(deg * D2R) * r);
+
+/* Stations: where the orb sits (viewport fractions), camera distance, tilt, the longitude
+   and latitude the globe turns to face, the chart's yaw and which labels show. */
+const STATIONS = [
+  { fx: 0.7, fy: 0.5, dist: 1, tilt: 0.38, lon: 112, lat: 12, yaw: 0.2, show: 'hubs' },
+  { fx: 0.5, fy: 0.52, dist: 0.5, tilt: 0.2, lon: 106, lat: 8, yaw: 0.5, show: 'hubs' },
+  { fx: 0.5, fy: 0.52, dist: 1.12, tilt: 0.62, lon: 120, lat: 5, yaw: 0.84, show: 'career' },
+  { fx: 0.5, fy: 0.5, dist: 1.08, tilt: 1.22, lon: 108, lat: 18, yaw: 0.9, show: '' },
+  { fx: 0.5, fy: 0.55, dist: 1.6, tilt: 0.78, lon: 95, lat: 4, yaw: 1.6, show: '' },
+  { fx: 0.5, fy: 0.5, dist: 0.8, tilt: 0.28, lon: 72, lat: 5, yaw: 2.0, show: 'edu' },
+  { fx: 0.36, fy: 0.5, dist: 0.95, tilt: 0.5, lon: 102, lat: 6, yaw: -0.17, show: 'next' }
+];
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  html.classList.add('no-webgl');
+}
+
+if (renderer) {
+  window.__orbReady = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#090705');
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 400);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.62;
+
+  const key = new THREE.DirectionalLight('#ffe2b0', 0.75); key.position.set(-6, 5, 1); scene.add(key);
+  const rim = new THREE.PointLight('#ff3a2a', 1.6, 10, 1.6); rim.position.set(2.2, -1.4, -1.6); scene.add(rim);
+  scene.add(new THREE.AmbientLight('#3a2a18', 0.6));
+
+  /* ---------- Globe maps: brass with engraved coastlines ---------- */
+  function globeMaps() {
+    const W = 2048, H = 1024;
+    const make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
+    const [colC, col] = make(), [bumpC, bump] = make(), [roughC, rough] = make();
+    const land = new Path2D(WORLD.d);
+    const wrap = (ctx, fn) => { for (const dx of [-W / 4, W * 0.75]) { ctx.save(); ctx.translate(dx, 0); fn(ctx); ctx.restore(); } };
+    const xOf = (lon) => (((lon + 90) / 360) % 1 + 1) % 1 * W, yOf = (lat) => (90 - lat) / 180 * H;
+
+    col.fillStyle = '#b8873c'; col.fillRect(0, 0, W, H);
+    bump.fillStyle = '#7a7a7a'; bump.fillRect(0, 0, W, H);
+    rough.fillStyle = '#4a4a4a'; rough.fillRect(0, 0, W, H);
+    // Ocean: fine engraved hatching.
+    for (let y = 0; y < H; y += 5) {
+      col.fillStyle = 'rgba(70,42,12,0.16)'; col.fillRect(0, y, W, 1.2);
+      bump.fillStyle = '#6c6c6c'; bump.fillRect(0, y, W, 1.2);
+    }
+    // Land: raised, satin, stippled.
+    wrap(col, (c) => { c.fillStyle = '#ddb468'; c.fill(land); });
+    wrap(bump, (c) => { c.fillStyle = '#a4a4a4'; c.fill(land); });
+    wrap(rough, (c) => { c.fillStyle = '#b4b4b4'; c.fill(land); });
+    const stip = document.createElement('canvas'); stip.width = W; stip.height = H; const sc = stip.getContext('2d');
+    for (let i = 0; i < 26000; i++) { sc.fillStyle = Math.random() < 0.5 ? 'rgba(90,56,16,0.35)' : 'rgba(255,236,190,0.35)'; sc.fillRect(Math.random() * W, Math.random() * H, 1.6, 1.6); }
+    for (const dx of [-W / 4, W * 0.75]) { col.save(); col.translate(dx, 0); col.clip(land); col.translate(-dx, 0); col.drawImage(stip, 0, 0); col.restore(); }
+    // Coastlines cut as grooves.
+    wrap(col, (c) => { c.strokeStyle = '#3e2708'; c.lineWidth = 2.2; c.stroke(land); });
+    wrap(bump, (c) => { c.strokeStyle = '#2a2a2a'; c.lineWidth = 3; c.stroke(land); });
+    // Graticule and tropics.
+    const line = (ctx, style, w, dash, fn) => { ctx.strokeStyle = style; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); fn(ctx); ctx.stroke(); ctx.setLineDash([]); };
+    for (const [ctx, style] of [[col, 'rgba(62,39,8,0.55)'], [bump, '#4a4a4a']]) {
+      line(ctx, style, 1.4, [], (c) => { for (let lat = -75; lat <= 75; lat += 15) { c.moveTo(0, yOf(lat)); c.lineTo(W, yOf(lat)); } for (let lon = -180; lon < 180; lon += 15) { c.moveTo(xOf(lon), 0); c.lineTo(xOf(lon), H); } });
+      line(ctx, style, 2, [10, 8], (c) => { for (const lat of [23.44, -23.44]) { c.moveTo(0, yOf(lat)); c.lineTo(W, yOf(lat)); } });
+      line(ctx, style, 3, [], (c) => { c.moveTo(0, yOf(0) - 4); c.lineTo(W, yOf(0) - 4); c.moveTo(0, yOf(0) + 4); c.lineTo(W, yOf(0) + 4); });
+    }
+    // Equator tick band.
+    for (let lon = -180; lon < 180; lon += 2.5) {
+      const long = Math.round(lon / 2.5) % 6 === 0;
+      col.fillStyle = 'rgba(62,39,8,0.6)'; col.fillRect(xOf(lon) - 0.8, yOf(0) - (long ? 12 : 8), 1.6, long ? 24 : 16);
+      bump.fillStyle = '#3a3a3a'; bump.fillRect(xOf(lon) - 0.8, yOf(0) - (long ? 12 : 8), 1.6, long ? 24 : 16);
+    }
+    const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
+    return { map: tex(colC, true), bump: tex(bumpC), rough: tex(roughC) };
+  }
+
+  /* ---------- Globe ---------- */
+  const orb = new THREE.Group(); scene.add(orb);           // positioned and tilted by the station
+  const chart = new THREE.Group(); orb.add(chart);         // the hologram plane, yawed by the station
+  const globe = new THREE.Group(); orb.add(globe);         // turns to face a longitude
+  const maps = globeMaps();
+  const globeMat = new THREE.MeshStandardMaterial({ map: maps.map, bumpMap: maps.bump, bumpScale: 1.6, roughnessMap: maps.rough, roughness: 1, metalness: 1, color: '#ffffff' });
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), globeMat));
+
+  // Brass armillary rings.
+  const brass = new THREE.MeshStandardMaterial({ color: '#d8a650', metalness: 1, roughness: 0.32 });
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.022, 20, 220), brass); ringA.rotation.x = Math.PI / 2; orb.add(ringA);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.012, 16, 220), brass); orb.add(ringB);
+  const pinGeo = new THREE.CylinderGeometry(0.018, 0.026, 0.12, 20);
+  const pinN = new THREE.Mesh(pinGeo, brass); pinN.position.y = 1.03; globe.add(pinN);
+  const pinS = new THREE.Mesh(pinGeo, brass); pinS.position.y = -1.03; pinS.rotation.x = Math.PI; globe.add(pinS);
+
+  /* ---------- Hologram materials ---------- */
+  const RED = new THREE.Color('#ff3b2c');
+  const uniformsShared = { uTime: { value: 0 }, uOpen: { value: 0 } };
+
+  function arcMaterial({ speed, phase, dash = 0, bright = 1 }) {
+    return new THREE.ShaderMaterial({
+      uniforms: { ...uniformsShared, uDraw: { value: 0 }, uSpeed: { value: speed }, uPhase: { value: phase }, uBright: { value: bright }, uDash: { value: dash }, uColor: { value: RED } },
+      vertexShader: `varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform float uTime,uDraw,uSpeed,uPhase,uBright,uDash; uniform vec3 uColor; varying float vU;
+        void main(){
+          if (vU > uDraw) discard;
+          float p = fract(vU - uTime*uSpeed - uPhase);
+          float head = pow(smoothstep(0.7, 1.0, p), 3.0) * step(p, 0.995);
+          float dash = uDash > 0.0 ? step(0.5, fract(vU*uDash - uTime*0.4)) : 1.0;
+          float ends = smoothstep(0.0, 0.05, vU) * smoothstep(1.0, 0.95, vU);
+          float tip = uDraw < 1.0 ? (1.0 - smoothstep(uDraw, uDraw - 0.03, vU)) * 2.0 : 0.0;
+          vec3 c = uColor * (0.26 * dash + head * 2.6 + tip);
+          gl_FragColor = vec4(c * uBright * ends, 1.0);
+        }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+  }
+
+  function ringMaterial({ alpha = 0.5, dashes = 0, duty = 0.5, inner = 0, outer = 1 }) {
+    return new THREE.ShaderMaterial({
+      uniforms: { ...uniformsShared, uAlpha: { value: alpha }, uDashes: { value: dashes }, uDuty: { value: duty }, uColor: { value: RED } },
+      vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform float uAlpha,uDashes,uDuty,uOpen,uTime; uniform vec3 uColor; varying vec3 vP;
+        void main(){
+          float a = atan(vP.z + vP.y, vP.x) / 6.28318 + 0.5;
+          float d = uDashes > 0.0 ? step(fract(a * uDashes + uTime*0.004), uDuty) : 1.0;
+          gl_FragColor = vec4(uColor * uAlpha * d * uOpen, 1.0);
+        }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+  }
+
+  /* ---------- Route arcs and flights ---------- */
+  const slerp = (a, b, t) => { const w = a.angleTo(b); if (w < 1e-5) return a.clone(); return a.clone().multiplyScalar(Math.sin((1 - t) * w) / Math.sin(w)).add(b.clone().multiplyScalar(Math.sin(t * w) / Math.sin(w))); };
+  const arcs = [];
+  ROUTES.forEach(([a, b], i) => {
+    const A = AP[a], B = AP[b];
+    const va = ll(A[0], A[1]), vb = ll(B[0], B[1]);
+    const w = va.angleTo(vb);
+    const h = 0.03 + w * 0.26;
+    const pts = [];
+    for (let k = 0; k <= 48; k++) { const t = k / 48; pts.push(slerp(va, vb, t).normalize().multiplyScalar(1.006 + h * Math.sin(Math.PI * t))); }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const id = `${a}-${b}`;
+    const edu = EDU.has(id);
+    const mat = arcMaterial({ speed: 0.09 + (i % 5) * 0.018, phase: (i * 0.137) % 1, bright: id === 'KUL-LHR' ? 0 : 1 });
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, Math.round(w * 90)), edu ? 0.006 : 0.0042, 5, false), mat);
+    globe.add(mesh);
+    arcs.push({ id, curve, mat, edu, start: 0.08 + (i / ROUTES.length) * 0.5, flies: i % 3 === 0 && id !== 'KUL-LHR' });
+  });
+
+  // Small jets that ride the head of every third route.
+  const jetGeo = (() => {
+    const g = new THREE.BufferGeometry();
+    const v = [0, 0, 1.4, -0.18, 0, -1, 0.18, 0, -1, 0, 0, 0.2, -1.1, 0, -0.35, 1.1, 0, -0.35, 0, 0, -0.6, -0.45, 0, -1.05, 0.45, 0, -1.05, 0, 0, -0.5, 0, 0.45, -1.05, 0, 0, -1.05];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
+  })();
+  const flyers = arcs.filter((a) => a.flies);
+  const jets = new THREE.InstancedMesh(jetGeo, new THREE.MeshBasicMaterial({ color: '#ffd9c8', side: THREE.DoubleSide }), flyers.length);
+  jets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  jets.frustumCulled = false;
+  globe.add(jets);
+
+  // Hub beacons.
+  const hubMat = ringMaterial({ alpha: 1.4 });
+  const hubs = HUBS.map((code) => {
+    const [lat, lon] = AP[code];
+    const p = ll(lat, lon, 1.004);
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.028, 40), hubMat);
+    m.position.copy(p); m.lookAt(p.clone().multiplyScalar(2)); globe.add(m);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshBasicMaterial({ color: '#ffb7a6' }));
+    dot.position.copy(p.clone().multiplyScalar(1.001)); dot.lookAt(p.clone().multiplyScalar(2)); globe.add(dot);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.14, 6), new THREE.MeshBasicMaterial({ color: '#ff6a55', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    beam.position.copy(ll(lat, lon, 1.07)); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()); globe.add(beam);
+    return { code, ring: m, local: p };
+  });
+
+  /* ---------- The chart plane: range rings, bearings, sweep, career course ---------- */
+  const flat = (geo) => { geo.rotateX(-Math.PI / 2); return geo; };
+  const addRing = (r, w, opts) => { const m = new THREE.Mesh(flat(new THREE.RingGeometry(r - w / 2, r + w / 2, 256)), ringMaterial(opts)); chart.add(m); return m; };
+  addRing(1.42, 0.012, { alpha: 0.9 });
+  addRing(1.52, 0.05, { alpha: 0.55, dashes: 180, duty: 0.35 });
+  [2.2, 3.0, 3.85, 4.75].forEach((r, i) => addRing(r, 0.008, { alpha: 0.42 - i * 0.05, dashes: i % 2 ? 0 : 140, duty: 0.55 }));
+  addRing(5.8, 0.012, { alpha: 0.4 });
+  addRing(5.95, 0.12, { alpha: 0.32, dashes: 360, duty: 0.18 });
+  addRing(6.12, 0.006, { alpha: 0.3 });
+
+  // Spokes every 30°.
+  {
+    const pos = [], alpha = [];
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU, s = Math.sin(a), c = Math.cos(a), w = 0.004;
+      const r0 = 1.6, r1 = 5.8;
+      const quad = [[r0, -w], [r1, -w], [r1, w], [r0, -w], [r1, w], [r0, w]];
+      for (const [r, o] of quad) { pos.push(s * r + c * o, 0, c * r - s * o); alpha.push(r === r0 ? 0.0 : 0.38); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alpha, 1));
+    chart.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: { ...uniformsShared, uColor: { value: RED } },
+      vertexShader: `attribute float aAlpha; varying float vA; void main(){ vA = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 uColor; uniform float uOpen; varying float vA; void main(){ gl_FragColor = vec4(uColor * vA * uOpen, 1.0); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    })));
+  }
+
+  // Radar sweep: a trailing wedge that turns once every 8 seconds.
+  const sweep = new THREE.Mesh(flat(new THREE.CircleGeometry(5.8, 200)), new THREE.ShaderMaterial({
+    uniforms: { ...uniformsShared, uColor: { value: RED } },
+    vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform float uTime,uOpen; uniform vec3 uColor; varying vec3 vP;
+      void main(){
+        float r = length(vP.xz);
+        float a = atan(vP.z, vP.x);
+        float s = mod(uTime * 0.785, 6.28318);
+        float d = mod(s - a, 6.28318);
+        float trail = exp(-d * 5.0) * 0.035 + smoothstep(0.012, 0.0, d) * 0.1;
+        float m = smoothstep(1.45, 1.8, r) * smoothstep(5.8, 5.2, r);
+        gl_FragColor = vec4(uColor * trail * m * uOpen, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  }));
+  chart.add(sweep);
+
+  // Dust in the plane and the far star field.
+  function points(count, fn, size, color) {
+    const pos = new Float32Array(count * 3), seed = new Float32Array(count);
+    for (let i = 0; i < count; i++) { const p = fn(i); pos.set([p.x, p.y, p.z], i * 3); seed[i] = Math.random(); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    return new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms: { ...uniformsShared, uSize: { value: size * renderer.getPixelRatio() }, uColor: { value: new THREE.Color(color) } },
+      vertexShader: `attribute float aSeed; uniform float uSize,uTime; varying float vA;
+        void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv;
+          vA = 0.45 + 0.55 * sin(uTime * (0.6 + aSeed) + aSeed * 40.0);
+          gl_PointSize = uSize * (0.5 + aSeed) * (12.0 / -mv.z); }`,
+      fragmentShader: `uniform vec3 uColor; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(uColor * vA * smoothstep(0.5, 0.0, d), 1.0); }`,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+  }
+  chart.add(points(900, () => { const r = 1.6 + Math.pow(Math.random(), 0.7) * 5, a = Math.random() * TAU; return new THREE.Vector3(Math.sin(a) * r, (Math.random() - 0.5) * 0.25, Math.cos(a) * r); }, 1.6, '#ff6b52'));
+  const stars = points(2600, () => { const v = new THREE.Vector3().randomDirection().multiplyScalar(60 + Math.random() * 40); return v; }, 9, '#f3e3c2');
+  scene.add(stars);
+
+  // Career course: a spiral outward through seven fixes, then dashed into the unknown.
+  const fixPts = CAREER.map(([, , , r, deg, y]) => polar(r, deg, y));
+  const courseCurve = new THREE.CatmullRomCurve3(fixPts, false, 'centripetal');
+  const courseMat = arcMaterial({ speed: 0.06, phase: 0, bright: 1.25 });
+  chart.add(new THREE.Mesh(new THREE.TubeGeometry(courseCurve, 240, 0.014, 8, false), courseMat));
+  const nextPt = polar(...NEXT);
+  const lastFix = fixPts[fixPts.length - 1];
+  const nextCurve = new THREE.QuadraticBezierCurve3(lastFix, lastFix.clone().lerp(nextPt, 0.5).add(new THREE.Vector3(0, 0.25, 0)).multiplyScalar(1.05), nextPt);
+  const nextMat = arcMaterial({ speed: 0.05, phase: 0.5, dash: 16, bright: 1 });
+  chart.add(new THREE.Mesh(new THREE.TubeGeometry(nextCurve, 80, 0.01, 6, false), nextMat));
+  const fixMarks = fixPts.concat([nextPt]).map((p, i) => {
+    const g = new THREE.Group(); g.position.copy(p); chart.add(g);
+    g.add(new THREE.Mesh(flat(new THREE.RingGeometry(0.1, 0.115, 64)), ringMaterial({ alpha: 1.1 })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffc2b2' })));
+    const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, Math.abs(p.y) + 0.001, 6), new THREE.MeshBasicMaterial({ color: '#ff5a46', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    drop.position.y = -p.y / 2; g.add(drop);
+    const foot = new THREE.Mesh(flat(new THREE.RingGeometry(0.05, 0.058, 40)), ringMaterial({ alpha: 0.6 })); foot.position.y = -p.y; g.add(foot);
+    return g;
+  });
+
+  // Airport code band orbiting the globe.
+  const band = (() => {
+    const c = document.createElement('canvas'); c.width = 4096; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, 4096, 128);
+    x.fillStyle = '#fff'; x.strokeStyle = '#fff';
+    x.font = '600 52px Georgia, serif'; x.textBaseline = 'middle';
+    const codes = Object.keys(AP);
+    let px = 20;
+    for (let i = 0; px < 4060; i++) {
+      const code = codes[i % codes.length];
+      x.globalAlpha = HUBS.includes(code) ? 1 : 0.55;
+      x.fillText(code, px, 66); px += x.measureText(code).width + 22;
+      x.globalAlpha = 0.7; x.fillRect(px, 30, 3, 70); px += 26;
+    }
+    x.globalAlpha = 0.8; x.fillRect(0, 6, 4096, 3); x.fillRect(0, 119, 4096, 3);
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+  })();
+  const bandMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.07, 256, 1, true), new THREE.ShaderMaterial({
+    uniforms: { ...uniformsShared, uMap: { value: band }, uColor: { value: RED } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uColor; uniform float uOpen; varying vec2 vUv; void main(){ float v = texture2D(uMap, vec2(vUv.x * 2.0, vUv.y)).r; gl_FragColor = vec4(uColor * v * 1.4 * uOpen, 1.0); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  }));
+  orb.add(bandMesh);
+
+  /* ---------- Labels ---------- */
+  const fixLayer = document.getElementById('fixes');
+  const labels = [];
+  const addLabel = (group, html, cls, anchor, local, side = 'r') => { const el = document.createElement('div'); el.className = `fix ${cls}${side === 'l' ? ' fix--l' : ''}`; el.innerHTML = html; fixLayer.appendChild(el); labels.push({ el, group, anchor, local, side }); };
+  hubs.forEach((h) => addLabel('hubs', `<b>${h.code}</b>${AP[h.code][2]}`, h.code === 'KUL' ? '' : 'fix--minor', globe, h.local.clone().multiplyScalar(1.01), SIDE[h.code]));
+  CAREER.forEach(([id, yr, name], i) => addLabel('career', `<b>${id}</b>${yr}<i>${name}</i>`, 'fix--career', chart, fixPts[i].clone().add(new THREE.Vector3(0, 0.18, 0))));
+  addLabel('edu', `<b>LHR</b>MSc Data Science, 2022–24<i>City, University of London</i>`, '', globe, ll(51.47, -0.45, 1.02), 'l');
+  addLabel('edu', `<b>MEL</b>Bachelor of Commerce, 2017–19<i>University of Melbourne</i>`, '', globe, ll(-37.67, 144.84, 1.02), 'r');
+  addLabel('edu', `<b>KUL</b>Home port`, '', globe, ll(2.74, 101.7, 1.02), 'r');
+  addLabel('next', `<b>REVOP</b>Now<i>AirAsia, Revenue AI</i>`, 'fix--career', chart, fixPts[6].clone().add(new THREE.Vector3(0, 0.18, 0)));
+  addLabel('next', `<b>NEXT</b>The route ahead<i>Your heading?</i>`, 'fix--career', chart, nextPt.clone().add(new THREE.Vector3(0, 0.18, 0)));
+
+  /* ---------- Post-processing ---------- */
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.45, 0.86);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  /* ---------- Journey ---------- */
+  const passages = [...document.querySelectorAll('main > .passage')];
+  const cards = [...document.querySelectorAll('main > .sheet')];
+  let pSpans = [], cSpans = [], journey = 0, covered = false, bands = [];
+  const measure = () => {
+    pSpans = passages.map((p) => [p.offsetTop, p.offsetHeight]);
+    cSpans = cards.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight]);
+  };
+  const onScroll = () => {
+    const y = scrollY, V = innerHeight;
+    let j = 0;
+    for (const [top, h] of pSpans) j += clamp01((y - top + 0.7 * V) / Math.max(h - 0.3 * V, 0.3 * V));
+    journey = j;
+    covered = false;
+    bands = [];
+    cards.forEach((card, i) => {
+      const [top, bottom] = cSpans[i];
+      const rel = top - y, relB = bottom - y;
+      if (rel <= 100 && relB >= V) covered = true;
+      if (relB > 0 && rel < V) bands.push([rel - 40, relB + 40]);
+      if (reduced) return;
+      const rise = smooth(clamp01((V - rel) / (0.7 * V)));
+      const lift = smooth(clamp01((0.6 * V - relB) / (0.6 * V)));
+      const s = 0.94 + 0.06 * rise - 0.06 * lift;
+      card.style.transformOrigin = lift > 0 ? '50% 100%' : '50% 0';
+      card.style.transform = `scale(${s.toFixed(4)})`;
+      card.style.opacity = (0.35 + 0.65 * rise - 0.75 * lift).toFixed(3);
+    });
+  };
+
+  /* ---------- Interaction ---------- */
+  let drag = null, dragLon = 0, dragVel = 0;
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, lon: dragLon, t: performance.now() }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-dragging'); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const next = drag.lon + (e.clientX - drag.x) * 0.25;
+    dragVel = (next - dragLon) * 0.6; dragLon = next;
+  });
+  const end = () => { drag = null; canvas.classList.remove('is-dragging'); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  /* ---------- Frame ---------- */
+  let W = 1, H = 1;
+  const resize = () => {
+    W = innerWidth; H = document.querySelector('.sky').clientHeight;
+    renderer.setSize(W, H, false);
+    composer.setSize(W, H);
+    bloom.resolution.set(W, H);
+    camera.aspect = W / H;
+    measure(); onScroll();
+  };
+  addEventListener('resize', resize);
+  addEventListener('scroll', onScroll, { passive: true });
+
+  const cur = { ...STATIONS[0] };
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href')));
+  const bearingOut = document.getElementById('bearing'), hubsOut = document.getElementById('hubs'), routesOut = document.getElementById('routes');
+  const plan = [...document.querySelectorAll('.leg')];
+
+  const start = performance.now() + (reduced ? -10000 : 700);
+  let last = performance.now(), lastRender = 0;
+  const navEl = document.querySelector('.nav');
+  const v3 = new THREE.Vector3(), camPos = new THREE.Vector3(), m4 = new THREE.Matrix4();
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+
+  function stationAt(j) {
+    const i = Math.min(STATIONS.length - 2, Math.floor(j)), t = smooth(clamp01(j - i));
+    const a = STATIONS[i], b = STATIONS[i + 1];
+    const mix = {};
+    for (const k of ['fx', 'fy', 'dist', 'tilt', 'lon', 'lat', 'yaw']) mix[k] = lerp(a[k], b[k], t);
+    mix.show = t < 0.5 ? a.show : b.show;
+    mix.edu = (a.show === 'edu' ? 1 - t : 0) + (b.show === 'edu' ? t : 0);
+    return mix;
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (covered && now - lastRender < 33) return;
+    lastRender = now;
+    const time = now / 1000;
+    const open = reduced ? 1 : clamp01((now - start) / 3200);
+    const openE = 1 - Math.pow(1 - open, 3);
+
+    // Ease toward the scroll station.
+    const target = stationAt(Math.min(journey, STATIONS.length - 1));
+    const k = reduced ? 1 : 1 - Math.pow(0.0015, dt);
+    for (const key of ['fx', 'fy', 'dist', 'tilt', 'lon', 'lat', 'yaw', 'edu']) cur[key] = lerp(cur[key] ?? target[key], target[key], k);
+    cur.show = target.show;
+    pointer.x = lerp(pointer.x, pointer.tx, 1 - Math.pow(0.02, dt)); pointer.y = lerp(pointer.y, pointer.ty, 1 - Math.pow(0.02, dt));
+    if (!drag) { dragLon += dragVel; dragVel *= Math.pow(0.04, dt); dragLon *= Math.pow(0.7, dt); }
+
+    // Layout: on narrow screens the orb sits in the band above the copy.
+    const stacked = W < 1100;
+    const fx = stacked ? 0.5 : cur.fx;
+    const fy = stacked ? lerp((navEl.offsetHeight + 0.26 * H) / H, cur.fy, clamp01(journey)) : cur.fy;
+    const screenR = stacked ? Math.min(W * 0.34, H * 0.2) : Math.min(H * 0.26, W * 0.2);
+    const dist = 1.42 / (Math.tan(FOV * D2R / 2) * (screenR / (H / 2))) * cur.dist;
+    camera.setViewOffset(W, H, (0.5 - fx) * W, (0.5 - fy) * H, W, H);
+    const tilt = cur.tilt + pointer.y * 0.06;
+    const yawCam = pointer.x * 0.12;
+    camPos.set(Math.sin(yawCam) * Math.cos(tilt), Math.sin(tilt), Math.cos(yawCam) * Math.cos(tilt)).multiplyScalar(dist);
+    camera.position.copy(camPos); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+
+    // The globe turns the station's longitude toward the camera; the chart yaws on its own.
+    globe.rotation.order = 'XYZ';
+    globe.rotation.y = -(cur.lon - dragLon) * D2R;
+    globe.rotation.x = cur.lat * D2R - cur.tilt;
+    chart.rotation.y = cur.yaw + (reduced ? 0 : Math.sin(time * 0.05) * 0.15);
+    ringA.rotation.y = lerp(0.9, 0, openE); ringA.rotation.x = Math.PI / 2 + lerp(0.6, 0, openE);
+    ringB.rotation.y = time * 0.05 + lerp(1.4, 0, openE); ringB.rotation.z = 0.41;
+    bandMesh.rotation.y = -time * 0.03;
+    bandMesh.scale.setScalar(lerp(0.85, 1, openE));
+    chart.scale.setScalar(lerp(0.55, 1, openE));
+
+    uniformsShared.uTime.value = time;
+    uniformsShared.uOpen.value = openE;
+    let drawn = 0;
+    for (const a of arcs) {
+      a.mat.uniforms.uDraw.value = clamp01((open * 1.25 - a.start) / 0.35) * 1.0001;
+      if (a.mat.uniforms.uDraw.value > 0.99 && a.id !== 'KUL-LHR') drawn++;
+      const base = a.id === 'KUL-LHR' ? 0 : 1;
+      a.mat.uniforms.uBright.value = a.edu ? lerp(base, 2.4, cur.edu) : lerp(1, 0.3, cur.edu);
+    }
+    courseMat.uniforms.uDraw.value = clamp01((open - 0.45) / 0.5) * 1.0001;
+    nextMat.uniforms.uDraw.value = clamp01((open - 0.85) / 0.15) * 1.0001;
+    fixMarks.forEach((g, i) => { const s = clamp01((open - 0.45 - i * 0.06) / 0.12); g.scale.setScalar(Math.max(0.001, s)); g.children[0].scale.setScalar(1 + Math.sin(time * 2 + i) * 0.08); });
+    hubs.forEach((h, i) => h.ring.scale.setScalar(1 + ((time * 0.6 + i * 0.2) % 1) * 1.6));
+    hubMat.uniforms.uAlpha.value = 1.4;
+
+    // Jets ride the comet head of their routes.
+    flyers.forEach((a, i) => {
+      const u = ((time * a.mat.uniforms.uSpeed.value + a.mat.uniforms.uPhase.value) % 1 + 1) % 1;
+      const vis = a.mat.uniforms.uDraw.value > 0.99 && u > 0.04 && u < 0.96;
+      const p = a.curve.getPointAt(u), tng = a.curve.getTangentAt(u);
+      Y.copy(p).normalize(); Z.copy(tng).normalize(); X.crossVectors(Y, Z).normalize(); Y.crossVectors(Z, X);
+      m4.makeBasis(X, Y, Z).scale(v3.setScalar(vis ? 0.026 : 0)).setPosition(p);
+      jets.setMatrixAt(i, m4);
+    });
+    jets.instanceMatrix.needsUpdate = true;
+
+    orb.updateMatrixWorld(true);
+    composer.render();
+
+    // Labels.
+    const showLabels = !covered && open > 0.6;
+    const center = new THREE.Vector3().setFromMatrixPosition(orb.matrixWorld);
+    for (const L of labels) {
+      v3.copy(L.local).applyMatrix4(L.anchor.matrixWorld);
+      let want = showLabels && cur.show === L.group;
+      if (L.anchor === globe) {
+        const n = v3.clone().sub(center).normalize(), toCam = camera.position.clone().sub(v3).normalize();
+        if (n.dot(toCam) < 0.04) want = false;
+      }
+      v3.project(camera);
+      if (v3.z > 1) want = false;
+      const x = (v3.x * 0.5 + 0.5) * W, y = (-v3.y * 0.5 + 0.5) * H;
+      if (x < 12 || x > W - 12 || y < 80 || y > H - 40) want = false;
+      for (const [a, b] of bands) if (y > a && y < b) want = false;
+      L.el.style.transform = L.side === 'l' ? `translate(calc(${(x - 12).toFixed(1)}px - 100%), ${(y - 11).toFixed(1)}px)` : `translate(${(x + 12).toFixed(1)}px, ${(y - 11).toFixed(1)}px)`;
+      L.el.style.opacity = want ? 1 : 0;
+    }
+
+    // Hero readouts.
+    const bearing = ((Math.round(cur.lon - dragLon) % 360) + 360) % 360;
+    bearingOut.textContent = `${String(bearing).padStart(3, '0')}°`;
+    hubsOut.textContent = `${Math.min(5, Math.round(openE * 5))}/5`;
+    routesOut.textContent = String(drawn);
+  }
+
+  /* Active nav mark and reached waypoints. */
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.target.classList.contains('leg') && e.isIntersecting) e.target.classList.add('is-reached');
+      if (e.isIntersecting && sections.includes(e.target)) navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`));
+    }
+  }, { rootMargin: '-40% 0px -45% 0px' });
+  plan.forEach((l) => io.observe(l));
+  sections.forEach((s) => s && io.observe(s));
+
+  resize();
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
