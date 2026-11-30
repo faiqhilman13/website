@@ -10,8 +10,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400..800;1,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a golden-hour sky fixed behind the page holds a 3D paper route map that unfolds,
-   pops up its routes and launches paper planes; paper sheets rise over it section by section. */
+/* Layout: a golden-hour sky holds a 3D paper route map that unfolds, pops up its routes and
+   launches paper planes. No section is a sheet: each one is a paper object of its own, laid
+   on the sky at its own angle (overlapping postcards, an open passport, aerogrammes, tags on a
+   rope, torn tickets, an envelope with the letter half out). A light veil fades the map while
+   you read. */
 :root {
   color-scheme: light;
   --sky-top: #7fb0d6;
@@ -20,223 +23,261 @@
   --ground: #eef3f6;
   --paper: #fbfcfa;
   --paper-2: #f1f4f2;
+  --aero: #dbe6f2;
+  --cover: #6e1420;
   --ink: #18283a;
   --ink-soft: #435468;
-  --ink-faint: #6f7f90;
+  --ink-faint: #66778a;
   --red: #d8192b;
+  --red-deep: #b9101f;
   --blue: #1f4f9a;
   --rule: rgb(24 40 58 / 0.16);
-  --shadow: rgb(31 52 82 / 0.22);
+  --shadow: rgb(31 52 82 / 0.26);
+  --lift: 0 30px 50px -30px var(--shadow), 0 3px 8px rgb(24 40 58 / 0.1);
 
   --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
   --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --gutter: clamp(20px, 5.5vw, 88px);
-  --inset: clamp(8px, 2.2vw, 36px);
   --nav-h: 76px;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 104px; --s7: 160px;
   --airmail: repeating-linear-gradient(135deg, var(--red) 0 14px, var(--paper) 14px 22px, var(--blue) 22px 36px, var(--paper) 36px 44px);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); background: var(--ground); }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); background: var(--ground); scrollbar-color: var(--ink-faint) var(--ground); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.62; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-::selection { background: rgb(216 25 43 / 0.2); }
-a { color: inherit; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.62; overflow-x: clip; caret-color: var(--red); -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(216 25 43 / 0.2); color: var(--ink); }
+a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--red); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 500; }
 p { margin: 0; }
-ul, ol { margin: 0; padding: 0; list-style: none; }
+ul, ol, dl { margin: 0; padding: 0; list-style: none; }
+dd { margin: 0; }
 .wrap { width: 100%; max-width: calc(1220px + 2 * var(--gutter)); margin-inline: auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
-.eyebrow { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
-.stripe { height: 6px; width: 120px; background: var(--airmail); background-size: 62px 6px; border-radius: 1px; }
+.mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 
 /* ---------- Nav ---------- */
-.nav { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top, 0px); background: rgb(251 252 250 / 0.9); border-bottom: 1px solid var(--rule); }
-.nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; background: var(--airmail); background-size: 62px 3px; opacity: 0.9; }
-.nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: 24px; }
+.nav { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top, 0px); background: rgb(251 252 250 / 0.92); border-bottom: 1px solid var(--rule); }
+.nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: var(--s3); }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: 0.02em; white-space: nowrap; }
 .brand svg { width: 34px; height: 34px; flex: none; }
 .nav-links { display: flex; gap: clamp(14px, 2.2vw, 34px); margin-left: auto; }
 .nav-links a { font-family: var(--font-display); font-weight: 500; text-decoration: none; color: var(--ink-soft); padding-block: 6px; position: relative; }
 .nav-links a:hover, .nav-links a.is-active { color: var(--ink); }
 .nav-links a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--red); }
-.btn { display: inline-flex; align-items: center; gap: 12px; height: 50px; padding: 0 24px; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background .2s, color .2s, border-color .2s, translate .2s; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 12px; height: 50px; padding: 0 24px; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background .2s, color .2s, translate .2s; white-space: nowrap; }
 .btn svg { width: 20px; height: 20px; }
 .btn-red { background: var(--red); color: #fff; }
-.btn-red:hover { background: #b9101f; translate: 0 -1px; }
+.btn-red:hover { background: var(--red-deep); translate: 0 -1px; }
 .btn-ink { border-color: var(--ink); color: var(--ink); background: rgb(251 252 250 / 0.6); }
 .btn-ink:hover { background: var(--ink); color: var(--paper); }
 .nav .btn { height: 42px; padding: 0 18px; font-size: 0.9375rem; }
 @media (max-width: 960px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
 
-/* ---------- Sky ---------- */
+/* ---------- Sky and veil ---------- */
 .sky { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden;
-  background:
-    radial-gradient(60% 40% at 18% 78%, rgb(255 214 170 / 0.75), transparent 70%),
-    radial-gradient(40% 30% at 85% 12%, rgb(255 255 255 / 0.5), transparent 70%),
-    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-low) 100%); }
+  background: radial-gradient(60% 40% at 18% 78%, rgb(255 214 170 / 0.75), transparent 70%), radial-gradient(40% 30% at 85% 12%, rgb(255 255 255 / 0.5), transparent 70%), linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-low) 100%); }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
 #scene.is-dragging { cursor: grabbing; }
+.veil { position: fixed; inset: 0; height: 100lvh; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(120% 90% at 50% 45%, rgb(240 244 246 / 0.84), rgb(236 240 242 / 0.94)); }
 
 /* ---------- Page stack ---------- */
 main { position: relative; z-index: 1; pointer-events: none; }
-main a, main button, .sheet, .hero-copy { pointer-events: auto; }
-.passage { height: 110svh; }
-@media (max-width: 899px) { .passage { height: 85svh; } }
+main a, main button, .chapter, .hero-copy { pointer-events: auto; }
+.passage { height: 105svh; }
+@media (max-width: 899px) { .passage { height: 80svh; } }
+.chapter { position: relative; padding-block: var(--s6) var(--s7); }
+.chapter h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.6rem, 1.3rem + 3.6vw, 4.6rem); line-height: 0.98; letter-spacing: -0.03em; }
+.chapter h2 em { font-style: italic; font-weight: 600; color: var(--red); }
+.lead { color: var(--ink-soft); max-width: 56ch; margin-top: var(--s3); font-size: 1.125rem; }
 
-/* Hero */
+/* ---------- Hero ---------- */
 .hero { position: relative; min-height: clamp(680px, 100svh, 1100px); display: grid; align-content: center; padding-block: calc(var(--nav-h) + 40px) 80px; }
 .hero-copy { position: relative; display: grid; gap: 24px; max-width: 600px; }
 @media (min-width: 1100px) { .hero::before { content: ""; position: absolute; inset: 0 52% 0 0; background: radial-gradient(75% 60% at 30% 52%, rgb(238 243 246 / 0.75), transparent 72%); pointer-events: none; } }
-.hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 1rem + 5.2vw, 6.4rem); line-height: 0.94; letter-spacing: -0.035em; }
+.hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 1rem + 5.2vw, 6rem); line-height: 0.94; letter-spacing: -0.035em; }
 .hero h1 em { font-style: italic; font-weight: 600; color: var(--red); }
-.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--font-display); font-size: 1.125rem; font-weight: 500; }
-.byline span + span::before { content: "✈"; margin-right: 14px; color: var(--red); font-size: 0.9em; }
-.lede { font-size: 1.1875rem; color: var(--ink-soft); max-width: 46ch; }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-family: var(--font-display); font-size: 1.125rem; font-weight: 500; }
+.byline svg { width: 22px; height: 22px; color: var(--red); }
+.hero .lede { font-size: 1.1875rem; color: var(--ink-soft); max-width: 46ch; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-note { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); letter-spacing: 0.04em; }
+.hero-note { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); letter-spacing: 0.04em; }
 @media (max-width: 1099px) {
   .hero { display: block; min-height: 0; padding-block: calc(var(--nav-h) + 52svh) 0; }
   .hero-copy { max-width: none; padding-block: 40px 56px; }
   .hero .wrap { background: linear-gradient(180deg, transparent, rgb(238 243 246 / 0.92) 60px, var(--ground)); }
 }
 
-/* Sheets */
-.sheet {
-  position: relative; isolation: isolate;
-  width: min(1560px, calc(100% - 2 * var(--inset)));
-  margin-inline: auto;
-  padding-block: clamp(72px, 8vw, 124px);
-  background: rgb(251 252 250 / 0.94);
-  border-radius: 6px;
-  box-shadow: 0 40px 80px -40px var(--shadow), 0 0 0 1px rgb(24 40 58 / 0.06);
-  transform-origin: 50% 0;
-  will-change: transform, opacity;
-}
-.sheet-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 68px); max-width: 860px; }
-.sheet-head h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.2rem, 1.2rem + 3vw, 4rem); line-height: 1; letter-spacing: -0.03em; }
-.sheet-head h2 em { font-style: italic; font-weight: 600; color: var(--red); }
-.sheet-head p:not(.eyebrow) { color: var(--ink-soft); max-width: 60ch; }
-
-/* Postcard (about) */
-.postcard { display: grid; grid-template-columns: minmax(0, 1.2fr) 1px minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding: clamp(26px, 3.5vw, 48px); background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 24px 50px -30px var(--shadow); rotate: -0.4deg; }
-.postcard .divider { background: var(--rule); }
-.message { display: grid; gap: 1em; color: var(--ink-soft); font-size: 1.0625rem; }
-.message strong { color: var(--ink); font-weight: 600; }
-.message .sign { font-family: var(--font-display); font-style: italic; font-size: 1.4rem; color: var(--blue); }
-.address { display: grid; grid-template-rows: auto 1fr; gap: 26px; }
-.address-top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
-.postmark { width: 128px; height: 92px; color: var(--blue); flex: none; }
-.stamp, .mini { --perf: radial-gradient(circle at 5px 5px, transparent 3.2px, #000 3.7px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box;
-  -webkit-mask: var(--perf); mask: var(--perf); }
-.stamp { position: relative; width: 104px; flex: none; padding: 6px; background: var(--paper); filter: drop-shadow(0 2px 3px rgb(24 40 58 / 0.18)); }
+/* ---------- Shared paper bits ---------- */
+.stamp { --perf: radial-gradient(circle at 5px 5px, transparent 3.2px, #000 3.7px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box;
+  position: relative; width: 104px; flex: none; padding: 6px; background: var(--paper); -webkit-mask: var(--perf); mask: var(--perf); }
+.stamp-wrap { filter: drop-shadow(0 2px 3px rgb(24 40 58 / 0.2)); flex: none; }
 .stamp-in { display: grid; place-items: center; gap: 2px; aspect-ratio: 4 / 5; background: var(--red); color: #fff; font-family: var(--font-display); text-align: center; padding: 6px; }
 .stamp-in svg { width: 46px; height: 46px; }
 .stamp-in b { font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; }
-.lines { display: grid; align-content: end; gap: 0; }
-.lines p { border-bottom: 1px solid var(--rule); padding: 10px 2px 6px; font-family: var(--font-display); font-size: 1.0625rem; }
-.lines p span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-faint); margin-right: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
-.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); margin-top: clamp(32px, 4vw, 48px); }
-.mini { padding: 6px; background: var(--paper); filter: drop-shadow(0 3px 5px rgb(24 40 58 / 0.16)); }
-.mini > div { display: grid; gap: 4px; padding: 16px 14px 14px; border: 1.5px solid currentColor; min-height: 100%; }
-.mini:nth-child(odd) { color: var(--red); rotate: -1.2deg; } .mini:nth-child(even) { color: var(--blue); rotate: 1deg; }
-.mini b { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.5rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.mini span { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
-@media (max-width: 899px) { .postcard { grid-template-columns: minmax(0, 1fr); rotate: 0deg; } .postcard .divider { height: 1px; } .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Passport (experience) */
-.passport { position: relative; display: grid; gap: 0; padding: clamp(10px, 2vw, 22px); border-radius: 10px; background: var(--guilloche, none) center / 520px auto, #f4f7f6; border: 1px solid var(--rule); }
-.visa { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: clamp(20px, 3.4vw, 48px); padding: clamp(26px, 3.4vw, 44px) clamp(16px, 2.6vw, 36px); border-bottom: 1px dashed rgb(24 40 58 / 0.22); }
-.visa:last-child { border-bottom: 0; }
-.visa .ink { width: 12.5rem; height: auto; mix-blend-mode: multiply; }
-.visa-body { display: grid; gap: 12px; min-width: 0; align-content: start; }
-.visa-date { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.visa-date .now { color: var(--red); display: inline-flex; align-items: center; gap: 6px; }
-.visa-date .now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-.visa h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); line-height: 1.05; letter-spacing: -0.02em; }
-.visa .role { font-family: var(--font-display); font-style: italic; font-size: 1.15rem; color: var(--blue); }
-.visa p.rem { color: var(--ink-soft); }
-.visa ul { display: grid; gap: 8px; }
-.visa li { position: relative; padding-left: 22px; color: var(--ink-soft); }
-.visa li::before { content: ""; position: absolute; left: 2px; top: 0.66em; width: 10px; height: 0; border-top: 2px dotted var(--red); }
-.visa .figs { display: flex; flex-wrap: wrap; gap: 14px 34px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--rule); }
-.visa .figs div { display: grid; gap: 0; }
-.visa .figs dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
-.visa .figs dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) { .visa { grid-template-columns: minmax(0, 1fr); } .visa .ink { width: 9rem; } }
+/* ---------- About: two postcards ---------- */
+.postcards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: var(--s5); }
+.pc-front, .pc-back { grid-row: 1; box-shadow: var(--lift); }
+.pc-front { grid-column: 1 / 8; rotate: -4deg; position: relative; z-index: 1; align-self: start; aspect-ratio: 3 / 2; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr; padding: clamp(18px, 2.4vw, 30px);
+  background: linear-gradient(180deg, #9cc3e0 0%, #f3d5b3 70%, #f7c08c 100%); border: 10px solid var(--paper); }
+.greet { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.1rem, 0.8rem + 0.9vw, 1.6rem); color: var(--blue); }
+.big { display: grid; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(2.6rem, 1rem + 5vw, 5.4rem); line-height: 0.86; letter-spacing: -0.01em; color: var(--red);
+  text-shadow: 1px 1px 0 var(--blue), 2px 2px 0 var(--blue), 3px 3px 0 var(--blue), 4px 4px 0 var(--blue), 5px 5px 0 var(--blue); -webkit-text-stroke: 1.5px var(--paper); paint-order: stroke fill; }
+.skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; display: block; }
+.facts { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px clamp(14px, 2vw, 24px); font-family: var(--font-mono); font-size: clamp(0.625rem, 0.55rem + 0.25vw, 0.75rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); background: var(--ink); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.pc-back { grid-column: 6 / 13; margin-top: clamp(120px, 14vw, 200px); rotate: 1.8deg; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.25fr) 1px minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); padding: clamp(22px, 3vw, 40px); background: var(--paper); }
+.pc-back .divider { background: var(--rule); }
+.message { display: grid; gap: 0.9em; color: var(--ink-soft); font-size: 1rem; }
+.message strong { color: var(--ink); font-weight: 600; }
+.message .sign { font-family: var(--font-display); font-style: italic; font-size: 1.4rem; color: var(--blue); }
+.address { display: grid; grid-template-rows: auto 1fr; gap: var(--s3); }
+.address-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.postmark { width: 118px; height: 86px; color: var(--blue); flex: none; }
+.lines { display: grid; align-content: end; }
+.lines p { border-bottom: 1px solid var(--rule); padding: 10px 2px 6px; font-family: var(--font-display); font-size: 1rem; }
+.lines p span { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-faint); margin-right: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+@media (max-width: 999px) {
+  .postcards { grid-template-columns: minmax(0, 1fr); }
+  .pc-front { grid-column: 1; width: min(100%, 560px); rotate: -2.5deg; }
+  .pc-back { grid-column: 1; grid-row: 2; margin-top: -24px; rotate: 1.2deg; grid-template-columns: minmax(0, 1fr); }
+  .pc-back .divider { height: 1px; }
+}
+@media (max-width: 600px) { .pc-front { aspect-ratio: auto; min-height: 330px; border-width: 8px; } .pc-back { margin-top: 18px; } }
 
-/* Postcards (projects) */
-.cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px); }
-.pc { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(24px, 3vw, 38px); background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 22px 44px -30px var(--shadow); }
-.pc:nth-child(1) { rotate: -0.6deg; } .pc:nth-child(2) { rotate: 0.5deg; }
-.pc .corner { position: absolute; top: 18px; right: 18px; width: 74px; }
-.pc .corner .stamp-in { aspect-ratio: 1; background: var(--blue); }
-.pc .corner .stamp-in svg { width: 30px; height: 30px; }
-.pc .meta { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); padding-right: 90px; }
-.pc h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 1.3rem + 1.1vw, 2.4rem); line-height: 1.05; letter-spacing: -0.02em; padding-right: 90px; }
-.pc .role { font-family: var(--font-display); font-style: italic; color: var(--blue); font-size: 1.1rem; }
-.pc p { color: var(--ink-soft); }
-.pc .figs { display: flex; flex-wrap: wrap; gap: 12px 32px; padding-top: 12px; border-top: 1px solid var(--rule); }
-.pc .figs dt { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
-.pc .figs dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.1; }
-.pc a { font-family: var(--font-mono); font-size: 0.875rem; color: var(--blue); overflow-wrap: anywhere; text-underline-offset: 4px; }
-@media (max-width: 899px) { .cards2 { grid-template-columns: minmax(0, 1fr); } .pc { rotate: 0deg !important; } }
+/* ---------- Experience: an open passport ---------- */
+.passport { display: grid; gap: clamp(36px, 5vw, 64px); margin-top: var(--s5); }
+.spread { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; border-radius: 18px; background: var(--cover); box-shadow: var(--lift); }
+.spread:nth-child(odd) { rotate: -0.7deg; margin-right: 3%; }
+.spread:nth-child(even) { rotate: 0.6deg; margin-left: 3%; }
+.spread::after { content: ""; position: absolute; top: 7px; bottom: 7px; left: 50%; width: 44px; translate: -50% 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(24 40 58 / 0.14) 46%, rgb(24 40 58 / 0.24) 50%, rgb(24 40 58 / 0.14) 54%, transparent); }
+.page { position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; padding: clamp(24px, 3vw, 44px); background: var(--guilloche, none) center / 520px auto, #f3f6f5; }
+.page:first-child { border-radius: 12px 3px 3px 12px; }
+.page:last-child { border-radius: 3px 12px 12px 3px; }
+.page-head { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.page .ink { position: absolute; top: clamp(30px, 4vw, 50px); right: clamp(10px, 2vw, 24px); width: clamp(7rem, 9vw, 9.5rem); height: auto; mix-blend-mode: multiply; pointer-events: none; }
+.page .when { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding-right: 8.5rem; margin-top: 8px; }
+.page .now { color: var(--red); display: inline-flex; align-items: center; gap: 6px; }
+.page .now svg { width: 10px; height: 10px; }
+.page h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); line-height: 1.05; letter-spacing: -0.02em; padding-right: 8.5rem; }
+.page .role { font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: var(--blue); padding-right: 6rem; }
+.page p.rem { color: var(--ink-soft); font-size: 1rem; }
+.page ul { display: grid; gap: 8px; }
+.page li { position: relative; padding-left: 22px; color: var(--ink-soft); font-size: 1rem; }
+.page li::before { content: ""; position: absolute; left: 2px; top: 0.7em; width: 10px; border-top: 2px dotted var(--red); }
+.page .figs { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--rule); }
+.page .figs dd { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) {
+  .spread { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .spread:nth-child(n) { margin-inline: 0; rotate: 0deg; }
+  .spread::after { display: none; }
+  .page:first-child, .page:last-child { border-radius: 12px; }
+  .page .ink { width: 6rem; top: 34px; }
+  .page .when, .page h3 { padding-right: 6rem; } .page .role { padding-right: 0; }
+}
 
-/* Luggage tags (skills) */
-.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(28px, 3vw, 40px) clamp(18px, 2.4vw, 30px); align-items: start; }
-.tag-wrap { position: relative; padding-top: 34px; transform-origin: 50% 0; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1); }
-.tag-wrap:nth-child(3n+1) { rotate: -1.4deg; } .tag-wrap:nth-child(3n+2) { rotate: 0.8deg; } .tag-wrap:nth-child(3n) { rotate: -0.4deg; }
-.tag-wrap:hover { rotate: 2.4deg; }
-.tag-wrap > svg { position: absolute; top: 0; left: 50%; width: 60px; height: 52px; translate: -50% 0; color: var(--ink-faint); overflow: visible; }
-.tag { position: relative; display: grid; gap: 10px; padding: 46px 22px 22px; background: var(--paper); border: 1px solid var(--rule);
-  clip-path: polygon(22% 0, 78% 0, 100% 34px, 100% 100%, 0 100%, 0 34px);
-  -webkit-mask: radial-gradient(circle at 50% 20px, transparent 7px, #000 7.5px); mask: radial-gradient(circle at 50% 20px, transparent 7px, #000 7.5px);
-  box-shadow: inset 0 -6px 0 var(--tag, var(--red)); }
-.tag .code { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
-.tag .code b { font-family: var(--font-display); font-weight: 700; font-size: 3.2rem; line-height: 0.9; letter-spacing: -0.02em; color: var(--tag, var(--red)); }
-.tag .code span { font-family: var(--font-mono); font-size: 0.75rem; text-align: right; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
-.tag h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
-.tag ul { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag li { font-family: var(--font-display); font-size: 0.9375rem; padding: 2px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper-2); }
-.tag .bars { height: 26px; color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .tag-wrap { transition: none; } .tag-wrap:hover { rotate: inherit; } }
+/* ---------- Projects: aerogrammes ---------- */
+.aeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); margin-top: var(--s5); align-items: start; }
+.aero-wrap { filter: drop-shadow(0 26px 26px rgb(31 52 82 / 0.22)) drop-shadow(0 2px 3px rgb(31 52 82 / 0.12)); }
+.aero-wrap:nth-child(1) { rotate: -1.6deg; }
+.aero-wrap:nth-child(2) { rotate: 1.8deg; margin-top: var(--s6); }
+.aero { --f: clamp(34px, 4vw, 48px); --n: 26px; position: relative; display: grid; gap: 14px; align-content: start; background: var(--aero);
+  padding: calc(var(--f) + 30px) calc(var(--f) + 26px) calc(var(--f) + 40px);
+  clip-path: polygon(var(--f) var(--f), calc(var(--f) + var(--n)) 0, calc(100% - var(--f) - var(--n)) 0, calc(100% - var(--f)) var(--f), 100% calc(var(--f) + var(--n)), 100% calc(100% - var(--f) - var(--n)), calc(100% - var(--f)) calc(100% - var(--f)), 50% 100%, var(--f) calc(100% - var(--f)), 0 calc(100% - var(--f) - var(--n)), 0 calc(var(--f) + var(--n))); }
+.aero::before { content: ""; position: absolute; inset: var(--f); border: 1.5px dashed rgb(31 79 154 / 0.38); pointer-events: none; }
+.aero .flap { position: absolute; top: calc(var(--f) * 0.3); left: 0; right: 0; text-align: center; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; color: var(--blue); text-transform: uppercase; }
+.aero .flap-b { top: auto; bottom: calc(var(--f) * 0.35); }
+.aero .stamp-wrap { position: absolute; top: calc(var(--f) + 14px); right: calc(var(--f) + 14px); }
+.aero .stamp { width: 74px; }
+.aero .stamp-in { aspect-ratio: 1; background: var(--blue); }
+.aero .stamp-in svg { width: 30px; height: 30px; }
+.aero .meta, .aero h3 { padding-right: 84px; }
+.aero h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 1.3rem + 1.2vw, 2.6rem); line-height: 1.02; letter-spacing: -0.02em; }
+.aero .role { font-family: var(--font-display); font-style: italic; color: var(--blue); font-size: 1.1rem; }
+.aero p:not(.meta):not(.role):not(.flap) { color: var(--ink-soft); }
+.aero .figs { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 12px; border-top: 1px dashed rgb(31 79 154 / 0.3); }
+.aero .figs dd { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.1; }
+.aero a { font-family: var(--font-mono); font-size: 0.875rem; color: var(--blue); overflow-wrap: anywhere; }
+@media (max-width: 899px) { .aeros { grid-template-columns: minmax(0, 1fr); } .aero-wrap:nth-child(2) { margin-top: 0; } .aero-wrap:nth-child(n) { rotate: 0deg; } }
 
-/* Tickets (education) */
-.tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px); }
-.ticket { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 22px 44px -30px var(--shadow); overflow: hidden; }
-.ticket-main { padding: 24px 26px; display: grid; gap: 10px; }
-.ticket .legs { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; letter-spacing: -0.01em; line-height: 1; }
-.ticket .legs svg { width: 46px; height: 14px; color: var(--red); flex: none; }
+/* ---------- Skills: tags on a rope ---------- */
+.lines-of-tags { display: grid; gap: var(--s4); margin-top: var(--s5); }
+.rope-row { position: relative; display: flex; justify-content: space-around; align-items: start; gap: var(--s3); padding-inline: 2%; }
+.rope-row > svg.rope { position: absolute; left: 0; top: 0; width: 100%; height: 120px; overflow: visible; pointer-events: none; }
+.tag-wrap { position: relative; flex: 0 1 290px; min-width: 0; padding-top: var(--hang, 50px); }
+.tag-wrap::before { content: ""; position: absolute; left: 50%; top: var(--tie, 10px); bottom: calc(100% - var(--hang, 50px) - 20px); border-left: 1.5px solid var(--ink-soft); translate: -50% 0; }
+.tag { position: relative; transform-origin: 50% 20px; rotate: var(--tilt, 0deg); filter: drop-shadow(0 18px 18px rgb(31 52 82 / 0.2)) drop-shadow(0 2px 2px rgb(31 52 82 / 0.12)); }
+.tag-wrap:hover .tag { animation: swing 1.6s cubic-bezier(.2, .7, .3, 1); }
+@keyframes swing { 0% { rotate: var(--tilt, 0deg); } 18% { rotate: calc(var(--tilt, 0deg) + 9deg); } 40% { rotate: calc(var(--tilt, 0deg) - 6deg); } 62% { rotate: calc(var(--tilt, 0deg) + 3deg); } 82% { rotate: calc(var(--tilt, 0deg) - 1deg); } 100% { rotate: var(--tilt, 0deg); } }
+.tag-body { --hole: radial-gradient(circle at 50% 20px, transparent 7px, #000 7.5px);
+  clip-path: polygon(22% 0, 78% 0, 100% 40px, 100% 100%, 0 100%, 0 40px); -webkit-mask: var(--hole); mask: var(--hole); background: var(--paper); }
+.tag-top { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 10px; padding: 44px 20px 14px; background: var(--tagc, var(--red)); color: var(--paper); }
+.tag-top::before { content: ""; position: absolute; left: 50%; top: 20px; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; border: 2.5px solid rgb(255 255 255 / 0.85); }
+.tag-top b { font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 0.85; letter-spacing: -0.02em; }
+.tag-top span { font-family: var(--font-mono); font-size: 0.6875rem; text-align: right; letter-spacing: 0.08em; text-transform: uppercase; }
+.tag-main { display: grid; gap: 10px; padding: 16px 20px 18px; }
+.tag-main h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.15; }
+.tag-main ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-main li { font-family: var(--font-display); font-size: 0.9375rem; line-height: 1.3; padding: 3px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper-2); }
+.tag-main .bars { height: 24px; width: 100%; color: var(--ink); display: block; }
+@media (prefers-reduced-motion: reduce) { .tag-wrap:hover .tag { animation: none; } }
+
+/* ---------- Education: torn tickets on one route ---------- */
+.voyage { position: relative; margin-top: var(--s5); }
+.voyage > svg { position: absolute; left: 0; right: 0; top: -10px; width: 100%; height: 190px; overflow: visible; pointer-events: none; }
+.tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(60px, 14vw, 240px); padding-top: 150px; }
+.ticket-wrap { filter: drop-shadow(0 22px 22px rgb(31 52 82 / 0.2)) drop-shadow(0 2px 2px rgb(31 52 82 / 0.1)); }
+.ticket-wrap:nth-child(1) { rotate: -2.2deg; }
+.ticket-wrap:nth-child(2) { rotate: 1.6deg; margin-top: 40px; }
+.ticket { --tear: radial-gradient(circle 5px at 0 8px, transparent 98%, #000) 0 0 / 100% 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; background: var(--paper); -webkit-mask: var(--tear); mask: var(--tear); }
+.ticket-main { padding: 22px 22px 22px 28px; display: grid; gap: 8px; }
+.ticket .legs { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 2.3rem; line-height: 1; letter-spacing: -0.01em; }
+.ticket .legs svg { width: 44px; height: 14px; color: var(--red); flex: none; }
 .ticket h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.2; }
 .ticket .role { font-family: var(--font-display); font-style: italic; color: var(--blue); }
-.ticket .meta { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 .ticket-stub { display: grid; place-content: center; gap: 4px; text-align: center; border-left: 2px dashed var(--rule); background: var(--paper-2); padding: 16px 10px; }
-.ticket-stub b { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; line-height: 1.1; }
-.ticket-stub span { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
-@media (max-width: 899px) { .tickets { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 420px) { .ticket { grid-template-columns: minmax(0, 1fr); } .ticket-stub { border-left: 0; border-top: 2px dashed var(--rule); } .ticket .legs { font-size: 2rem; } }
+.ticket-stub b { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.1; }
+@media (max-width: 899px) { .voyage > svg { display: none; } .tickets { grid-template-columns: minmax(0, 1fr); padding-top: 0; gap: var(--s4); } .ticket-wrap:nth-child(2) { margin-top: 0; } }
+@media (max-width: 420px) { .ticket { grid-template-columns: minmax(0, 1fr); } .ticket-stub { border-left: 0; border-top: 2px dashed var(--rule); } .ticket .legs { font-size: 1.9rem; } }
 
-/* Envelope (contact) */
-.envelope { position: relative; max-width: 980px; margin: 0 auto; padding: 14px; background: var(--airmail); background-size: 62px 62px; box-shadow: 0 30px 60px -36px var(--shadow); rotate: -0.3deg; }
-.env-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; padding: clamp(24px, 4vw, 48px); background: var(--paper); }
-.par-avion { align-self: start; display: inline-flex; flex-direction: column; justify-self: start; padding: 6px 14px; border: 2px solid var(--blue); color: var(--blue); font-family: var(--font-display); font-weight: 700; letter-spacing: 0.14em; font-size: 0.8125rem; line-height: 1.3; text-transform: uppercase; }
-.par-avion i { font-style: italic; font-weight: 500; letter-spacing: 0.06em; }
-.env-in .stamp { justify-self: end; }
-.to { grid-column: 1 / -1; display: grid; gap: 0; max-width: 640px; margin-left: auto; width: 100%; }
-.to div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--rule); }
-.to dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
-.to dd { margin: 0; font-family: var(--font-display); font-size: 1.125rem; overflow-wrap: anywhere; }
-.to a { text-decoration-color: var(--red); text-underline-offset: 4px; }
+/* ---------- Contact: envelope with the letter half out ---------- */
+.env { --pocket: clamp(210px, 26vw, 300px); position: relative; display: grid; max-width: 920px; margin: var(--s6) auto 0; }
+.env > * { grid-area: 1 / 1; }
+.env-back { align-self: end; height: var(--pocket); background: var(--airmail); background-size: 62px 62px; box-shadow: var(--lift); position: relative; }
+.env-back::before { content: ""; position: absolute; inset: 12px; background: #e3e9ee; }
+.env-flap { align-self: end; margin-bottom: calc(var(--pocket) - 1px); height: calc(var(--pocket) * 0.55); clip-path: polygon(0 100%, 50% 0, 100% 100%); background: #dfe6ec; }
+.letter { position: relative; z-index: 2; align-self: start; margin: 0 7%; padding: clamp(26px, 4vw, 44px) clamp(22px, 4vw, 48px) calc(var(--pocket) + 30px); background: var(--paper); box-shadow: 0 14px 30px -18px var(--shadow); transition: translate .5s cubic-bezier(.2, .8, .2, 1); display: grid; gap: var(--s2); }
+.env:hover .letter { translate: 0 -14px; }
+.letter .dear { font-family: var(--font-display); font-style: italic; font-size: 1.35rem; color: var(--blue); }
+.letter .body { color: var(--ink-soft); max-width: 56ch; }
+.to { display: grid; margin-top: var(--s1); }
+.to > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 2px; border-bottom: 1px solid var(--rule); }
+.to dd { font-family: var(--font-display); font-size: 1.125rem; overflow-wrap: anywhere; }
+.letter .sign { position: absolute; left: 50%; bottom: calc(var(--pocket) * 0.5 + 6px); translate: -50% 0; font-family: var(--font-display); font-style: italic; font-size: 1.5rem; color: var(--blue); }
 .copy { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .copy:hover { border-color: var(--ink); }
-.env-cta { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
-@media (max-width: 640px) { .env-in { grid-template-columns: minmax(0, 1fr); } .env-in .stamp { justify-self: start; } .to div { grid-template-columns: minmax(0, 1fr) auto; } .to dt { grid-column: 1 / -1; } .envelope { rotate: 0deg; } }
+.letter .btn { justify-self: start; margin-top: var(--s1); }
+.env-front-wrap { z-index: 3; align-self: end; height: var(--pocket); filter: drop-shadow(0 -3px 6px rgb(24 40 58 / 0.14)); pointer-events: none; }
+.env-front { position: relative; height: 100%; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); background: var(--airmail); background-size: 62px 62px; }
+.env-front::before { content: ""; position: absolute; inset: 12px; background: var(--paper); clip-path: polygon(0 0, 50% calc(52% - 6px), 100% 0, 100% 100%, 0 100%); }
+.env-front .par-avion { position: absolute; left: 28px; bottom: 26px; display: inline-flex; flex-direction: column; padding: 6px 14px; border: 2px solid var(--blue); color: var(--blue); font-family: var(--font-display); font-weight: 700; letter-spacing: 0.14em; font-size: 0.8125rem; line-height: 1.3; text-transform: uppercase; }
+.env-front .par-avion i { font-style: italic; font-weight: 500; letter-spacing: 0.06em; }
+.env-front .stamp-wrap { position: absolute; right: 26px; bottom: 22px; }
+@media (max-width: 640px) {
+  .env { --pocket: 170px; }
+  .letter { margin: 0 4%; }
+  .to > div { grid-template-columns: minmax(0, 1fr) auto; } .to dt { grid-column: 1 / -1; }
+  .env-front .stamp-wrap { display: none; }
+}
 
 footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: center; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-soft); }
-
-@media (prefers-reduced-motion: reduce) { .sheet { transform: none !important; opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .letter { transition: none; } .env:hover .letter { translate: none; } }
 </style>
 </head>
 <body>
@@ -249,6 +290,7 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
     <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.1" result="mask"/>
     <feComposite in="d" in2="mask" operator="in"/>
   </filter>
+  <symbol id="plane" viewBox="0 0 46 46"><path d="M6 27 40 10 29 37l-7-9.5z" fill="currentColor"/><path d="M22 27.5 40 10 13 22z" fill="currentColor" opacity=".6"/></symbol>
 </svg>
 
 <header class="nav">
@@ -269,14 +311,14 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
 </header>
 
 <div class="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
+<div class="veil" id="veil" aria-hidden="true"></div>
 
 <main>
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-copy">
-        <div class="stripe" aria-hidden="true"></div>
         <h1 id="hero-title">Every route, <em>forecast.</em></h1>
-        <p class="byline"><span>Faiq Hilman</span><span>Senior AI Engineer, AirAsia</span></p>
+        <p class="byline"><span>Faiq Hilman</span><svg aria-hidden="true"><use href="#plane"/></svg><span>Senior AI Engineer, AirAsia</span></p>
         <p class="lede">I build AI agents that forecast revenue and draft fares for 7 airlines, ~300 direct routes and ~3,000 connecting routes. A person approves every change.</p>
         <div class="cta-row">
           <a class="btn btn-red" href="#experience">Open the passport <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
@@ -289,156 +331,156 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
 
   <div class="passage" aria-hidden="true"></div>
 
-  <section class="sheet" id="about" aria-labelledby="about-title">
+  <section class="chapter" id="about" aria-labelledby="about-title">
     <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">About</p>
-        <h2 id="about-title">A postcard from <em>Kuala Lumpur</em></h2>
-      </div>
-      <article class="postcard">
-        <div class="message">
-          <p>I’m the first and only AI engineer in AirAsia’s revenue department. I report to the head of revenue and own every AI project end to end: agents that <strong>forecast revenue, set fares and manage seat availability</strong> across 7 airlines, with a person approving every change.</p>
-          <p>Before AirAsia I delivered production AI and ERP automation in consulting and enterprise roles. At EY I led <strong>3 production AI applications</strong> on a RM10M+ platform serving 30,000+ users. At CitaGlobal I built an AI agent that migrated <strong>880 projects into Odoo in 3 days</strong>.</p>
-          <p>I work full-stack in Python, TypeScript, .NET/C# and SQL, specialise in RAG, multi-agent orchestration, forecasting and LLM evaluation, and train engineers in agentic coding.</p>
-          <p class="sign">Faiq</p>
-        </div>
-        <div class="divider" aria-hidden="true"></div>
-        <div class="address">
-          <div class="address-top">
-            <svg class="postmark" viewBox="0 0 128 92" aria-hidden="true" style="filter:url(#ink)">
-              <circle cx="46" cy="46" r="40" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="46" cy="46" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
-              <path id="pm-arc" d="M14 46a32 32 0 0 1 64 0" fill="none"/><text font-family="Jost, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="currentColor"><textPath href="#pm-arc" startOffset="50%" text-anchor="middle">KUALA LUMPUR</textPath></text>
-              <text x="46" y="50" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="currentColor">NOV 2026</text>
-              <path d="M86 30q8-5 16 0t16 0M86 42q8-5 16 0t16 0M86 54q8-5 16 0t16 0M86 66q8-5 16 0t16 0" fill="none" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            <div class="stamp"><div class="stamp-in"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M6 27 40 10 29 37l-7-9.5z" fill="#fff"/><path d="M22 27.5 40 10 13 22z" fill="#ffd0d4"/></svg><b>AIRMAIL</b><b>7 AIRLINES</b></div></div>
+      <h2 id="about-title">A postcard from <em>Kuala Lumpur</em></h2>
+      <div class="postcards">
+        <figure class="pc-front" style="margin:0" aria-label="Picture side of the postcard">
+          <p class="greet">Greetings from</p>
+          <p class="big"><span>Kuala</span><span>Lumpur</span></p>
+          <svg class="skyline" viewBox="0 0 600 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="skyline"></svg>
+          <p class="facts"><span>7 airlines</span><span>~300 direct routes</span><span>~3,000 connecting</span><span>US$5B+ a year</span></p>
+        </figure>
+        <article class="pc-back" aria-label="Message side of the postcard">
+          <div class="message">
+            <p>I’m the first and only AI engineer in AirAsia’s revenue department. I report to the head of revenue and own every AI project end to end: agents that <strong>forecast revenue, set fares and manage seat availability</strong> across 7 airlines, with a person approving every change.</p>
+            <p>Before AirAsia I delivered production AI and ERP automation in consulting and enterprise roles. At EY I led <strong>3 production AI applications</strong> on a RM10M+ platform serving 30,000+ users. At CitaGlobal I built an AI agent that migrated <strong>880 projects into Odoo in 3 days</strong>.</p>
+            <p>I work full-stack in Python, TypeScript, .NET/C# and SQL, specialise in RAG, multi-agent orchestration, forecasting and LLM evaluation, and train engineers in agentic coding.</p>
+            <p class="sign">Faiq</p>
           </div>
-          <div class="lines">
-            <p><span>To</span>Recruiters, engineering leads</p>
-            <p><span>&amp;</span>founders building AI</p>
-            <p><span>From</span>Faiq Hilman, Kuala Lumpur</p>
+          <div class="divider" aria-hidden="true"></div>
+          <div class="address">
+            <div class="address-top">
+              <svg class="postmark" viewBox="0 0 128 92" aria-hidden="true" style="filter:url(#ink)">
+                <circle cx="46" cy="46" r="40" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="46" cy="46" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <path id="pm-arc" d="M14 46a32 32 0 0 1 64 0" fill="none"/><text font-family="Jost, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="currentColor"><textPath href="#pm-arc" startOffset="50%" text-anchor="middle">KUALA LUMPUR</textPath></text>
+                <text x="46" y="50" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="currentColor">NOV 2026</text>
+                <path d="M86 30q8-5 16 0t16 0M86 42q8-5 16 0t16 0M86 54q8-5 16 0t16 0M86 66q8-5 16 0t16 0" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <div class="stamp-wrap"><div class="stamp"><div class="stamp-in"><svg aria-hidden="true" style="color:#fff"><use href="#plane"/></svg><b>AIRMAIL</b><b>7 AIRLINES</b></div></div></div>
+            </div>
+            <div class="lines">
+              <p><span>To</span>Recruiters, engineering leads</p>
+              <p><span>&amp;</span>founders building AI</p>
+              <p><span>From</span>Faiq Hilman, Kuala Lumpur</p>
+            </div>
           </div>
-        </div>
-      </article>
-      <div class="stamps" role="list" aria-label="The network I work on">
-        <div class="mini" role="listitem"><div><b>7</b><span>Airlines</span></div></div>
-        <div class="mini" role="listitem"><div><b>~300</b><span>Direct routes</span></div></div>
-        <div class="mini" role="listitem"><div><b>~3,000</b><span>Connecting routes</span></div></div>
-        <div class="mini" role="listitem"><div><b>US$5B+</b><span>Revenue a year</span></div></div>
+        </article>
       </div>
     </div>
   </section>
 
   <div class="passage" aria-hidden="true"></div>
 
-  <section class="sheet" id="experience" aria-labelledby="exp-title">
+  <section class="chapter" id="experience" aria-labelledby="exp-title">
     <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">Experience</p>
-        <h2 id="exp-title">The <em>passport</em> so far</h2>
-        <p>One entry stamp per role, newest first.</p>
-      </div>
+      <h2 id="exp-title">The <em>passport</em> so far</h2>
+      <p class="lead">One entry stamp per role, newest first.</p>
       <div class="passport" id="passport"></div>
     </div>
   </section>
 
   <div class="passage" aria-hidden="true"></div>
 
-  <section class="sheet" id="projects" aria-labelledby="proj-title">
+  <section class="chapter" id="projects" aria-labelledby="proj-title">
     <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">Projects</p>
-        <h2 id="proj-title">Sent from <em>side trips</em></h2>
-        <p>Systems I build on my own time, end to end.</p>
-      </div>
-      <div class="cards2">
-        <article class="pc">
-          <div class="corner stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M15 4a11 11 0 1 0 8 18.6A9 9 0 1 1 15 4z" fill="#fff"/></svg></div></div>
-          <p class="meta">Dec 2025 → in service</p>
-          <h3>IlmuAI</h3>
-          <p class="role">Bilingual Islamic knowledge RAG</p>
-          <p>A cited, bilingual RAG system over the Quran, hadith and fiqh. Hybrid retrieval with pgvector and BM25, cross-encoder reranking and LLM-as-judge validation behind a streaming React UI, deployed with Docker and Caddy on Hetzner.</p>
-          <dl class="figs"><div><dt>Sources</dt><dd>40,000+</dd></div><div><dt>Chunks embedded</dt><dd>250,000+</dd></div></dl>
-        </article>
-        <article class="pc">
-          <div class="corner stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M12 5h6v7h7v6h-7v7h-6v-7H5v-6h7z" fill="#fff"/></svg></div></div>
-          <p class="meta">Aug 2025 · 48-hour hackathon</p>
-          <h3>Health Canvas</h3>
-          <p class="role">AI clinical canvas</p>
-          <p>Placed Top 5 of 150+ as the only solo developer, at a hackathon backed by Malaysia’s Ministry of Health, the National AI Office and AI Tinkerers KL. React, TypeScript, FastAPI, FAISS and GPT-4 extract 15-page medical histories through RAG.</p>
-          <dl class="figs"><div><dt>Placing</dt><dd>Top 5 of 150+</dd></div><div><dt>Extraction accuracy</dt><dd>90%+</dd></div></dl>
-          <a href="https://github.com/faiqhilman13/HospitalCanvas" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13/HospitalCanvas</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <div class="passage" aria-hidden="true"></div>
-
-  <section class="sheet" id="skills" aria-labelledby="skills-title">
-    <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">Skills</p>
-        <h2 id="skills-title">Checked <em>luggage</em></h2>
-        <p>Seven bags, tagged like the hold: a three-letter code and everything packed inside.</p>
-      </div>
-      <div class="tags" id="tags"></div>
-    </div>
-  </section>
-
-  <div class="passage" aria-hidden="true"></div>
-
-  <section class="sheet" id="education" aria-labelledby="edu-title">
-    <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">Education</p>
-        <h2 id="edu-title">Two long-haul <em>tickets</em></h2>
-      </div>
-      <div class="tickets">
-        <article class="ticket">
-          <div class="ticket-main">
-            <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> LHR</p>
-            <h3>City, University of London</h3>
-            <p class="role">MSc Data Science</p>
-            <p class="meta">London, United Kingdom · Jul 2022 → Jul 2024</p>
-          </div>
-          <div class="ticket-stub"><span>Distance</span><b>10,560 km</b><span>Class</span><b>MSc</b></div>
-        </article>
-        <article class="ticket">
-          <div class="ticket-main">
-            <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> MEL</p>
-            <h3>University of Melbourne</h3>
-            <p class="role">Bachelor of Commerce</p>
-            <p class="meta">Melbourne, Australia · Jan 2017 → Dec 2019</p>
-          </div>
-          <div class="ticket-stub"><span>Distance</span><b>6,350 km</b><span>Class</span><b>BCom</b></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <div class="passage" aria-hidden="true"></div>
-
-  <section class="sheet" id="contact" aria-labelledby="contact-title">
-    <div class="wrap">
-      <div class="sheet-head">
-        <p class="eyebrow">Contact</p>
-        <h2 id="contact-title">Send it by <em>airmail</em></h2>
-        <p>Building AI for airlines, revenue or operations, or want your team trained in agentic coding? Write to me.</p>
-      </div>
-      <div class="envelope">
-        <div class="env-in">
-          <p class="par-avion"><span>Par avion</span><i>By airmail</i></p>
-          <div class="stamp" aria-hidden="true"><div class="stamp-in"><svg viewBox="0 0 46 46"><path d="M6 27 40 10 29 37l-7-9.5z" fill="#fff"/><path d="M22 27.5 40 10 13 22z" fill="#ffd0d4"/></svg><b>FH</b><b>2026</b></div></div>
-          <dl class="to">
-            <div><dt>Email</dt><dd id="email">faiqhilman97@gmail.com</dd><button class="copy" type="button" data-copy="faiqhilman97@gmail.com">Copy</button></div>
-            <div><dt>Phone</dt><dd>+60 19-271 3447</dd><button class="copy" type="button" data-copy="+60192713447">Copy</button></div>
-            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer">linkedin.com/in/faiqhilman</a></dd><span></span></div>
-            <div><dt>GitHub</dt><dd><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13</a></dd><span></span></div>
-            <div><dt>Address</dt><dd>Kuala Lumpur, Malaysia</dd><span></span></div>
-          </dl>
-          <div class="env-cta"><button class="btn btn-red" type="button" data-copy="faiqhilman97@gmail.com">Copy email address</button></div>
+      <h2 id="proj-title">Sent from <em>side trips</em></h2>
+      <p class="lead">Systems I build on my own time, end to end, each folded into an aerogramme.</p>
+      <div class="aeros">
+        <div class="aero-wrap">
+          <article class="aero">
+            <p class="flap">Aerogramme · Par avion</p>
+            <div class="stamp-wrap" aria-hidden="true"><div class="stamp"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M15 4a11 11 0 1 0 8 18.6A9 9 0 1 1 15 4z" fill="#fff"/></svg></div></div></div>
+            <p class="meta mono">Dec 2025 → in service</p>
+            <h3>IlmuAI</h3>
+            <p class="role">Bilingual Islamic knowledge RAG</p>
+            <p>A cited, bilingual RAG system over the Quran, hadith and fiqh. Hybrid retrieval with pgvector and BM25, cross-encoder reranking and LLM-as-judge validation behind a streaming React UI, deployed with Docker and Caddy on Hetzner.</p>
+            <dl class="figs"><div><dt class="mono">Sources</dt><dd>40,000+</dd></div><div><dt class="mono">Chunks embedded</dt><dd>250,000+</dd></div></dl>
+            <p class="flap flap-b">Fold here first</p>
+          </article>
         </div>
+        <div class="aero-wrap">
+          <article class="aero">
+            <p class="flap">Aerogramme · Par avion</p>
+            <div class="stamp-wrap" aria-hidden="true"><div class="stamp"><div class="stamp-in"><svg viewBox="0 0 30 30"><path d="M12 5h6v7h7v6h-7v7h-6v-7H5v-6h7z" fill="#fff"/></svg></div></div></div>
+            <p class="meta mono">Aug 2025 · 48-hour hackathon</p>
+            <h3>Health Canvas</h3>
+            <p class="role">AI clinical canvas</p>
+            <p>Placed Top 5 of 150+ as the only solo developer, at a hackathon backed by Malaysia’s Ministry of Health, the National AI Office and AI Tinkerers KL. React, TypeScript, FastAPI, FAISS and GPT-4 extract 15-page medical histories through RAG.</p>
+            <dl class="figs"><div><dt class="mono">Placing</dt><dd>Top 5 of 150+</dd></div><div><dt class="mono">Extraction accuracy</dt><dd>90%+</dd></div></dl>
+            <a href="https://github.com/faiqhilman13/HospitalCanvas" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13/HospitalCanvas</a>
+            <p class="flap flap-b">Fold here first</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="chapter" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <h2 id="skills-title">Checked <em>luggage</em></h2>
+      <p class="lead">Seven bags tagged for the hold: a three-letter code and everything packed inside. Hover a tag to give it a nudge.</p>
+      <div class="lines-of-tags" id="tags"></div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="chapter" id="education" aria-labelledby="edu-title">
+    <div class="wrap">
+      <h2 id="edu-title">Two long-haul <em>tickets</em></h2>
+      <div class="voyage">
+        <svg id="voyage" aria-hidden="true"></svg>
+        <div class="tickets">
+          <div class="ticket-wrap"><article class="ticket">
+            <div class="ticket-main">
+              <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> MEL</p>
+              <h3>University of Melbourne</h3>
+              <p class="role">Bachelor of Commerce</p>
+              <p class="mono">Melbourne, Australia<br>Jan 2017 → Dec 2019</p>
+            </div>
+            <div class="ticket-stub"><span class="mono">Distance</span><b>6,350 km</b><span class="mono">Class</span><b>BCom</b></div>
+          </article></div>
+          <div class="ticket-wrap"><article class="ticket">
+            <div class="ticket-main">
+              <p class="legs">KUL <svg viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7h36" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M36 2l8 5-8 5z" fill="currentColor"/></svg> LHR</p>
+              <h3>City, University of London</h3>
+              <p class="role">MSc Data Science</p>
+              <p class="mono">London, United Kingdom<br>Jul 2022 → Jul 2024</p>
+            </div>
+            <div class="ticket-stub"><span class="mono">Distance</span><b>10,560 km</b><span class="mono">Class</span><b>MSc</b></div>
+          </article></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="passage" aria-hidden="true"></div>
+
+  <section class="chapter" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">Send it by <em>airmail</em></h2>
+      <div class="env">
+        <div class="env-back" aria-hidden="true"></div>
+        <div class="env-flap" aria-hidden="true"></div>
+        <div class="letter">
+          <p class="dear">Dear reader,</p>
+          <p class="body">Building AI for airlines, revenue or operations, or want your team trained in agentic coding? Write to me at any of these.</p>
+          <dl class="to">
+            <div><dt class="mono">Email</dt><dd id="email">faiqhilman97@gmail.com</dd><button class="copy" type="button" data-copy="faiqhilman97@gmail.com">Copy</button></div>
+            <div><dt class="mono">Phone</dt><dd>+60 19-271 3447</dd><button class="copy" type="button" data-copy="+60192713447">Copy</button></div>
+            <div><dt class="mono">LinkedIn</dt><dd><a href="https://www.linkedin.com/in/faiqhilman" target="_blank" rel="noopener noreferrer">linkedin.com/in/faiqhilman</a></dd><span></span></div>
+            <div><dt class="mono">GitHub</dt><dd><a href="https://github.com/faiqhilman13" target="_blank" rel="noopener noreferrer">github.com/faiqhilman13</a></dd><span></span></div>
+          </dl>
+          <button class="btn btn-red" type="button" data-copy="faiqhilman97@gmail.com">Copy email address</button>
+          <p class="sign" aria-hidden="true">Faiq</p>
+        </div>
+        <div class="env-front-wrap" aria-hidden="true"><div class="env-front">
+          <p class="par-avion"><span>Par avion</span><i>By airmail</i></p>
+          <div class="stamp-wrap"><div class="stamp"><div class="stamp-in"><svg style="color:#fff"><use href="#plane"/></svg><b>FH</b><b>2026</b></div></div></div>
+        </div></div>
       </div>
     </div>
   </section>
@@ -449,6 +491,22 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
 <script>
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Postcard skyline ---------- */
+  {
+    let s = '<rect x="0" y="0" width="600" height="150" fill="none"/>';
+    s += '<circle cx="470" cy="70" r="30" fill="#fbe3c4" opacity=".9"/>';
+    let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let x = 0; while (x < 600) { const w = 14 + r() * 26, h = 18 + r() * 40; s += `<rect x="${x.toFixed(1)}" y="${(150 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#2a3d55"/>`; x += w + 2; }
+    const tower = (cx) => `<path d="M${cx - 13} 150V74L${cx - 10} 66V50L${cx - 7} 43V30L${cx - 4} 24V14L${cx} 0L${cx + 4} 14V24L${cx + 7} 30V43L${cx + 10} 50V66L${cx + 13} 74V150Z" fill="#18283a"/>`;
+    s += tower(352) + tower(398) + '<rect x="362" y="86" width="26" height="5" fill="#18283a"/>';
+    s += '<rect x="168" y="62" width="7" height="88" fill="#18283a"/><ellipse cx="171.5" cy="60" rx="15" ry="9" fill="#18283a"/><rect x="170.5" y="18" width="2" height="36" fill="#18283a"/>';
+    s += '<g fill="none" stroke="#18283a" stroke-width="1.4" stroke-dasharray="3 4" opacity=".6"><path d="M40 40Q160 -10 300 30"/></g>';
+    s += '<use href="#plane" x="290" y="14" width="26" height="26" style="color:#d8192b"/>';
+    s += '<rect x="0" y="122" width="600" height="28" fill="#18283a"/>';
+    document.getElementById('skyline').innerHTML = s;
+  }
+
   /* ---------- Passport ---------- */
   const roles = [
     { co: 'AirAsia (Capital A)', short: 'AIRASIA', role: 'Senior AI Engineer, Revenue AI Ops & Enablement', from: 'Nov 2026', to: 'Present', now: true, shape: 'circle', ink: 'red',
@@ -457,7 +515,7 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
         'Made a pricing system with no API usable by AI agents: built browser-automation and MCP tools, data uploads that never overwrite analysts’ manual changes, and a test set drawn from the past decisions of 45+ pricing analysts to grade agents before they go live.',
         'Cut error in older revenue pipelines by 92% by tracing bugs that mixed up 5 currencies and projected negative fares, then adding automatic checks that now guard 100k+ flights.',
         'Building agents that check how fast each flight is selling and what competitors charge every 30–60 minutes, then draft fare changes for analysts to approve in one click, on both direct and connecting routes.'],
-      figs: [['Forecast error', '18.5% → 9.3%'], ['Route-months replayed', '1,450+'], ['Pipeline error', '−92%'], ['Flights guarded', '100k+']] },
+      figs: [['Forecast error', '18.5% → 9.3%'], ['Route-months replayed', '1,450+'], ['Flights guarded', '100k+']] },
     { co: 'CitaGlobal', short: 'CITAGLOBAL', role: 'System Architect', from: 'Aug 2026', to: 'Oct 2026', shape: 'rect', ink: 'blue',
       rem: 'Drove AI systems architecture and delivery at CitaGlobal Telco, part of a 20+ subsidiary group, working with the CEO, General Manager, Finance, IT, Procurement and HR.',
       hl: ['Built a natural-language AI agent for Odoo ERP and used it to migrate an eight-figure portfolio of 880 telecom projects into production in 3 days, in-house instead of through a paid vendor. Cleaned the Excel source data, released in logged stages with rollback, and rebuilt management dashboards in Odoo.',
@@ -479,7 +537,7 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
         'Unlocked a RM400K milestone payment by rescuing a live executive demo, redesigning the data schema and evaluating 50+ candidates against 2 job descriptions in 2 hours; the client credited this with saving the project.',
         'Cut new-agent deployment from weeks to days with a reusable multi-agent framework powering a RAG chatbot over 40+ knowledge sources, with OCR, image, compliance and comparison agents.',
         'Drove agentic coding adoption, training 10+ engineers on Claude Code, Codex, Cursor and AI-assisted workflows.'],
-      figs: [['Platform', 'RM10M+'], ['Users', '30,000+'], ['Shipped early', '6 wks'], ['Milestone', 'RM400K']] },
+      figs: [['Platform', 'RM10M+'], ['Users', '30,000+'], ['Milestone', 'RM400K']] },
     { co: 'PwC', short: 'PWC', role: 'Assurance Associate', from: 'Mar 2020', to: 'Jul 2020', shape: 'oct', ink: 'blue',
       hl: ['Identified financial-statement errors through trend analytics, leading to the recovery of US$25,000+ in variances.'],
       figs: [['Variances recovered', 'US$25,000+']] }
@@ -487,9 +545,7 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
   const INK = { red: '#d8192b', blue: '#1f4f9a' };
   const plane = '<path d="M-12 3 13-7 6 12 1 5z" fill="currentColor"/>';
   const stampSvg = (r, i) => {
-    const rot = [-8, 6, -4, 9, -6, 4][i % 6];
-    const c = INK[r.ink];
-    const from = r.from.toUpperCase(), to = r.to.toUpperCase();
+    const rot = [-8, 6, -4, 9, -6, 4][i % 6], c = INK[r.ink], from = r.from.toUpperCase(), to = r.to.toUpperCase();
     let body = '';
     if (r.shape === 'circle') {
       body = `<circle cx="100" cy="100" r="86" fill="none" stroke="${c}" stroke-width="5"/><circle cx="100" cy="100" r="64" fill="none" stroke="${c}" stroke-width="2"/>
@@ -515,25 +571,25 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
     }
     return `<svg class="ink" viewBox="0 0 200 200" aria-hidden="true" style="rotate:${rot}deg"><g filter="url(#ink)" opacity=".9">${body}</g></svg>`;
   };
-  document.getElementById('passport').innerHTML = roles.map((r, i) => `
-    <article class="visa">
+  const page = (r, i) => `
+    <section class="page" aria-label="${r.co}">
+      <p class="page-head mono"><span>Visas · Visa</span><span>${String(14 + i).padStart(2, '0')}</span></p>
       ${stampSvg(r, i)}
-      <div class="visa-body">
-        <p class="visa-date"><span>${r.from} → ${r.to}</span>${r.now ? '<span class="now">In service</span>' : ''}</p>
-        <h3>${r.co}</h3>
-        <p class="role">${r.role}</p>
-        ${r.rem ? `<p class="rem">${r.rem}</p>` : ''}
-        <ul>${r.hl.map((h) => `<li>${h}</li>`).join('')}</ul>
-        <dl class="figs">${r.figs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      </div>
-    </article>`).join('');
-
-  // Guilloche background for the passport pages.
+      <p class="when mono"><span>${r.from} → ${r.to}</span>${r.now ? '<span class="now"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>In service</span>' : ''}</p>
+      <h3>${r.co}</h3>
+      <p class="role">${r.role}</p>
+      ${r.rem ? `<p class="rem">${r.rem}</p>` : ''}
+      <ul>${r.hl.map((h) => `<li>${h}</li>`).join('')}</ul>
+      <dl class="figs">${r.figs.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    </section>`;
+  let spreads = '';
+  for (let i = 0; i < roles.length; i += 2) spreads += `<div class="spread">${page(roles[i], i)}${roles[i + 1] ? page(roles[i + 1], i + 1) : ''}</div>`;
+  document.getElementById('passport').innerHTML = spreads;
   let g = '';
   for (let k = 0; k < 14; k++) { let d = `M0 ${20 + k * 14}`; for (let x = 0; x <= 520; x += 8) d += `L${x} ${(20 + k * 14 + Math.sin(x / 26 + k * 0.7) * 9 + Math.sin(x / 9 + k) * 2).toFixed(1)}`; g += `<path d="${d}" fill="none" stroke="#1f4f9a" stroke-opacity=".07" stroke-width="1"/>`; }
   document.documentElement.style.setProperty('--guilloche', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="220" viewBox="0 0 520 220">${g}</svg>`)}")`);
 
-  /* ---------- Luggage tags ---------- */
+  /* ---------- Luggage tags on rope lines ---------- */
   const sets = [
     ['LLM', 'AI & LLM', '#d8192b', ['Multi-agent orchestration', 'RAG (pgvector, BM25, reranking)', 'LLM-as-judge evaluation', 'Guardrails', 'Prompt engineering', 'MCP', 'Browser-automation agents', 'QLoRA fine-tuning', 'Local LLMs']],
     ['MLD', 'Machine learning & data', '#1f4f9a', ['Forecasting and backtesting', 'PyTorch', 'Hugging Face (Transformers, PEFT, TRL, bitsandbytes)', 'scikit-learn', 'XGBoost', 'pandas', 'NumPy', 'Embeddings', 'ETL', 'Statistics']],
@@ -543,17 +599,53 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
     ['AGT', 'Agentic development', '#18283a', ['Claude Code', 'Codex', 'Cursor', 'Agentic coding workflows', 'Test-driven refactoring', 'Team training']],
     ['LNG', 'Languages', '#d8192b', ['Malay', 'English']]
   ];
-  const bars = (seed) => { let s = seed, x = 0, d = ''; while (x < 240) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 3); if ((s >> 3) % 3) d += `M${x} 0h${w}v26h-${w}z`; x += w + 1 + ((s >> 5) % 2); } return d; };
-  document.getElementById('tags').innerHTML = sets.map(([code, name, color, items], i) => `
-    <div class="tag-wrap">
-      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M30 52C22 30 40 22 30 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      <section class="tag" style="--tag:${color}" aria-label="${name}">
-        <div class="code"><b>${code}</b><span>KUL<br>${items.length} items</span></div>
-        <h3>${name}</h3>
-        <ul>${items.map((s) => `<li>${s}</li>`).join('')}</ul>
-        <svg class="bars" viewBox="0 0 240 26" preserveAspectRatio="none" aria-hidden="true"><path d="${bars(i * 131 + 7)}" fill="currentColor"/></svg>
-      </section>
-    </div>`).join('');
+  const bars = (seed) => { let s = seed, x = 0, d = ''; while (x < 240) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 3); if ((s >> 3) % 3) d += `M${x} 0h${w}v24h-${w}z`; x += w + 1 + ((s >> 5) % 2); } return d; };
+  const tagHtml = ([code, name, color, items], i) => `
+    <div class="tag-wrap" style="--tilt:${[-3, 2, -1.5, 3, -2, 1.5, -2.5][i]}deg">
+      <div class="tag"><section class="tag-body" style="--tagc:${color}" aria-label="${name}">
+        <div class="tag-top"><b>${code}</b><span>KUL<br>${items.length} items</span></div>
+        <div class="tag-main"><h3>${name}</h3><ul>${items.map((s) => `<li>${s}</li>`).join('')}</ul>
+        <svg class="bars" viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden="true"><path d="${bars(i * 131 + 7)}" fill="currentColor"/></svg></div>
+      </section></div>
+    </div>`;
+  const tagsEl = document.getElementById('tags');
+  let lastPer = 0;
+  const layoutTags = () => {
+    const per = innerWidth >= 1180 ? 4 : innerWidth >= 760 ? 2 : 1;
+    if (per !== lastPer) {
+      lastPer = per;
+      let html = '';
+      for (let i = 0; i < sets.length; i += per) html += `<div class="rope-row">${per > 1 ? '<svg class="rope" aria-hidden="true"></svg>' : ''}${sets.slice(i, i + per).map((s, k) => tagHtml(s, i + k)).join('')}</div>`;
+      tagsEl.innerHTML = html;
+    }
+    tagsEl.querySelectorAll('.rope-row').forEach((row, r) => {
+      const W = row.clientWidth, top = 14, sag = per > 1 ? Math.min(60, W * 0.05) : 0;
+      const ropeY = (x) => top + 4 * sag * (x / W) * (1 - x / W);
+      const svg = row.querySelector('svg.rope');
+      if (svg) svg.innerHTML = `<path d="M0 ${top}Q${W / 2} ${top + 2 * sag} ${W} ${top}" fill="none" stroke="#18283a" stroke-width="2.6"/><path d="M0 ${top}Q${W / 2} ${top + 2 * sag} ${W} ${top}" fill="none" stroke="#fbfcfa" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><circle cx="4" cy="${top}" r="6" fill="#18283a"/><circle cx="${W - 4}" cy="${top}" r="6" fill="#18283a"/>`;
+      row.querySelectorAll('.tag-wrap').forEach((w, k) => {
+        const cx = w.offsetLeft + w.offsetWidth / 2, y = per > 1 ? ropeY(cx) : 0, len = [34, 58, 42, 70][(k + r) % 4];
+        w.style.setProperty('--tie', `${y.toFixed(1)}px`); w.style.setProperty('--hang', `${(y + len).toFixed(1)}px`);
+      });
+    });
+  };
+  layoutTags(); addEventListener('resize', layoutTags); document.fonts?.ready.then(layoutTags);
+
+  /* ---------- Ticket route ---------- */
+  const voyage = document.getElementById('voyage');
+  const drawVoyage = () => {
+    const box = voyage.getBoundingClientRect(), W = box.width; if (!W) return;
+    const tk = [...document.querySelectorAll('.ticket-wrap')].map((t) => { const r = t.getBoundingClientRect(); return r.left - box.left + r.width / 2; });
+    const a = [tk[0], 150], b = [tk[1], 150], c = [(a[0] + b[0]) / 2, -70];
+    voyage.setAttribute('viewBox', `0 0 ${W} 190`);
+    voyage.innerHTML = `<path id="vp" d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="#18283a" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#d8192b"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#d8192b"/>
+      <g transform="translate(${(c[0] - 34).toFixed(1)} ${(40).toFixed(1)})"><circle cx="34" cy="0" r="20" fill="#fbfcfa" stroke="#18283a" stroke-width="1.5"/><text x="34" y="5" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="14" fill="#18283a">KUL</text></g>
+      <text x="${c[0]}" y="80" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" letter-spacing="1.5" fill="#435468">HOME PORT · 2017 → 2024</text>
+      <use href="#plane" width="30" height="30" x="-15" y="-15" style="color:#d8192b"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1"><mpath href="#vp"/></animateMotion></use>`;
+    if (reduced) voyage.pauseAnimations?.();
+  };
+  addEventListener('resize', drawVoyage); document.fonts?.ready.then(drawVoyage); requestAnimationFrame(drawVoyage);
 
   /* ---------- Copy ---------- */
   document.addEventListener('click', (e) => {
@@ -563,6 +655,7 @@ footer { position: relative; z-index: 1; padding-block: 36px 52px; text-align: c
       if (!ok) { const r = document.createRange(); r.selectNodeContents(document.getElementById('email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
     try { navigator.clipboard.writeText(btn.dataset.copy).then(() => done(true), () => done(false)); } catch { done(false); }
   });
+  if (reduced) document.querySelectorAll('svg').forEach((s) => s.pauseAnimations?.());
 })();
 </script>
 
@@ -800,22 +893,23 @@ if (renderer) {
 
   /* ---------- Journey ---------- */
   const passages = [...document.querySelectorAll('main > .passage')];
-  const sheets = [...document.querySelectorAll('main > .sheet')];
+  const sheets = [...document.querySelectorAll('main > .chapter')];
+  const veil = document.getElementById('veil');
   let pSpans = [], cSpans = [], journey = 0, covered = false;
   const measure = () => { pSpans = passages.map((p) => [p.offsetTop, p.offsetHeight]); cSpans = sheets.map((c) => [c.offsetTop, c.offsetTop + c.offsetHeight]); };
   const onScroll = () => {
     const y = scrollY, V = innerHeight; let j = 0;
     for (const [top, h] of pSpans) j += clamp01((y - top + 0.7 * V) / Math.max(h - 0.3 * V, 0.3 * V));
-    journey = j; covered = false;
+    journey = j;
+    // Reading a section fades the map; the open passages between sections bring it back.
+    let cover = 0;
     sheets.forEach((card, i) => {
       const [top, bottom] = cSpans[i]; const rel = top - y, relB = bottom - y;
-      if (rel <= 90 && relB >= V) covered = true;
-      if (reduced) return;
-      const rise = smooth(clamp01((V - rel) / (0.7 * V))), lift = smooth(clamp01((0.6 * V - relB) / (0.6 * V)));
-      card.style.transformOrigin = lift > 0 ? '50% 100%' : '50% 0';
-      card.style.transform = `translateY(${((1 - rise) * 40).toFixed(1)}px) scale(${(0.96 + 0.04 * rise - 0.04 * lift).toFixed(4)})`;
-      card.style.opacity = (0.35 + 0.65 * rise - 0.8 * lift).toFixed(3);
+      cover = Math.max(cover, Math.max(0, Math.min(relB, V) - Math.max(rel, 0)) / V);
     });
+    const v = clamp01((cover - 0.12) / 0.5);
+    veil.style.opacity = v.toFixed(3);
+    covered = v > 0.97;
   };
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${e.target.id}`)); }), { rootMargin: '-45% 0px -50% 0px' });
