@@ -418,6 +418,7 @@ h2 {
   text-transform: uppercase;
 }
 h1 {
+  font-size: min(7.65vw, 12.3dvh);
   margin-left: -0.03em;
 }
 h1 span,
@@ -445,6 +446,32 @@ h2 span,
 }
 [data-room='hangar'] .copy {
   width: min(34vw, 760px);
+}
+.copy p strong {
+  font-weight: 700;
+  color: var(--paper);
+}
+[data-room='hangar'] p:not(.role) + p,
+[data-room='deck'] article p + p {
+  margin-top: 0.78em;
+}
+[data-room='deck'] h2 {
+  font-size: min(7.2vw, 12vh);
+}
+[data-room='deck'] .role {
+  margin-top: 0.9em;
+}
+[data-room='deck'] .outcome {
+  min-height: clamp(300px, 22vw, 470px);
+}
+[data-room='deck'] .choices {
+  margin-block: clamp(12px, 2.2dvh, 34px);
+}
+[data-room='deck'] .outcome h3 {
+  font-size: clamp(25px, 2.35vw, 54px);
+}
+[data-room='deck'] .copy p:not(.role) {
+  max-width: 45ch;
 }
 .launch {
   background: var(--orange);
@@ -1035,7 +1062,7 @@ noscript {
   section {
     display: block;
     padding: 0 var(--axis) 14px;
-    --art: 46dvh;
+    --art: 39dvh;
     background: #101012;
   }
   .backdrop {
@@ -1105,7 +1132,7 @@ noscript {
     line-height: 1.48;
   }
   h1 {
-    font-size: min(18.8vw, 13dvh);
+    font-size: min(13.8vw, 8.5dvh);
     white-space: nowrap;
   }
   h1 br {
@@ -1123,6 +1150,24 @@ noscript {
   }
   section:not([data-room='hangar']) {
     --art: 39dvh;
+  }
+  [data-room='deck'] {
+    --art: 33dvh;
+  }
+  [data-room='deck'] h2 {
+    font-size: min(13vw, 7dvh);
+  }
+  [data-room='deck'] .outcome {
+    min-height: 0;
+  }
+  [data-room='deck'] .role {
+    margin-top: 10px;
+  }
+  [data-room='deck'] .choices {
+    margin-block: 8px 12px;
+  }
+  [data-room='deck'] .copy p:not(.role) {
+    max-width: 53ch;
   }
   [data-room='log'] .backdrop {
     top: var(--head);
@@ -1177,7 +1222,7 @@ noscript {
   }
   .jet {
     inset: 4vh 3% auto;
-    height: 34dvh;
+    height: 28dvh;
   }
   [data-room='deck'] .backdrop img {
     object-position: 72% 50%;
@@ -1288,7 +1333,7 @@ noscript {
     --rail: 64px;
   }
   section {
-    --art: 40dvh;
+    --art: 34dvh;
     padding-bottom: 12px;
   }
   .copy p:not(.role) {
@@ -1319,6 +1364,15 @@ noscript {
   [data-room='lab'] .copy {
     margin-top: calc(var(--head) + 27dvh);
   }
+  [data-room='deck'] {
+    --art: 29dvh;
+  }
+  [data-room='deck'] .choices {
+    margin-block: 3px 8px;
+  }
+  [data-room='deck'] .outcome h3 {
+    font-size: 21px;
+  }
   .itinerary {
     margin-top: 20px;
   }
@@ -1348,8 +1402,15 @@ noscript {
     font-size: clamp(13px, 2.6vh, 16px);
     line-height: 1.4;
   }
-  .outcome {
+  .outcome,
+  [data-room='deck'] .outcome {
     min-height: auto;
+  }
+  [data-room='deck'] .choices {
+    margin-block: 4px;
+  }
+  [data-room='deck'] .outcome h3 {
+    font-size: 21px;
   }
   .outcome small,
   .outcome a {
@@ -1415,7 +1476,7 @@ noscript {
     font-size: 15px;
   }
   h1 {
-    font-size: min(9vw, 15vh);
+    font-size: min(6.7vw, 10vh);
   }
   h2 {
     font-size: 10vh;
@@ -1431,6 +1492,7 @@ noscript {
   [data-room='hangar'] .copy {
     width: 38vw;
   }
+  [data-room='deck'] .outcome h3,
   .outcome h3,
   [data-room='log'] h3 {
     font-size: 21px;
@@ -1585,5 +1647,188 @@ noscript {
   }
   .scanner svg {
     width: 20px;
+  }
+}
+
+/* Aircraft inspection uses the flight deck renderer at full viewport size. */
+.inspect-jet,
+.view-tools,
+.view-tools label,
+.view-title,
+.exit-view {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.inspect-jet,
+.exit-view,
+.reset-view {
+  color: var(--paper);
+  background: #120e10da;
+  border: 1px solid #fff8;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.inspect-jet {
+  position: absolute;
+  bottom: 6.4%;
+  right: var(--gutter);
+  display: none;
+}
+.jet:has(canvas:not([hidden])) + .inspect-jet {
+  display: flex;
+}
+.inspect-jet:hover,
+.reset-view:hover,
+.exit-view:hover {
+  color: var(--amber);
+  border-color: currentColor;
+}
+.inspect-jet svg,
+.exit-view svg {
+  width: 21px;
+}
+.inspection[open] {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    linear-gradient(#0b0b15c9, transparent 38%, #11121e42 65%, #030511f2),
+    url(/hangar/deck.webp) 69% 44% / max(220vw, 300vh) auto no-repeat,
+    #111;
+}
+.orbit {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -3px;
+}
+.orbit:active {
+  cursor: grabbing;
+}
+.orbit canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.view-title {
+  height: var(--head);
+  padding-inline: var(--gutter);
+  font-size: clamp(14px, 1.1vw, 20px);
+}
+.view-title span {
+  color: var(--orange);
+}
+.exit-view {
+  position: absolute;
+  top: calc(var(--head) * 0.5 - 22px);
+  right: var(--gutter);
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+}
+.view-tools {
+  justify-content: center;
+  padding: 15px 0 3.4vh;
+  gap: 3vw;
+}
+.view-tools span {
+  color: var(--amber);
+}
+.reset-view {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 720px) and (min-height: 580px) {
+  .inspect-jet {
+    top: calc(var(--art) - 38px);
+    bottom: auto;
+    min-height: 36px;
+    font-size: 11px;
+    gap: 6px;
+    padding: 0 9px;
+  }
+  .inspect-jet svg {
+    width: 16px;
+  }
+  .view-tools {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .view-tools span {
+    width: 100%;
+    text-align: center;
+  }
+  .view-tools input[type='range'] {
+    width: 34vw;
+    min-width: 100px;
+  }
+}
+@media (max-width: 360px) {
+  [data-room='hangar'] {
+    --art: 31dvh;
+  }
+  [data-room='deck'] .role {
+    font-size: 16px;
+  }
+  [data-room='deck'] .copy p:not(.role) {
+    line-height: 1.31;
+  }
+  [data-room='deck'] .outcome small {
+    margin-top: 0.55em;
+  }
+  [data-room='deck'] .choices {
+    margin: 2px 0 5px;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  h1 {
+    font-size: min(7.8vw, 11vh);
+    white-space: nowrap;
+  }
+  h1 br {
+    display: none;
+  }
+  [data-room='hangar'] .role {
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  [data-room='hangar'] .copy p:not(.role),
+  [data-room='deck'] .copy p:not(.role) {
+    font-size: clamp(12px, 1.57vw, 14px);
+    line-height: 1.3;
+  }
+  [data-room='hangar'] p:not(.role) + p,
+  [data-room='deck'] article p + p {
+    margin-top: 0.45em;
+  }
+  [data-room='deck'] h2 {
+    font-size: 9.3vh;
+  }
+  [data-room='deck'] .role {
+    margin-top: 6px;
+  }
+  [data-room='deck'] .outcome h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+  }
+  [data-room='deck'] .choices {
+    margin-block: 2px;
+  }
+  .inspect-jet {
+    font-size: 10px;
+    min-height: 34px;
   }
 }

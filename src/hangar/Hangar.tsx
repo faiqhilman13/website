@@ -103,8 +103,13 @@ export function Hangar({ cue }: { cue: () => void }) {
           Senior AI Engineer <span>/</span> AirAsia
         </p>
         <p>
-          At EY, I led three AI apps on a platform serving 30,000+ people. At AirAsia, I nearly halved
-          route revenue forecast error.
+          I’m the only AI engineer in AirAsia Commercial. I take forecasting and pricing tools from the first
+          conversation with the CCO to production for <strong>50+ analysts</strong>.
+        </p>
+        <p>
+          Their decisions cover <strong>500,000+ flights</strong> and{' '}
+          <strong>US$5B+ in annual passenger revenue</strong> across seven airlines. My model cut route
+          forecast error from 18.5% to 9.3%.
         </p>
         <div className="actions">
           <a className="launch" href="#deck">

@@ -1,5 +1,7 @@
 import * as T from 'three';
-import { fan, airliner, scan } from './models';
+import { fan, scan } from './models';
+import { orbitView } from './orbit';
+import { airliner } from './airliner';
 
 import type { StageState } from './useStage';
 
@@ -11,6 +13,7 @@ export function buildStage(root: HTMLElement, state: StageState) {
   const on = (event: string, handler: EventListener) => window.addEventListener(event, handler, { signal });
   const hosts = [null, ...root.querySelectorAll<HTMLElement>('.model')];
   const glass = document.createElement('canvas');
+  const viewer = orbitView(root, glass, signal, resize, invalidate);
   const sprite = root.querySelector<HTMLImageElement>('.source')!;
   const dust = root.querySelector<HTMLCanvasElement>('.motes')!;
   const pencil = dust.getContext('2d');
@@ -96,7 +99,7 @@ export function buildStage(root: HTMLElement, state: StageState) {
       dust.height = width * 0.563;
     }
     if (model && renderer) {
-      const host = hosts[state.room]!;
+      const host = viewer.modal.open ? viewer.stage : hosts[state.room]!;
       const w = host.clientWidth,
         h = host.clientHeight;
       if (w && h) {
@@ -127,14 +130,20 @@ export function buildStage(root: HTMLElement, state: StageState) {
     if (renderer && model) {
       const body = model.body;
       if (state.room === 1) {
-        body.scale.setScalar(Math.min(0.71, aspect * 0.72));
-        body.rotation.order = 'YXZ';
-        body.rotation.set(
-          -0.13 + pitch * 0.26,
-          1.02 + Math.sin(time * 0.33) * 0.14 + yaw * 0.58 + flight * 0.46,
-          -0.39 + Math.sin(time * 0.75) * 0.09 + flight * 0.3 + pitch * 0.5,
-        );
-        body.position.y = 0.12 * Math.sin(time * 0.72) + 0.04;
+        if (viewer.modal.open) {
+          viewer.pose(body, aspect);
+        } else {
+          const size = Math.min(0.088, aspect * 0.079);
+          body.scale.setScalar(size);
+          body.rotation.set(
+            -0.19 + pitch * 0.15,
+            0.76 + Math.sin(time * 0.24) * 0.07 + yaw * 0.28 + flight * 0.43,
+            0.43 + Math.sin(time * 0.62) * 0.04 - flight * 0.17 + pitch * 0.24,
+            'YXZ',
+          );
+          body.position.y = 0.067 * Math.sin(time * 0.53) - 0.025;
+        }
+        model.update(time);
       } else if (state.room === 2) {
         body.rotation.set(0.18 + pitch * 0.42, -0.36 - split * 0.72 + yaw * 0.47, 0.14);
         body.scale.setScalar(1.27 - 0.5 * split);
@@ -169,6 +178,7 @@ export function buildStage(root: HTMLElement, state: StageState) {
     if (model) scene.remove(model.body);
     model = null;
     const room = state.room;
+    if (room !== 1 && viewer.modal.open) viewer.modal.close();
     const host = hosts[room];
     if (host) {
       try {
@@ -249,7 +259,15 @@ export function buildStage(root: HTMLElement, state: StageState) {
         }),
       );
       geometry.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
+      const textures = new Set<T.Texture>();
+      materials.forEach((m) => {
+        if (m instanceof T.MeshStandardMaterial) {
+          if (m.envMap) textures.add(m.envMap);
+          if (m.map) textures.add(m.map);
+        }
+        m.dispose();
+      });
+      textures.forEach((texture) => texture.dispose());
       renderer?.dispose();
       glass.remove();
     },

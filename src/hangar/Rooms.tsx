@@ -1,5 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 
+import { Aircraft } from './Aircraft';
+
 type Selection = { selected: number; select: (index: number) => void; paused: boolean };
 
 function Choices({
@@ -60,8 +62,12 @@ const deckItems = [
           9.3%
         </h3>
         <p>
-          My model cut the error in three-month revenue forecasts by nearly half. I tested it on 1,450+
-          route-months using only data available on each forecast date.
+          My model nearly halved the error in three-month route forecasts covering{' '}
+          <strong>US$1B+ in quarterly revenue</strong>.
+        </p>
+        <p>
+          I replayed 1,450+ route-months using only what we knew on each forecast date. Then I compared each
+          prediction with the revenue the route actually brought in.
         </p>
         <small>Python / BigQuery / Backtesting</small>
       </>
@@ -73,8 +79,12 @@ const deckItems = [
       <>
         <h3>99% lower query costs</h3>
         <p>
-          I built a Gemini assistant that writes, fixes and runs SQL for 60+ reports. Queries now cost pennies
-          per run, 99% less than the legacy reports.
+          I built a Gemini assistant that lets analysts ask questions in plain English across{' '}
+          <strong>60+ reports</strong>. It writes the SQL, runs it in BigQuery and fixes failed queries.
+        </p>
+        <p>
+          I kept queries within the team’s data access rules. Each run now costs pennies, a 99% drop from the
+          legacy reports.
         </p>
         <small>Gemini / BigQuery / SQL</small>
       </>
@@ -84,10 +94,14 @@ const deckItems = [
     name: 'Pricing',
     content: (
       <>
-        <h3>15,000+ flights to review</h3>
+        <h3>15,000+ flights, one shortlist</h3>
         <p>
-          I built a pilot dashboard that flags which flights need attention each morning. Analysts approve
-          changes. I log each recommendation before takeoff so we can compare it with actual revenue.
+          I evaluated <strong>15,000+ past flights</strong> to find missed revenue. I built a pilot dashboard
+          that flags flights for review each morning.
+        </p>
+        <p>
+          Analysts approve changes. I log each recommendation before takeoff so we can compare it with actual
+          flight revenue.
         </p>
         <small>Flight pricing / Analyst review</small>
       </>
@@ -99,8 +113,12 @@ const deckItems = [
       <>
         <h3>32 pages to one app</h3>
         <p>
-          I replaced a slow, 32-page Looker dashboard with a web app that loads instantly. I checked the
-          totals against the original reports. They matched to the cent.
+          Sales teams had to wait for a 32-page Looker dashboard to load. I rebuilt it as a web app that shows
+          the numbers immediately.
+        </p>
+        <p>
+          To verify the new app, I reconciled
+          <strong> billions of dollars in sales</strong> against the original reports, down to the cent.
         </p>
         <small>Looker / Sales reporting</small>
       </>
@@ -113,9 +131,7 @@ export function FlightDeck(selection: Selection) {
       <div className="backdrop">
         <img src="/hangar/deck.webp" alt="" />
       </div>
-      <div className="model jet" role="img" aria-label="A red and white airliner banking above the clouds">
-        <div className="fallback"></div>
-      </div>
+      <Aircraft />
       <div className="copy">
         <h2>
           AirAsia<span>.</span>

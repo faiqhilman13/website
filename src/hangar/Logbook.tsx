@@ -56,7 +56,7 @@ const chapters = [
     stop: 'AirAsia',
     title: 'AirAsia',
     role: 'Senior AI Engineer',
-    body: 'I joined AirAsia as the revenue team’s first AI engineer, 27 months after starting at EY. I lead projects from the first meeting through deployment across seven airlines.',
+    body: 'I joined AirAsia 27 months after starting at EY. As Commercial’s sole AI engineer, I work with revenue leaders, build the models and deploy the tools for 50+ analysts.',
     dates: 'Nov 2026 – present',
     frame: 'airasia',
     caption: 'Taking command',

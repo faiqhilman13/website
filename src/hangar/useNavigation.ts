@@ -43,7 +43,7 @@ export function useNavigation(
     const rail = container.querySelector<HTMLElement>('.route')!;
     const sections = Array.from(container.querySelectorAll('section'));
     const doors = container.querySelector<HTMLElement>('.doors')!;
-    const contact = container.querySelector('dialog')!;
+    const dialogOpen = () => !!container.querySelector('dialog[open]');
     const events = new AbortController();
     const { signal } = events;
     let current = destination(),
@@ -148,7 +148,14 @@ export function useNavigation(
       surface.addEventListener(
         'pointerdown',
         (e) => {
-          if (!e.isPrimary || e.button !== 0 || busy || (e.target as Element).closest('input,button')) return;
+          if (
+            !e.isPrimary ||
+            e.button !== 0 ||
+            busy ||
+            dialogOpen() ||
+            (e.target as Element).closest('input,button')
+          )
+            return;
           drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, shift: 0 };
           suppressUntil = 0;
         },
@@ -194,7 +201,7 @@ export function useNavigation(
     window.addEventListener(
       'keydown',
       (e) => {
-        if (e.altKey || e.metaKey || e.ctrlKey || contact.open) return;
+        if (e.altKey || e.metaKey || e.ctrlKey || dialogOpen()) return;
         if (e.key === 'Escape') {
           location.hash = 'hangar';
           return;
