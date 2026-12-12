@@ -61,7 +61,7 @@ export function Hangar({ cue }: { cue: () => void }) {
           <img
             ref={image}
             src="/hangar/bay.webp"
-            alt="A red and ivory airline mecha with gold star inlays and the Arabic inscription الإتقان on its breastplate."
+            alt="Al-Itqan stands in the hangar with a fluted steel helmet, chain mail, a red shoulder turbine and الإتقان in gold on its breastplate."
           />
           <canvas ref={canvas} className="thermal" aria-hidden="true"></canvas>
           <canvas className="motes" aria-hidden="true"></canvas>

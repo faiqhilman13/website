@@ -248,11 +248,11 @@ section {
 }
 .wall {
   position: absolute;
-  width: max(100cqw, 177.687cqh);
-  aspect-ratio: 1672/941;
-  left: 85%;
-  top: 32%;
-  translate: -85% -32%;
+  width: max(100cqw, 1600cqh / 9);
+  aspect-ratio: 16 / 9;
+  left: 65%;
+  top: 18%;
+  translate: -65% -18%;
   background: #131213;
 }
 .wall img {
@@ -283,20 +283,19 @@ section {
   gap: 8px;
   pointer-events: auto;
   height: 48px;
-  translate: -100% -50%;
-  padding-right: 4px;
+  translate: -50% -50%;
 }
 .pin.visor {
-  left: 59.5%;
-  top: 23%;
+  left: 55%;
+  top: 26%;
 }
 .pin.chest {
   left: 56%;
-  top: 49%;
+  top: 46%;
 }
 .pin.turbine {
-  left: 92%;
-  top: 47%;
+  left: 77.8%;
+  top: 47.5%;
 }
 .pin i {
   position: relative;
@@ -619,6 +618,9 @@ h2 {
 .jet {
   inset: 5% 2% 8% 44%;
 }
+[data-room='deck'] .backdrop img {
+  object-position: 66% 52%;
+}
 [data-room='deck'] .backdrop::after {
   background: linear-gradient(90deg, #090b12fa 2%, #090b12df 24%, #090b1292 42%, transparent 63%);
 }
@@ -767,12 +769,6 @@ input[type='range'] {
     linear-gradient(90deg, black 5%, transparent 5% 95%, black 95%),
     linear-gradient(black 5%, transparent 5% 95%, black 95%);
   mask-composite: intersect;
-}
-[data-room='log'] .story img[data-scene='ey'] {
-  object-position: 70% 0%;
-}
-[data-room='log'] .backdrop img[data-scene='pilot'] {
-  object-position: 70% 57%;
 }
 [data-room='log'] .backdrop::after {
   background:
@@ -954,9 +950,6 @@ noscript {
   .itinerary {
     width: 53vw;
   }
-  .pin.chest {
-    left: 58%;
-  }
 }
 @media (max-width: 960px) {
   .route {
@@ -984,15 +977,6 @@ noscript {
   }
   .itinerary {
     width: 57vw;
-  }
-}
-@media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 8/5) {
-  .wall {
-    left: 68%;
-    translate: -68% -32%;
-  }
-  .pin.turbine {
-    left: 91%;
   }
 }
 @media (max-aspect-ratio: 11/10), (max-width: 720px) and (min-height: 580px) {
@@ -1071,18 +1055,14 @@ noscript {
     height: calc(var(--art) + 4dvh);
   }
   .wall {
-    left: 86%;
-    top: 16%;
-    translate: -86% -16%;
+    top: 0;
+    translate: -65% 0;
   }
   .wall::after,
   .backdrop::after,
   [data-room='deck'] .backdrop::after,
   [data-room='log'] .backdrop::after {
     background: linear-gradient(transparent 65%, #101012 100%);
-  }
-  .exits {
-    translate: 0 2%;
   }
   .pin span {
     font-size: 10px;
@@ -1095,24 +1075,18 @@ noscript {
     box-shadow: inset 0 0 0 5px #241814;
   }
   .pin.visor {
-    left: 60%;
+    top: max(26%, var(--head) + 13px);
   }
-  .pin.visor span {
-    bottom: auto;
-    top: 44px;
-    right: calc(100% + 14px);
+  .pin.visor span,
+  .pin.chest span {
+    inset: 50% calc(100% + 16px) auto auto;
+    translate: 0 -50%;
   }
-  .pin.visor span::before {
-    width: 38px;
-    right: -37px;
-    top: 0;
-    transform: rotate(-36deg);
-  }
-  .pin.turbine {
-    left: 91%;
-  }
-  .pin.chest {
-    left: 57%;
+  .pin.visor span::before,
+  .pin.chest span::before {
+    inset: 50% -16px auto auto;
+    width: 16px;
+    transform: none;
   }
   .pin.turbine span {
     right: calc(100% + 5px);
@@ -1174,9 +1148,6 @@ noscript {
   [data-room='log'] .backdrop {
     top: var(--head);
     height: calc(var(--art) - var(--head));
-  }
-  [data-room='log'] .story img[data-scene='airasia'] {
-    object-position: 70% 0%;
   }
   .swipe-tip {
     display: flex;
@@ -1289,37 +1260,15 @@ noscript {
   .itinerary {
     --half-stop: 16px;
   }
-  .pin.chest span {
-    left: auto;
-    right: -1px;
-    bottom: 43px;
-  }
-  .pin.chest span::before {
-    right: 15px;
-    width: 21px;
-    bottom: 0;
-    left: auto;
-    transform: rotate(-90deg);
-  }
-  .pin.visor span {
-    top: 20px;
-    right: auto;
-    left: calc(100% + 5px);
-  }
-  .pin.visor span::before {
-    width: 20px;
-    left: -19px;
-    transform: rotate(13deg);
-  }
-  .pin.turbine {
-    left: 90.5%;
-  }
+}
+@media (max-width: 560px) and (max-aspect-ratio: 11/10) {
   .pin.turbine span {
-    right: 15px;
-    top: 48px;
+    right: 0;
+    top: 52px;
+    translate: 35% 0;
   }
   .pin.turbine span::before {
-    right: -1px;
+    right: calc(35% - 13px);
     transform: rotate(-90deg);
     width: 24px;
   }
@@ -1487,7 +1436,7 @@ noscript {
     min-height: 32px;
   }
   [data-room='hangar'] .copy {
-    width: 38vw;
+    width: 40vw;
   }
   [data-room='deck'] .outcome h3,
   .outcome h3,
@@ -1506,6 +1455,8 @@ noscript {
   }
   .pin.visor span {
     bottom: 24px;
+    padding: 6px;
+    gap: 4px;
   }
   .pin.visor span::before {
     transform: none;
@@ -1589,11 +1540,12 @@ noscript {
   background: linear-gradient(90deg, #0e0e10dd, transparent 55%);
 }
 @media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 8/5) {
+  .wall {
+    left: 46%;
+    translate: -46% -18%;
+  }
   [data-room='hangar'] .backdrop::after {
     background: linear-gradient(90deg, #1010129e 19%, #10101291 33%, transparent 47%);
-  }
-  .pin.turbine {
-    left: 89%;
   }
 }
 @media (max-width: 1000px) and (min-aspect-ratio: 11/10) {
@@ -1610,9 +1562,6 @@ noscript {
   }
 }
 @media (max-width: 560px) {
-  .pin.turbine span {
-    right: 11px;
-  }
   .actions {
     margin-top: 2.7dvh;
     gap: 22px;
@@ -1700,7 +1649,7 @@ noscript {
   grid-template-rows: auto minmax(0, 1fr) auto;
   background:
     linear-gradient(#0b0b15c9, transparent 38%, #11121e42 65%, #030511f2),
-    url(/hangar/deck.webp) 69% 44% / max(220vw, 300vh) auto no-repeat,
+    url(/hangar/deck.webp) 68% 47% / max(230vw, 340vh) auto no-repeat,
     #111;
 }
 .orbit {
@@ -1777,6 +1726,15 @@ noscript {
   [data-room='hangar'] {
     --art: 31dvh;
   }
+  .pin span {
+    padding-block: 4px;
+  }
+  [data-room='log'] .outcome {
+    margin-top: 12px;
+  }
+  .itinerary {
+    margin-top: 12px;
+  }
   [data-room='deck'] .role {
     font-size: 16px;
   }
@@ -1792,6 +1750,7 @@ noscript {
 }
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
   h1 {
+    width: max-content;
     font-size: min(7.8vw, 11vh);
     white-space: nowrap;
   }
@@ -1827,5 +1786,39 @@ noscript {
   .inspect-jet {
     font-size: 10px;
     min-height: 34px;
+  }
+}
+@media (max-height: 360px) and (min-aspect-ratio: 11/10) {
+  [data-room='hangar'],
+  [data-room='log'] {
+    padding-bottom: 4px;
+  }
+  [data-room='hangar'] .copy {
+    width: 46vw;
+  }
+  .wall::after {
+    background: linear-gradient(90deg, #101012ed 20%, #10101299 46%, transparent 55%);
+  }
+  [data-room='hangar'] .role,
+  [data-room='log'] .role {
+    margin-block: 4px;
+  }
+  [data-room='hangar'] .copy p:not(.role) {
+    line-height: 1.23;
+  }
+  .actions {
+    margin-top: 5px;
+  }
+  .actions .launch,
+  .scanner {
+    min-height: 32px;
+  }
+  [data-room='log'] .outcome,
+  .itinerary {
+    margin-top: 7px;
+  }
+  [data-room='log'] article p:not(.role) {
+    font-size: 12px;
+    line-height: 1.3;
   }
 }

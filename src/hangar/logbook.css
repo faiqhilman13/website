@@ -14,7 +14,19 @@
   z-index: 3;
 }
 .story img[data-scene] {
+  object-position: 68% 46%;
+}
+.story img[data-scene='study'] {
+  object-position: 68% 45%;
+}
+.story img[data-scene='ey'] {
+  object-position: 68% 42%;
+}
+.story img[data-scene='pilot'] {
   object-position: 70% 48%;
+}
+.story img[data-scene='airasia'] {
+  object-position: 65% 0%;
 }
 .story[data-direction='back'] {
   --start: polygon(0 0, 0 0, -20% 100%, 0 100%);
@@ -228,8 +240,15 @@
 [data-room='log'] .story-head h2 {
   flex-shrink: 0;
 }
+@media (min-aspect-ratio: 11/10) and (max-height: 680px) {
+  .story img[data-scene='airasia'] {
+    top: var(--head);
+    height: calc(100% - var(--head));
+    mask-image: linear-gradient(transparent, black 8%);
+  }
+}
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
   .story img[data-scene] {
-    object-position: 70% 23%;
+    object-position: 70% 0%;
   }
 }
