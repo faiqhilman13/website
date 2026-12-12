@@ -11,22 +11,24 @@ function prerenderPortfolio(): Plugin {
     configResolved(config) {
       root = config.root;
     },
-    async transformIndexHtml(html) {
+    async transformIndexHtml(html, ctx) {
+      if (ctx.path !== '/index.html') return html;
       const server = await createServer({
         configFile: false,
+        esbuild: { jsx: 'automatic' },
         root,
         logLevel: 'silent',
         appType: 'custom',
         server: { middlewareMode: true, hmr: false },
       });
       try {
-        const { portfolioMarkup } = (await server.ssrLoadModule('/src/portfolioMarkup.ts')) as {
+        const { portfolioMarkup } = (await server.ssrLoadModule('/src/prerender.tsx')) as {
           portfolioMarkup: string;
         };
         const mount = '<div id="root"></div>';
         if (!html.includes(mount)) throw new Error('prerender-portfolio: #root mount point not found');
         // Same shape App renders, so hydration adopts the DOM as-is.
-        return html.replace(mount, () => `<div id="root"><div>${portfolioMarkup}</div></div>`);
+        return html.replace(mount, () => `<div id="root">${portfolioMarkup}</div>`);
       } finally {
         await server.close();
       }
