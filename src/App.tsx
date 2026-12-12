@@ -1,12 +1,13 @@
 import { useState, useRef } from 'react';
 import { Header, Navigation } from './hangar/Controls';
 import { Hangar } from './hangar/Hangar';
-import { FlightDeck, EngineBay, SignalLab, Logbook, lastStop } from './hangar/Rooms';
+import { FlightDeck, EngineBay, SignalLab } from './hangar/Rooms';
+import { Logbook, lastStop } from './hangar/Logbook';
 import { rooms, useNavigation } from './hangar/useNavigation';
 import { useStage } from './hangar/useStage';
 import { useControls } from './hangar/useControls';
 
-const separationByProject = [18, 76, 48, 96];
+const separationByProject = [18, 76, 48, 96, 18, 48, 96];
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null);
@@ -41,7 +42,7 @@ export default function App() {
       setSeparation={setSeparation}
     />,
     <SignalLab key="lab" {...selection(step, setStep)} />,
-    <Logbook key="log" {...selection(job, setJob)} />,
+    <Logbook key="log" active={rooms[room].id === 'log'} {...selection(job, setJob)} />,
   ];
 
   return (

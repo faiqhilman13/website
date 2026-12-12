@@ -1,0 +1,235 @@
+/* The outgoing frame stays in place during the cut. Each chapter enters along
+   the axis of the scene, with an upward break through cloud at EY. */
+.story img {
+  visibility: hidden;
+}
+.story .outgoing,
+.story .current {
+  visibility: visible;
+}
+.story .current {
+  z-index: 1;
+}
+.story::after {
+  z-index: 3;
+}
+.story img[data-scene] {
+  object-position: 70% 48%;
+}
+.story[data-direction='back'] {
+  --start: polygon(0 0, 0 0, -20% 100%, 0 100%);
+  --end: polygon(0 0, 120% 0, 100% 100%, 0 100%);
+}
+.story[data-direction='forward'] {
+  --start: polygon(120% 0, 100% 0, 100% 100%, 100% 100%);
+  --end: polygon(0 0, 100% 0, 100% 100%, -20% 100%);
+}
+.story .light-leak {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, #ffc47777 50%, #fff5cd 51%, transparent 52%)
+    center/230% 100%;
+  animation: light-leak 0.7s cubic-bezier(0.48, 0.02, 0.12, 1) both;
+}
+.story[data-direction='back'] .light-leak {
+  animation-direction: reverse;
+}
+.portfolio:not(.still) .story:has(.outgoing) .current {
+  animation: film-cut 0.7s cubic-bezier(0.5, 0, 0.12, 1) both;
+}
+.portfolio:not(.still) .story:has(.outgoing) [data-scene='ey'].current {
+  animation-name: ascent;
+}
+.portfolio:not(.still) .story:has(.outgoing) [data-scene='rtm'].current {
+  animation-name: broadcast;
+}
+.portfolio:not(.still) .story:has(.outgoing) [data-scene='airasia'].current {
+  animation-name: arrival;
+  animation-duration: 0.95s;
+}
+.story:has(:is([data-scene='ey'], [data-scene='rtm'], [data-scene='airasia']).current) .light-leak {
+  display: none;
+}
+@keyframes film-cut {
+  0% {
+    clip-path: var(--start);
+    filter: brightness(1.5);
+  }
+  100% {
+    clip-path: var(--end);
+    filter: brightness(1);
+  }
+}
+@keyframes light-leak {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+@keyframes ascent {
+  0% {
+    clip-path: polygon(0 130%, 100% 100%, 100% 100%, 0 100%);
+    filter: brightness(2.5);
+  }
+  62% {
+    clip-path: polygon(0 0, 100% -30%, 100% 100%, 0 100%);
+    filter: brightness(1.5);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% -30%, 100% 100%, 0 100%);
+    filter: brightness(1);
+  }
+}
+@keyframes broadcast {
+  0% {
+    clip-path: inset(49.9% 0);
+    filter: brightness(3);
+  }
+  45% {
+    clip-path: inset(10% 0);
+    filter: brightness(1.5);
+  }
+  53% {
+    filter: brightness(0.7);
+  }
+  100% {
+    clip-path: inset(0);
+    filter: brightness(1);
+  }
+}
+@keyframes arrival {
+  0% {
+    opacity: 0;
+    filter: brightness(3);
+  }
+  45% {
+    opacity: 1;
+    filter: brightness(1.65);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+.story-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.3vw, 48px);
+}
+.play-story,
+.scene-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  font: var(--mono);
+  text-transform: uppercase;
+}
+.play-story {
+  min-height: 44px;
+  white-space: nowrap;
+  color: var(--amber);
+}
+.play-story svg {
+  height: 1.2em;
+  width: 1.2em;
+  fill: currentColor;
+  stroke: none;
+}
+.play-story:hover {
+  color: white;
+}
+.scene-caption {
+  position: absolute;
+  z-index: 4;
+  bottom: 6%;
+  right: var(--gutter);
+  padding: 8px 12px;
+  background: #070e19d9;
+  letter-spacing: 0.075em;
+  color: var(--paper);
+}
+.scene-caption span {
+  color: var(--amber);
+}
+.portfolio:not(.still) .scene-caption,
+.portfolio:not(.still) [data-room='log'] article[aria-hidden='false'] {
+  animation: reveal-scene 0.42s ease-out both;
+}
+@keyframes reveal-scene {
+  from {
+    transform: translateY(8px);
+    opacity: 0.15;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.itinerary::before {
+  content: '';
+  position: absolute;
+  left: max(2.5ch, var(--half-stop));
+  top: 5px;
+  width: var(--travelled, 0);
+  height: 1px;
+  background: var(--amber);
+  pointer-events: none;
+}
+.portfolio:not(.still) .itinerary::before {
+  transition: width 0.52s cubic-bezier(0.45, 0.1, 0.2, 1);
+}
+.itinerary button {
+  z-index: 1;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 720px) and (min-height: 580px) {
+  .story-head {
+    justify-content: space-between;
+  }
+  .scene-caption {
+    bottom: 8%;
+    font-size: 10px;
+    right: auto;
+    left: var(--axis);
+    padding: 5px 8px;
+  }
+  .play-story {
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) {
+  .scene-caption {
+    font-size: 10px;
+    padding: 5px 7px;
+    bottom: 4%;
+  }
+  .play-story {
+    font-size: 10px;
+  }
+}
+
+/* Reserve the tallest entry to keep the timeline still while switching jobs. */
+[data-room='log'] .outcome {
+  display: grid;
+}
+[data-room='log'] article {
+  grid-area: 1 / 1;
+}
+[data-room='log'] article[aria-hidden='true'] {
+  visibility: hidden;
+}
+[data-room='log'] .story-head {
+  width: max-content;
+  max-width: 100%;
+}
+[data-room='log'] .story-head h2 {
+  flex-shrink: 0;
+}
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .story img[data-scene] {
+    object-position: 70% 23%;
+  }
+}

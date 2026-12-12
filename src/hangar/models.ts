@@ -30,6 +30,46 @@ function arrayAround(parent: T.Group, n: number, part: (group: T.Group, index: n
   }
 }
 
+// Lay a repeating eight-pointed star and diamond border into the intake rim.
+// A single mesh keeps the ornament attached to the cowling during separation.
+function inlay(parent: T.Group, gold: T.Material) {
+  const vertices: number[] = [];
+  const count = 28;
+  const radius = 0.971;
+  const width = 0.0042;
+  for (let index = 0; index < count; index++) {
+    const angle = (index * tau) / count;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    function point(x: number, y: number) {
+      return [(radius + y) * c - x * s, (radius + y) * s + x * c, 0.164];
+    }
+    function stroke(x: number, y: number, u: number, v: number) {
+      const k = width / Math.hypot(v - y, u - x);
+      const dx = (v - y) * k,
+        dy = (x - u) * k;
+      const a = point(x + dx, y + dy),
+        b = point(u + dx, v + dy),
+        d = point(x - dx, y - dy);
+      vertices.push(...a, ...b, ...d, ...d, ...b, ...point(u - dx, v - dy));
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i * tau) / 8,
+        b = a + tau / 4;
+      stroke(0.047 * Math.cos(a), 0.047 * Math.sin(a), 0.047 * Math.cos(b), 0.047 * Math.sin(b));
+    }
+    for (const sign of [-1, 1]) {
+      stroke(sign * 0.047, 0, sign * 0.081, 0.034);
+      stroke(sign * 0.047, 0, sign * 0.081, -0.034);
+      stroke(sign * 0.081, 0.034, sign * 0.111, -0.006);
+      stroke(sign * 0.081, -0.034, sign * 0.111, -0.006);
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  mount(parent, geometry, gold);
+}
 export function fan() {
   const body = new T.Group();
   const rotor = new T.Group(),
@@ -38,6 +78,8 @@ export function fan() {
   body.add(rotor, cowling, casing);
   const graphite = material(0x292a2f, 0.48),
     alloy = material(0xbfc1c4, 0.7, 0.24);
+  const gold = material(0xffbb51, 0.36, 0.29);
+  const enamel = material(0x111c35, 0.23);
   const white = material(0xeeeae4),
     black = material(0x101218),
     red = material(0xf52b12);
@@ -68,13 +110,13 @@ export function fan() {
     [
       [0.91, 0.04],
       [0.916, 0.13],
-      [0.937, 0.16],
-      [0.98, 0.16],
-      [1, 0.145],
-      [1.02, 0.1],
+      [0.917, 0.16],
+      [1.026, 0.16],
+      [1.034, 0.145],
+      [1.034, 0.1],
       [1.02, 0.02],
     ],
-    alloy,
+    enamel,
   );
   turn(
     cowling,
@@ -116,9 +158,18 @@ export function fan() {
       ],
       alloy,
     );
-  arrayAround(cowling, 48, (group, i) => {
-    mount(group, new T.BoxGeometry(0.02, 0.032, 0.008), i % 6 ? graphite : red, 0, 0.958, 0.161);
-  });
+  for (const r of [0.916, 1.026]) mount(cowling, new T.TorusGeometry(r, 0.009, 8, 128), gold, 0, 0, 0.16);
+  mount(cowling, new T.TorusGeometry(1.032, 0.009, 8, 128), gold, 0, 0, 0.08);
+  turn(
+    cowling,
+    [
+      [1.067, -0.32],
+      [1.071, -0.34],
+      [1.063, -0.36],
+    ],
+    gold,
+  );
+  inlay(cowling, gold);
   // Swept blades. The root has more pitch than the tip and a raised leading edge.
   const positions = [],
     indices = [];
@@ -181,7 +232,7 @@ export function fan() {
       r = 0.025 + 0.154 * t;
     return new T.Vector3(Math.cos(7 * t) * r, Math.sin(7 * t) * r, 0.24 - 0.177 * t ** 1.6);
   });
-  mount(rotor, new T.TubeGeometry(new T.CatmullRomCurve3(spiral), 64, 0.009, 7), white);
+  mount(rotor, new T.TubeGeometry(new T.CatmullRomCurve3(spiral), 64, 0.009, 7), gold);
   return {
     body,
     update(t: number) {

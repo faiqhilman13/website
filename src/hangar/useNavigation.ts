@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 export const rooms = [
   { id: 'hangar', label: 'Hangar', detail: 'Home' },
   { id: 'deck', label: 'Flight deck', detail: 'AirAsia' },
-  { id: 'engine', label: 'Engine bay', detail: 'Projects' },
+  { id: 'engine', label: 'Engine bay', detail: 'EY' },
   { id: 'lab', label: 'Signal lab', detail: 'IlmuAI' },
   { id: 'log', label: 'Logbook', detail: 'Career' },
 ] as const;

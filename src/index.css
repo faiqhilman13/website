@@ -149,11 +149,11 @@ header {
   margin-left: auto;
   gap: 12px;
 }
-.portfolio[data-view='hangar'] .switches {
+.portfolio:is([data-view='hangar'], [data-view='log']) .switches {
   isolation: isolate;
   position: relative;
 }
-.portfolio[data-view='hangar'] .switches::before {
+.portfolio:is([data-view='hangar'], [data-view='log']) .switches::before {
   content: '';
   position: absolute;
   inset: 0 -4px 0 -12px;
@@ -361,12 +361,22 @@ section {
   transform-origin: left;
   transform: rotate(27deg);
 }
-.pin.chest span,
+.pin.chest span {
+  right: auto;
+  left: 57px;
+  bottom: 44px;
+}
+.pin.chest span::before {
+  right: auto;
+  left: -42px;
+  width: 42px;
+  transform-origin: right;
+  transform: rotate(-28deg);
+}
 .pin.turbine span {
   bottom: auto;
   top: 52px;
 }
-.pin.chest span::before,
 .pin.turbine span::before {
   top: 0;
   transform: rotate(-32deg);
@@ -731,12 +741,14 @@ input[type='range'] {
     linear-gradient(black 5%, transparent 5% 95%, black 95%);
   mask-composite: intersect;
 }
-[data-room='log'] .backdrop img {
+[data-room='log'] .backdrop img[data-scene='pilot'] {
   object-position: 14% 86%;
   width: 138%;
 }
 [data-room='log'] .backdrop::after {
-  background: linear-gradient(90deg, #061227f7 1%, #0a1326da 27%, #0614279d 45%, transparent 67%);
+  background:
+    linear-gradient(90deg, #061227f7 1%, #0a1326e6 27%, #061427bf 45%, transparent 65%),
+    linear-gradient(0deg, #03112c88, transparent 38%);
 }
 [data-room='log'] .outcome {
   margin-top: clamp(24px, 5vh, 66px);
@@ -757,6 +769,9 @@ input[type='range'] {
 }
 .itinerary {
   --half-stop: 22px;
+  text-shadow:
+    0 1px 3px #030911,
+    0 0 10px #030911;
   position: relative;
   width: min(51vw, 920px);
   justify-content: space-between;
@@ -947,15 +962,6 @@ noscript {
     left: 68%;
     translate: -68% -32%;
   }
-  .pin.chest span {
-    right: 18px;
-    top: 75px;
-  }
-  .pin.chest span::before {
-    right: -1px;
-    width: 49px;
-    transform: rotate(-90deg);
-  }
   .pin.turbine {
     left: 91%;
   }
@@ -1079,12 +1085,10 @@ noscript {
   .pin.chest {
     left: 57%;
   }
-  .pin.chest span,
   .pin.turbine span {
     right: calc(100% + 5px);
     top: 50px;
   }
-  .pin.chest span::before,
   .pin.turbine span::before {
     width: 36px;
     right: -35px;
@@ -1121,7 +1125,12 @@ noscript {
     --art: 39dvh;
   }
   [data-room='log'] .backdrop {
-    height: var(--art);
+    top: var(--head);
+    height: calc(var(--art) - var(--head));
+  }
+  [data-room='log'] .story img[data-scene='ey'],
+  [data-room='log'] .story img[data-scene='airasia'] {
+    object-position: 70% 0%;
   }
   .swipe-tip {
     display: flex;
@@ -1195,7 +1204,7 @@ noscript {
   [data-room='lab'] h2 {
     font-size: min(23vw, 13dvh);
   }
-  [data-room='log'] .backdrop img {
+  [data-room='log'] .backdrop img[data-scene='pilot'] {
     width: 100%;
     object-position: 50% 95%;
   }
@@ -1238,6 +1247,18 @@ noscript {
   .itinerary {
     --half-stop: 16px;
   }
+  .pin.chest span {
+    left: auto;
+    right: -1px;
+    bottom: 43px;
+  }
+  .pin.chest span::before {
+    right: 15px;
+    width: 21px;
+    bottom: 0;
+    left: auto;
+    transform: rotate(-90deg);
+  }
   .pin.visor span {
     top: 20px;
     right: auto;
@@ -1247,15 +1268,6 @@ noscript {
     width: 20px;
     left: -19px;
     transform: rotate(13deg);
-  }
-  .pin.chest span {
-    top: 48px;
-    right: 15px;
-  }
-  .pin.chest span::before {
-    right: -1px;
-    transform: rotate(-90deg);
-    width: 24px;
   }
   .pin.turbine {
     left: 90.5%;
@@ -1379,16 +1391,6 @@ noscript {
     font-size: 10px;
     right: calc(100% + 8px);
   }
-  .pin.chest span {
-    right: auto;
-    left: 65px;
-  }
-  .pin.chest span::before {
-    left: -49px;
-    width: 50px;
-    transform: rotate(32deg);
-    transform-origin: right;
-  }
   .base {
     display: none;
   }
@@ -1442,17 +1444,6 @@ noscript {
   }
   .pin.turbine span {
     top: 50px;
-  }
-  .pin.chest span {
-    top: 72px;
-    right: 18px;
-    left: auto;
-  }
-  .pin.chest span::before {
-    transform: rotate(-90deg);
-    left: auto;
-    right: -1px;
-    transform-origin: right;
   }
   .pin.visor span {
     bottom: 24px;
@@ -1560,12 +1551,6 @@ noscript {
   }
 }
 @media (max-width: 560px) {
-  .pin.chest span {
-    right: -16px;
-  }
-  .pin.chest span::before {
-    right: 30px;
-  }
   .pin.turbine span {
     right: 11px;
   }
@@ -1583,14 +1568,6 @@ noscript {
   }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
-  .pin.chest span {
-    right: -20px;
-  }
-  .pin.chest span::before {
-    right: -6px;
-    width: 48px;
-    transform-origin: left;
-  }
   .actions {
     margin-top: 8px;
   }

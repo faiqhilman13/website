@@ -1,50 +1,5 @@
 import { useRef, type ReactNode } from 'react';
 
-const chapters = [
-  [
-    'Study',
-    'Data Science',
-    'MSc, City, University of London',
-    'I studied commerce at the University of Melbourne before moving into data science in London. Today I work across Python, TypeScript, C# and SQL.',
-    '2017 – 2024',
-  ],
-  [
-    'EY',
-    'EY',
-    'Technology Consultant, AI Engineering',
-    'I led three production AI apps on a platform serving over 30,000 users. I also taught engineers to use coding agents and built a reusable framework for retrieval and automation.',
-    'Aug 2024 – Mar 2026',
-  ],
-  [
-    'RTM',
-    'On national TV',
-    'Independent AI Consultant',
-    'I produced generative sequences for episode three of DIA on Malaysian national television. I used Seedance, Kling and ChatGPT to go from storyboard to footage in hours.',
-    'Mar 2026 – present',
-  ],
-  [
-    'NV5',
-    'NV5 APAC',
-    'AI Solutions Engineer',
-    'I prototyped a workflow in two hours that had been scoped at eight weeks. It turned SharePoint comments and photos into editable inspection reports.',
-    'Mar – Jun 2026',
-  ],
-  [
-    'CitaGlobal',
-    'CitaGlobal Telco',
-    'System Architect',
-    'I migrated 880 telecom projects into Odoo in three days, wrote the group AI policy and helped design an HR platform approved for 500+ staff.',
-    'Aug – Oct 2026',
-  ],
-  [
-    'AirAsia',
-    'AirAsia',
-    'Senior AI Engineer',
-    'I joined as the first AI engineer in the revenue department, 27 months after starting at EY. I now build forecasting models and AI tools across seven airlines.',
-    'Nov 2026 – present',
-  ],
-];
-
 type Selection = { selected: number; select: (index: number) => void; paused: boolean };
 
 function Choices({
@@ -53,7 +8,8 @@ function Choices({
   paused,
   label,
   items,
-}: Selection & { label: string; items: { name: string; content: ReactNode }[] }) {
+  switchGroup,
+}: Selection & { label: string; items: { name: string; content: ReactNode }[]; switchGroup?: ReactNode }) {
   const results = useRef<HTMLDivElement>(null);
   return (
     <>
@@ -77,6 +33,7 @@ function Choices({
             {name}
           </button>
         ))}
+        {switchGroup}
       </div>
       <div ref={results} className="outcome" aria-live="polite">
         {items.map(({ name, content }, i) => (
@@ -103,8 +60,8 @@ const deckItems = [
           9.3%
         </h3>
         <p>
-          I nearly halved three-month route revenue forecast error. I replayed 1,450+ past route-months using
-          only the data available on each forecast date.
+          My model cut the error in three-month revenue forecasts by nearly half. I tested it on 1,450+
+          route-months using only data available on each forecast date.
         </p>
         <small>Python / BigQuery / Backtesting</small>
       </>
@@ -116,8 +73,8 @@ const deckItems = [
       <>
         <h3>99% lower query costs</h3>
         <p>
-          I built an assistant that writes, fixes and runs SQL across more than 60 reports. Queries cost
-          pennies per run compared with the legacy reports.
+          I built a Gemini assistant that writes, fixes and runs SQL for 60+ reports. Queries now cost pennies
+          per run, 99% less than the legacy reports.
         </p>
         <small>Gemini / BigQuery / SQL</small>
       </>
@@ -127,12 +84,25 @@ const deckItems = [
     name: 'Pricing',
     content: (
       <>
-        <h3>15,000+ flights</h3>
+        <h3>15,000+ flights to review</h3>
         <p>
-          I built a morning dashboard that flags flights for review and records each recommendation before
-          departure. A person approves every change.
+          I built a pilot dashboard that flags which flights need attention each morning. Analysts approve
+          changes. I log each recommendation before takeoff so we can compare it with actual revenue.
         </p>
-        <small>Decision support / Human review</small>
+        <small>Flight pricing / Analyst review</small>
+      </>
+    ),
+  },
+  {
+    name: 'Sales',
+    content: (
+      <>
+        <h3>32 pages to one app</h3>
+        <p>
+          I replaced a slow, 32-page Looker dashboard with a web app that loads instantly. I checked the
+          totals against the original reports. They matched to the cent.
+        </p>
+        <small>Looker / Sales reporting</small>
       </>
     ),
   },
@@ -157,7 +127,61 @@ export function FlightDeck(selection: Selection) {
     </>
   );
 }
-const engineItems = [
+const eyItems = [
+  {
+    name: 'Talent',
+    content: (
+      <>
+        <h3>Six weeks early</h3>
+        <p>
+          I took a talent evaluation system from 60% complete to production in three days. It scored 2,000+
+          candidates across five competency frameworks.
+        </p>
+        <small>Language models / Machine learning</small>
+      </>
+    ),
+  },
+  {
+    name: 'Agents',
+    content: (
+      <>
+        <h3>Weeks to days</h3>
+        <p>
+          I built a framework that cut the time to deploy a new AI agent from weeks to days. It powered a
+          chatbot that searched 40+ sources and compared documents.
+        </p>
+        <small>Retrieval / OCR / Multi-agent systems</small>
+      </>
+    ),
+  },
+  {
+    name: 'Demo',
+    content: (
+      <>
+        <h3>Two hours to fix a demo</h3>
+        <p>
+          When a live executive demo was at risk, I redesigned the data model and evaluated 50+ candidates
+          against two job descriptions in time for the presentation.
+        </p>
+        <small>Data modelling / Candidate evaluation</small>
+      </>
+    ),
+  },
+  {
+    name: 'Training',
+    content: (
+      <>
+        <h3>10+ engineers trained</h3>
+        <p>
+          I taught engineers to use coding agents in their day-to-day work, with hands-on training in Claude
+          Code, Codex and Cursor.
+        </p>
+        <small>Engineering training / AI-assisted coding</small>
+      </>
+    ),
+  },
+];
+const otherItems = [
   {
     name: 'CitaGlobal',
     content: (
@@ -168,19 +192,6 @@ const engineItems = [
           them out in logged stages so I could reverse each step.
         </p>
         <small>Odoo ERP / Agents / Data migration</small>
-      </>
-    ),
-  },
-  {
-    name: 'EY',
-    content: (
-      <>
-        <h3>Six weeks early</h3>
-        <p>
-          I led three AI applications on a platform serving 30,000+ users. We shipped a talent evaluation
-          system six weeks ahead of schedule, scoring over 2,000 candidates across five competency frameworks.
-        </p>
-        <small>React / Python / .NET / PostgreSQL</small>
       </>
     ),
   },
@@ -204,7 +215,7 @@ const engineItems = [
     ),
   },
   {
-    name: 'Health Canvas',
+    name: 'Health',
     content: (
       <>
         <h3>Top five in 48 hours</h3>
@@ -225,13 +236,17 @@ const engineItems = [
 export function EngineBay({
   separation,
   setSeparation,
-  ...selection
+  selected,
+  select,
+  paused,
 }: Selection & { separation: number; setSeparation: (value: number) => void }) {
+  const more = selected >= eyItems.length;
+  const offset = more ? eyItems.length : 0;
   return (
     <>
       <div className="assembly">
         <svg className="dial" viewBox="0 0 600 600" aria-hidden="true">
-          <circle cx="300" cy="300" r="280" stroke-dasharray="1 6.33" strokeWidth="13" />
+          <circle cx="300" cy="300" r="280" strokeDasharray="1 6.33" strokeWidth="13" />
           <circle cx="300" cy="300" r="294" />
           <path d="M0 300h100m400 0h100M300 0v100m0 400v100" />
         </svg>
@@ -257,10 +272,28 @@ export function EngineBay({
       </div>
       <div className="copy">
         <h2>
-          Engine bay<span>.</span>
+          {more ? 'Projects' : 'EY'}
+          <span>.</span>
         </h2>
-
-        <Choices {...selection} label="Engineering projects" items={engineItems} />
+        <p className="role">
+          {more ? 'More engineering work' : 'Three AI apps on a platform for 30,000+ users'}
+        </p>
+        <Choices
+          selected={selected - offset}
+          select={(i) => select(i + offset)}
+          paused={paused}
+          label={more ? 'Other engineering projects' : 'AI engineering at EY'}
+          items={more ? otherItems : eyItems}
+          switchGroup={
+            <button
+              className="switch-projects"
+              onClick={() => select(more ? 0 : eyItems.length)}
+              aria-label={more ? 'Back to EY' : 'More engineering projects'}
+            >
+              {more ? '← EY' : 'More →'}
+            </button>
+          }
+        />
       </div>
     </>
   );
@@ -342,50 +375,3 @@ export function SignalLab(selection: Selection) {
     </>
   );
 }
-export function Logbook({ selected, select, paused }: Selection) {
-  const pilot = useRef<HTMLImageElement>(null);
-  return (
-    <>
-      <div className="backdrop">
-        <img ref={pilot} src="/hangar/pilot.webp" alt="" />
-      </div>
-      <div className="copy">
-        <h2>
-          Logbook<span>.</span>
-        </h2>
-        <div className="outcome" aria-live="polite">
-          {chapters.map(([stop, title, role, body, dates], i) => (
-            <article key={stop} hidden={selected !== i}>
-              <h3>{title}</h3>
-              <p className="role">{role}</p>
-              <p>{body}</p>
-              <small>{dates}</small>
-            </article>
-          ))}
-        </div>
-        <div className="itinerary" role="group" aria-label="Career stops">
-          {chapters.map(([stop], i) => (
-            <button
-              key={stop}
-              aria-pressed={selected === i}
-              onClick={() => {
-                select(i);
-                if (!paused)
-                  pilot.current?.animate(
-                    [
-                      { scale: '1.09', filter: 'brightness(.7)' },
-                      { scale: '1', filter: 'brightness(1)' },
-                    ],
-                    { duration: 670, easing: 'ease-out' },
-                  );
-              }}
-            >
-              {stop}
-            </button>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
-export const lastStop = chapters.length - 1;

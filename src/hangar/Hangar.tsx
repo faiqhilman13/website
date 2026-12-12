@@ -61,7 +61,7 @@ export function Hangar({ cue }: { cue: () => void }) {
           <img
             ref={image}
             src="/hangar/bay.webp"
-            alt="A white and vermilion airline mecha towers over the hangar crew."
+            alt="A red and ivory airline mecha with gold star inlays and the Arabic inscription الإتقان on its breastplate."
           />
           <canvas ref={canvas} className="thermal" aria-hidden="true"></canvas>
           <canvas className="motes" aria-hidden="true"></canvas>
@@ -103,8 +103,8 @@ export function Hangar({ cue }: { cue: () => void }) {
           Senior AI Engineer <span>/</span> AirAsia
         </p>
         <p>
-          In 27 months, I went from building AI at EY to becoming the first AI hire in AirAsia’s revenue
-          department.
+          At EY, I led three AI apps on a platform serving 30,000+ people. At AirAsia, I nearly halved
+          route revenue forecast error.
         </p>
         <div className="actions">
           <a className="launch" href="#deck">
